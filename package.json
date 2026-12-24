@@ -8,12 +8,12 @@
   },
   "scripts": {
     "dev:web": "pnpm --filter @kaizen/web dev",
-    "dev:api": "cd apps/api && ./gradlew bootRun",
+    "dev:api": "node scripts/gradle.mjs bootRun",
     "build": "pnpm --filter @kaizen/web build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "test:api": "cd apps/api && ./gradlew check",
+    "test:api": "node scripts/gradle.mjs check",
     "check:no-comments": "node scripts/check-no-comments.mjs",
     "check:design": "node scripts/check-design.mjs"
   }
