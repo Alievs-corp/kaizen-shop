@@ -1,0 +1,53 @@
+# Deployment
+
+The production stack is `docker-compose.prod.yml`: PostgreSQL, Redis, the API, the web app and a database backup service. It is written for Coolify's Docker Compose build pack. Only `web` is reachable from outside. It forwards browser requests to the API over the private network, so the database, Redis and the API are never published.
+
+`compose.yaml` is the local development stack. Do not deploy it.
+
+## Server
+
+Coolify builds both images on the server, so give it at least 4 GB of RAM with 4 GB of swap. 8 GB is comfortable.
+
+## Set up in Coolify
+
+1. New resource, private repository through the GitHub App, this repository, branch `main`.
+2. Build pack **Docker Compose**, compose location `/docker-compose.prod.yml`.
+3. Set a domain on the `web` service only: `https://<domain>:3000`. Give no other service a domain.
+4. Set the environment variables below.
+5. Deploy.
+
+| Variable | Set by | Notes |
+|---|---|---|
+| `SITE_URL` | you | `https://<domain>` with no trailing slash. It is built into the web image, so redeploy after changing it |
+| `ADMIN_PHONE` | you | Phone of the first administrator, `+994XXXXXXXXX` |
+| `ADMIN_NAME` | you, optional | Defaults to `Administrator` |
+| `SERVICE_PASSWORD_POSTGRES` | Coolify | Do not change it after the first start: the database keeps the password it was created with |
+| `SERVICE_PASSWORD_REDIS` | Coolify | |
+| `SERVICE_BASE64_64_JWT` | Coolify | Changing it signs everyone out |
+
+## What a deployment does
+
+- The API applies pending Liquibase changesets when it starts
+- Health checks: `/api/v1/actuator/health` on the API, `/api/health` on the web app. Each service starts only after the one it depends on is healthy
+- With the GitHub App, a push to `main` deploys on its own. Coolify does not wait for CI, which is why nothing is merged while CI is red
+
+## Backups
+
+`db-backup` writes a `pg_dump` into the `db-backups` volume when the stack starts and every day at 22:00 UTC, and keeps 14 days. The volume sits on the same server, so also add a Coolify storage backup that copies it to S3.
+
+Restore with `pg_restore --clean --if-exists -d kaizenshop /backups/<file>.dump`.
+
+## What does not work on a fresh deployment yet
+
+- **Signing in.** There is no SMS provider, so the API answers 503 to every code request. Nobody, including the administrator, can sign in until the SMS adapter is built (#5) and the provider account exists (#3)
+- **The catalogue is empty.** Demo data is created only by the `local` profile
+- **Products cannot be created** in the admin panel, and images cannot be uploaded (#18)
+- **Online payments** (#9). Payment callbacks will need a public route to the API
+
+## Try the stack before deploying
+
+```bash
+bash scripts/smoke-stack.sh
+```
+
+It builds the images, waits for every health check, confirms that the web app reads the API and that a backup was written, then stops the containers. CI runs the same script on every pull request that can affect the stack. It keeps the data of the run: delete the `kaizen-shop-smoke` containers and volumes in Docker Desktop before running it again.

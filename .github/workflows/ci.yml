@@ -24,6 +24,7 @@ jobs:
     outputs:
       web: ${{ steps.filter.outputs.web }}
       api: ${{ steps.filter.outputs.api }}
+      stack: ${{ steps.filter.outputs.stack }}
     steps:
       - uses: actions/checkout@v7
         if: github.event_name != 'pull_request'
@@ -42,6 +43,16 @@ jobs:
               - '.github/workflows/ci.yml'
             api:
               - 'apps/api/**'
+              - '.github/workflows/ci.yml'
+            stack:
+              - 'apps/web/**'
+              - 'apps/api/**'
+              - 'docker-compose.prod.yml'
+              - '.dockerignore'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'scripts/smoke-stack.sh'
               - '.github/workflows/ci.yml'
 
   rules:
@@ -91,10 +102,20 @@ jobs:
       - run: ./gradlew check
         working-directory: apps/api
 
+  stack:
+    name: Production stack (Docker build and smoke test)
+    needs: changes
+    if: needs.changes.outputs.stack == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/smoke-stack.sh
+
   ci-complete:
     name: CI complete
     if: always()
-    needs: [changes, rules, web, api]
+    needs: [changes, rules, web, api, stack]
     runs-on: ubuntu-latest
     steps:
       - name: Verify
