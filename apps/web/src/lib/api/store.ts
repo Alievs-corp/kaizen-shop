@@ -1,0 +1,112 @@
+import "server-only";
+
+import { connection } from "next/server";
+
+import { ApiError, apiRequest } from "./client";
+import type {
+  Branch,
+  Category,
+  Franchise,
+  Page,
+  ProductDetail,
+  ProductSort,
+  ProductSummary,
+  StoreSettings,
+} from "./types";
+
+const freshness = 60;
+
+export type ProductQuery = {
+  q?: string;
+  category?: string;
+  franchise?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  inStock?: boolean;
+  isNew?: boolean;
+  sort?: ProductSort;
+  page?: number;
+  size?: number;
+};
+
+function toSearch(query: ProductQuery): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "" && value !== false) params.set(key, String(value));
+  }
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}
+
+async function orFallback<T>(load: () => Promise<T>, fallback: T): Promise<T> {
+  await connection();
+  try {
+    return await load();
+  } catch (error) {
+    console.error("store api unavailable", error instanceof Error ? error.message : error);
+    return fallback;
+  }
+}
+
+const emptyPage: Page<ProductSummary> = { content: [], page: 0, size: 0, totalElements: 0, totalPages: 0 };
+
+const emptySettings: StoreSettings = {
+  phone: "",
+  email: "",
+  address: "",
+  instagramUrl: "",
+  tiktokUrl: "",
+  youtubeUrl: "",
+  telegramUrl: "",
+  whatsappUrl: "",
+};
+
+export function getCategories(locale: string) {
+  return orFallback(() => apiRequest<Category[]>("/categories", { locale, revalidate: freshness }), []);
+}
+
+export function getFranchises(locale: string) {
+  return orFallback(() => apiRequest<Franchise[]>("/franchises", { locale, revalidate: freshness }), []);
+}
+
+export function getProducts(locale: string, query: ProductQuery = {}) {
+  return orFallback(
+    () => apiRequest<Page<ProductSummary>>(`/products${toSearch(query)}`, { locale, revalidate: freshness }),
+    emptyPage,
+  );
+}
+
+export async function getProduct(locale: string, slug: string): Promise<ProductDetail | null> {
+  await connection();
+  try {
+    return await apiRequest<ProductDetail>(`/products/${encodeURIComponent(slug)}`, {
+      locale,
+      revalidate: freshness,
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export function getSimilarProducts(locale: string, slug: string) {
+  return orFallback(
+    () =>
+      apiRequest<ProductSummary[]>(`/products/${encodeURIComponent(slug)}/similar?limit=8`, {
+        locale,
+        revalidate: freshness,
+      }),
+    [],
+  );
+}
+
+export function getBranches(locale: string) {
+  return orFallback(() => apiRequest<Branch[]>("/branches", { locale, revalidate: freshness }), []);
+}
+
+export function getSettings(locale: string) {
+  return orFallback(
+    () => apiRequest<StoreSettings>("/settings", { locale, revalidate: freshness }),
+    emptySettings,
+  );
+}

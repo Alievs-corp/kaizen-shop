@@ -1,0 +1,147 @@
+package az.kaizenshop.support;
+
+import az.kaizenshop.catalog.Category;
+import az.kaizenshop.catalog.CategoryRepository;
+import az.kaizenshop.catalog.Franchise;
+import az.kaizenshop.catalog.FranchiseRepository;
+import az.kaizenshop.catalog.Product;
+import az.kaizenshop.catalog.ProductRepository;
+import az.kaizenshop.catalog.ProductStatus;
+import az.kaizenshop.catalog.ProductVariant;
+import az.kaizenshop.common.LocalizedText;
+import az.kaizenshop.common.Money;
+import az.kaizenshop.security.JwtService;
+import az.kaizenshop.security.Role;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.json.JsonMapper;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(ApiTestBeans.class)
+public abstract class ApiTest {
+
+    private static final List<String> TABLES = List.of(
+            "audit_logs",
+            "product_images",
+            "product_attributes",
+            "product_variants",
+            "products",
+            "categories",
+            "franchises",
+            "seller",
+            "branches",
+            "store_settings",
+            "users");
+
+    @Autowired
+    protected MockMvc mvc;
+
+    @Autowired
+    protected JsonMapper json;
+
+    @Autowired
+    protected JdbcTemplate jdbc;
+
+    @Autowired
+    protected InMemoryCacheStore cache;
+
+    @Autowired
+    protected RecordingOtpSender otpSender;
+
+    @Autowired
+    protected JwtService jwt;
+
+    @Autowired
+    protected CategoryRepository categoryRepository;
+
+    @Autowired
+    protected FranchiseRepository franchiseRepository;
+
+    @Autowired
+    protected ProductRepository productRepository;
+
+    @BeforeEach
+    void cleanState() {
+        jdbc.update("update categories set parent_id = null");
+        TABLES.forEach(table -> jdbc.update("delete from " + table));
+        cache.clear();
+        otpSender.clear();
+    }
+
+    protected String bearer(Role role) {
+        return "Bearer " + jwt.issueAccess(UUID.randomUUID(), role).token();
+    }
+
+    protected MockHttpServletRequestBuilder as(Role role, MockHttpServletRequestBuilder request) {
+        return request.header(HttpHeaders.AUTHORIZATION, bearer(role));
+    }
+
+    protected MockHttpServletRequestBuilder body(MockHttpServletRequestBuilder request, Object content) {
+        return request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(content));
+    }
+
+    protected Category category(String slug, Category parent) {
+        Category category = new Category();
+        category.setSlug(slug);
+        category.setName(LocalizedText.of(slug + " az", slug + " ru", slug + " en"));
+        category.setParent(parent);
+        return categoryRepository.save(category);
+    }
+
+    protected Franchise franchise(String slug) {
+        Franchise franchise = new Franchise();
+        franchise.setSlug(slug);
+        franchise.setName(LocalizedText.of(slug + " az", slug + " ru", slug + " en"));
+        return franchiseRepository.save(franchise);
+    }
+
+    protected Product product(String slug, Category category, Franchise franchise, Consumer<Product> setup) {
+        Product product = new Product();
+        product.setSlug(slug);
+        product.setCategory(category);
+        product.setFranchise(franchise);
+        product.setName(LocalizedText.of(slug + " az", slug + " ru", slug + " en"));
+        product.setDescription(LocalizedText.of("Təsvir", "Описание", "Description"));
+        product.setStatus(ProductStatus.ACTIVE);
+        setup.accept(product);
+        return productRepository.save(product);
+    }
+
+    protected static ProductVariant variant(Product product, String size, String price, int stock) {
+        ProductVariant variant = new ProductVariant();
+        variant.setSku(product.getSlug() + "-" + (size.isEmpty() ? "one" : size));
+        variant.setName(LocalizedText.same(size));
+        variant.setPrice(Money.of(price));
+        variant.setStock(stock);
+        product.addVariant(variant);
+        return variant;
+    }
+
+    protected void createdAt(Product product, String instant) {
+        jdbc.update(
+                "update products set created_at = ? where id = ?",
+                Instant.parse(instant).atOffset(ZoneOffset.UTC),
+                product.getId());
+    }
+
+    protected long count(String table) {
+        Long total = jdbc.queryForObject("select count(*) from " + table, Long.class);
+        return total == null ? 0 : total;
+    }
+}

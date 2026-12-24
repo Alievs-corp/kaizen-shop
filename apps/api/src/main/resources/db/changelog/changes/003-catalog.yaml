@@ -1,0 +1,547 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-seller
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: seller
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_seller
+              - column:
+                  name: owner_id
+                  type: uuid
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uq_seller_owner
+                    foreignKeyName: fk_seller_owner
+                    references: users(id)
+              - column:
+                  name: name
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_seller_slug
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: commission_rate
+                  type: decimal(5,2)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: seller
+  - changeSet:
+      id: 003-categories
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: categories
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_categories
+              - column:
+                  name: parent_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_categories_parent
+                    references: categories(id)
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_categories_slug
+              - column:
+                  name: name_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: categories
+            indexName: idx_categories_parent
+            columns:
+              - column:
+                  name: parent_id
+      rollback:
+        - dropTable:
+            tableName: categories
+  - changeSet:
+      id: 003-franchises
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: franchises
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_franchises
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_franchises_slug
+              - column:
+                  name: name_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: franchises
+  - changeSet:
+      id: 003-products
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: products
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_products
+              - column:
+                  name: category_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_products_category
+                    references: categories(id)
+              - column:
+                  name: franchise_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_products_franchise
+                    references: franchises(id)
+              - column:
+                  name: seller_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_products_seller
+                    references: seller(id)
+              - column:
+                  name: slug
+                  type: varchar(280)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_products_slug
+              - column:
+                  name: name_az
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_az
+                  type: varchar(4000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_ru
+                  type: varchar(4000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_en
+                  type: varchar(4000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: DRAFT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_new
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: popularity
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating
+                  type: decimal(3,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: decimal(12,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: products
+            indexName: idx_products_category
+            columns:
+              - column:
+                  name: category_id
+        - createIndex:
+            tableName: products
+            indexName: idx_products_franchise
+            columns:
+              - column:
+                  name: franchise_id
+        - createIndex:
+            tableName: products
+            indexName: idx_products_seller
+            columns:
+              - column:
+                  name: seller_id
+        - createIndex:
+            tableName: products
+            indexName: idx_products_status_created
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: products
+            indexName: idx_products_status_price
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: price
+        - createIndex:
+            tableName: products
+            indexName: idx_products_status_popularity
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: popularity
+      rollback:
+        - dropTable:
+            tableName: products
+  - changeSet:
+      id: 003-product-images
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: product_images
+            columns:
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_product_images_product
+                    references: products(id)
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: product_images
+            columnNames: product_id, position
+            constraintName: pk_product_images
+      rollback:
+        - dropTable:
+            tableName: product_images
+  - changeSet:
+      id: 003-product-attributes
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: product_attributes
+            columns:
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_product_attributes_product
+                    references: products(id)
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_az
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value_az
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value_ru
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value_en
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: product_attributes
+            columnNames: product_id, position
+            constraintName: pk_product_attributes
+      rollback:
+        - dropTable:
+            tableName: product_attributes
+  - changeSet:
+      id: 003-product-variants
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: product_variants
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_product_variants
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_product_variants_product
+                    references: products(id)
+                    deleteCascade: true
+              - column:
+                  name: sku
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_product_variants_sku
+              - column:
+                  name: name_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: compare_at_price
+                  type: decimal(12,2)
+              - column:
+                  name: stock
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: position
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: product_variants
+            indexName: idx_product_variants_product
+            columns:
+              - column:
+                  name: product_id
+        - sql:
+            sql: ALTER TABLE product_variants ADD CONSTRAINT ck_product_variants_stock CHECK (stock >= 0)
+        - sql:
+            sql: ALTER TABLE product_variants ADD CONSTRAINT ck_product_variants_price CHECK (price >= 0)
+      rollback:
+        - dropTable:
+            tableName: product_variants

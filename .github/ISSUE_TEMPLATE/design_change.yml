@@ -1,0 +1,16 @@
+name: Design change
+description: Propose a change to the locked design. Needs lead approval before any code
+labels: ['type: design-change', 'status: needs-decision']
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What would change and why
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Affected spec sections and screens
+    validations:
+      required: true

@@ -1,0 +1,7 @@
+packages:
+  - 'apps/web'
+allowBuilds:
+  sharp: true
+  '@swc/core': false
+  unrs-resolver: false
+  '@parcel/watcher': false

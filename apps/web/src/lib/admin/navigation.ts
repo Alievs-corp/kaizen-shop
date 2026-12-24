@@ -1,0 +1,74 @@
+import { Box1, Category2, Element4, type Icon } from "iconsax-reactjs";
+
+import { pendingModules, type PendingModule } from "./modules";
+
+export type NavItem = { title: string; href: string; icon: Icon };
+
+export type NavGroup = { label: string | null; items: NavItem[] };
+
+export type Crumb = { label: string; href?: string };
+
+function moduleItem({ slug, title, icon }: PendingModule): NavItem {
+  return { title, icon, href: `/admin/${slug}` };
+}
+
+export const navigation: NavGroup[] = [
+  { label: null, items: [{ title: "İdarə paneli", href: "/admin", icon: Element4 }] },
+  {
+    label: "Kataloq",
+    items: [
+      { title: "Məhsullar", href: "/admin/products", icon: Box1 },
+      { title: "Kateqoriyalar", href: "/admin/categories", icon: Category2 },
+    ],
+  },
+  {
+    label: "Satış",
+    items: [
+      pendingModules.orders,
+      pendingModules.customers,
+      pendingModules.loyalty,
+      pendingModules.campaigns,
+      pendingModules["mystery-box"],
+    ].map(moduleItem),
+  },
+  {
+    label: "İcma",
+    items: [
+      pendingModules.wishlist,
+      pendingModules.reviews,
+      pendingModules.activity,
+      pendingModules.notifications,
+    ].map(moduleItem),
+  },
+  {
+    label: "Mağaza",
+    items: [pendingModules.sellers, pendingModules.branches].map(moduleItem),
+  },
+  {
+    label: "Sistem",
+    items: [pendingModules.analytics, pendingModules.staff, pendingModules.settings].map(moduleItem),
+  },
+];
+
+export function findNavItem(pathname: string): { item: NavItem; group: string | null } | null {
+  for (const group of navigation) {
+    for (const item of group.items) {
+      const matches =
+        item.href === "/admin"
+          ? pathname === item.href
+          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+      if (matches) return { item, group: group.label };
+    }
+  }
+  return null;
+}
+
+export function crumbsFor(pathname: string): Crumb[] {
+  const match = findNavItem(pathname);
+  if (!match) return [{ label: "İdarə paneli", href: "/admin" }, { label: "Tapılmadı" }];
+  const crumbs: Crumb[] = match.group ? [{ label: match.group }] : [];
+  crumbs.push({ label: match.item.title, href: match.item.href });
+  const rest = pathname.slice(match.item.href.length).split("/").filter(Boolean);
+  if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : "Redaktə" });
+  return crumbs;
+}

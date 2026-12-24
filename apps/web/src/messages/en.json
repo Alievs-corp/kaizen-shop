@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "title": "Kaizen Shop: anime merchandise",
+    "description": "Figures, apparel, manga, posters and accessories. Collect bonuses, open Mystery Boxes and join Kaizen community meetups."
+  },
+  "nav": {
+    "catalog": "Catalogue",
+    "activity": "Activity",
+    "mysteryBox": "Mystery Box",
+    "wishlist": "Wishlist",
+    "branches": "Branches",
+    "cart": "Cart",
+    "account": "Profile",
+    "home": "Home",
+    "search": "Search",
+    "language": "Language",
+    "skip": "Skip to content"
+  },
+  "home": {
+    "eyebrow": "Anime store",
+    "title": "Live your anime, build your collection",
+    "subtitle": "Figures, apparel, manga and accessories. Shop, collect bonuses and join Kaizen community meetups.",
+    "shop": "Browse the catalogue",
+    "box": "See the Mystery Box",
+    "ribbon": ["New arrivals", "Mystery Box", "Bonus points", "Movie nights", "Giveaways", "Meetups"],
+    "categories": "What are you after?",
+    "newArrivals": "New arrivals",
+    "popular": "Most picked",
+    "universes": "Choose your universe",
+    "seeAll": "See all",
+    "mysteryTitle": "What is in the box?",
+    "mysteryText": "Nobody knows until it opens. Surprise sets at different prices go on sale soon.",
+    "mysteryShake": "Shake the box",
+    "mysteryMore": "About the Mystery Box",
+    "activityTitle": "Kaizen Activity",
+    "activityText": "More than a store: we watch, play and meet together.",
+    "activity": {
+      "meetups": "Meetups",
+      "meetupsText": "Fans at one table: talk, trade and cosplay.",
+      "movies": "Movie nights",
+      "moviesText": "Anime screenings on a big screen.",
+      "giveaways": "Giveaways",
+      "giveawaysText": "Contests and quizzes with prizes.",
+      "quests": "Bonus quests",
+      "questsText": "Finish a quest, earn points."
+    },
+    "activityMore": "Activity section",
+    "loyaltyTitle": "Raise your rank",
+    "loyaltyText": "Every purchase earns bonuses. The more you collect, the higher you rank.",
+    "ranks": {
+      "kohai": "First step",
+      "senpai": "Regular",
+      "sensei": "Collector",
+      "shogun": "Legend"
+    },
+    "branchesTitle": "Order online, pick up in store",
+    "branchesText": "You choose the branch that hands over your order.",
+    "branchesMore": "All branches"
+  },
+  "catalog": {
+    "title": "Catalogue",
+    "searchPlaceholder": "Figure, hoodie, manga",
+    "searchButton": "Search",
+    "all": "All",
+    "category": "Category",
+    "universe": "Anime",
+    "sort": "Sort by",
+    "newest": "Newest",
+    "popular": "Most popular",
+    "priceAsc": "Price: low to high",
+    "priceDesc": "Price: high to low",
+    "inStock": "In stock only",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "empty": "No products match these filters",
+    "reset": "Reset filters",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {total}"
+  },
+  "product": {
+    "new": "New",
+    "sale": "Sale",
+    "inStock": "In stock",
+    "lowStock": "Only a few left",
+    "outOfStock": "Sold out",
+    "variant": "Choose a size",
+    "quantity": "Quantity",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "add": "Add to cart",
+    "added": "In your cart",
+    "soldOut": "Sold out",
+    "about": "About",
+    "details": "Details",
+    "similar": "You may also like",
+    "sku": "SKU",
+    "openCart": "Open cart"
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty",
+    "emptyText": "Pick something from the catalogue and it will wait here.",
+    "toCatalog": "Browse the catalogue",
+    "remove": "Remove",
+    "subtotal": "Products",
+    "total": "Total",
+    "checkout": "Check out",
+    "checkoutSoon": "Online ordering and payment open soon.",
+    "error": "We could not price your cart. Try again in a moment.",
+    "retry": "Try again",
+    "capped": "Only this many are in stock"
+  },
+  "soon": {
+    "badge": "Coming soon",
+    "back": "Browse the catalogue",
+    "activity": {
+      "title": "Kaizen Activity",
+      "text": "The event calendar, registration, giveaways and bonus quests will live here."
+    },
+    "mysteryBox": {
+      "title": "Mystery Box",
+      "text": "Surprise boxes at different prices and themes, including limited series."
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "text": "Tell us what you want to see in the store and vote for other requests."
+    },
+    "account": {
+      "title": "Profile",
+      "text": "Phone sign-in, your orders, bonus balance and rank will live here."
+    },
+    "branches": {
+      "title": "Branches",
+      "text": "An interactive map is coming soon."
+    }
+  },
+  "footer": {
+    "tagline": "A store and a community for anime fans.",
+    "shop": "Shop",
+    "community": "Community",
+    "contact": "Contact",
+    "rights": "All rights reserved."
+  },
+  "errors": {
+    "notFoundTitle": "This page is in another universe",
+    "notFoundText": "The link is wrong or the page has moved.",
+    "home": "Back to the home page",
+    "errorTitle": "Something went wrong",
+    "errorText": "Reload the page.",
+    "retry": "Try again"
+  }
+}

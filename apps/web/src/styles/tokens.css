@@ -1,0 +1,52 @@
+:root {
+  --ink: #17122e;
+  --ink-soft: #4b4668;
+  --paper: #ffffff;
+  --mist: #f1f0fa;
+  --mist-deep: #e2e0f2;
+  --cobalt: #3a2bff;
+  --cobalt-deep: #2718c4;
+  --sakura: #ff3f88;
+  --sakura-deep: #d41d66;
+  --sun: #ffd32e;
+  --sun-deep: #f0ae00;
+  --mint: #12d39a;
+  --mint-deep: #079a6e;
+  --danger: #d9213c;
+  --veil: rgb(23 18 46 / 0.56);
+  --shine: rgb(255 255 255 / 0.28);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-mist: var(--mist);
+  --color-mist-deep: var(--mist-deep);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-sakura: var(--sakura);
+  --color-sakura-deep: var(--sakura-deep);
+  --color-sun: var(--sun);
+  --color-sun-deep: var(--sun-deep);
+  --color-mint: var(--mint);
+  --color-mint-deep: var(--mint-deep);
+  --color-danger: var(--danger);
+  --color-veil: var(--veil);
+  --color-shine: var(--shine);
+
+  --font-display: var(--font-manat), var(--font-alumni), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-manat), var(--font-rounded), system-ui, sans-serif;
+  --font-sfx: var(--font-dela), var(--font-rounded), sans-serif;
+
+  --radius-cel: 1.125rem;
+  --radius-chip: 999px;
+
+  --shadow-cel-sm: 3px 3px 0 0 var(--ink);
+  --shadow-cel: 5px 5px 0 0 var(--ink);
+  --shadow-cel-lg: 9px 9px 0 0 var(--ink);
+
+  --ease-pop: cubic-bezier(0.2, 1.25, 0.35, 1);
+  --ease-swift: cubic-bezier(0.65, 0, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}

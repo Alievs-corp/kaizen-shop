@@ -1,0 +1,121 @@
+export type ApiEnvelope<T> = { success: boolean; message: string; data: T };
+
+export type Page<T> = {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+export type Accent = "cobalt" | "sakura" | "sun" | "mint";
+
+export type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
+
+export type Category = {
+  id: string;
+  parentId: string | null;
+  slug: string;
+  name: string;
+  imageUrl: string | null;
+  accent: Accent;
+  productCount: number;
+  sortOrder: number;
+};
+
+export type Franchise = {
+  id: string;
+  slug: string;
+  name: string;
+  accent: Accent;
+  productCount: number;
+};
+
+export type NamedRef = { id: string; slug: string; name: string };
+
+export type ProductSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  category: NamedRef;
+  franchise: NamedRef | null;
+  imageUrl: string | null;
+  price: string;
+  compareAtPrice: string | null;
+  defaultVariantId: string;
+  stockStatus: StockStatus;
+  isNew: boolean;
+  rating: number;
+  ratingCount: number;
+};
+
+export type ProductVariant = {
+  id: string;
+  sku: string;
+  name: string;
+  price: string;
+  compareAtPrice: string | null;
+  stock: number;
+  stockStatus: StockStatus;
+};
+
+export type ProductDetail = ProductSummary & {
+  description: string;
+  images: string[];
+  attributes: { name: string; value: string }[];
+  variants: ProductVariant[];
+};
+
+export type ProductSort = "newest" | "popular" | "price_asc" | "price_desc";
+
+export type Branch = {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  phone: string;
+  openingHours: string;
+};
+
+export type StoreSettings = {
+  phone: string;
+  email: string;
+  address: string;
+  instagramUrl: string;
+  tiktokUrl: string;
+  youtubeUrl: string;
+  telegramUrl: string;
+  whatsappUrl: string;
+};
+
+export type CartItemInput = { variantId: string; quantity: number };
+
+export type CartLine = {
+  variantId: string;
+  productId: string;
+  slug: string;
+  name: string;
+  variantName: string;
+  imageUrl: string | null;
+  unitPrice: string;
+  quantity: number;
+  lineTotal: string;
+  availableQuantity: number;
+  stockStatus: StockStatus;
+};
+
+export type CartQuote = { lines: CartLine[]; subtotal: string; total: string; currency: "AZN" };
+
+export type Role = "CUSTOMER" | "SELLER" | "STAFF" | "ADMIN";
+
+export type User = { id: string; phone: string; name: string | null; role: Role; locale: string };
+
+export type AuthResponse = {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  expiresIn: number;
+  user: User;
+};
