@@ -37,7 +37,7 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm dev:web
 ```
 
-The API reads its settings from the environment; `apps/api/.env.example` lists them. A local start seeds clearly marked demo data.
+The API reads its settings from the environment; `apps/api/.env.example` lists them. A local run needs none of them, because the `local` profile has defaults that match `compose.yaml`. A local start seeds clearly marked demo data.
 
 ## Checks
 

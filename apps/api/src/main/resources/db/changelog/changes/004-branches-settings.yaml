@@ -1,0 +1,142 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-branches
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: branches
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_branches
+              - column:
+                  name: name
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: city
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: latitude
+                  type: decimal(9,6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: longitude
+                  type: decimal(9,6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: opening_hours
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: branches
+  - changeSet:
+      id: 004-store-settings
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: store_settings
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_store_settings
+              - column:
+                  name: phone
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: instagram_url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tiktok_url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: youtube_url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: telegram_url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: whatsapp_url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: store_settings

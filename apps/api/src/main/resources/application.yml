@@ -1,0 +1,63 @@
+server:
+  port: 8080
+  shutdown: graceful
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: kaizen-shop-api
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    analytics-enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+  level:
+    az.kaizenshop: INFO
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-ttl: 1h
+    refresh-ttl: 30d
+  otp:
+    ttl: 5m
+    max-attempts: 5
+    max-requests: 3
+    request-window: 10m
+    length: 6
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  admin:
+    phone: ${ADMIN_PHONE:}
+    name: ${ADMIN_NAME:Administrator}

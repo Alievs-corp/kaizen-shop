@@ -1,0 +1,147 @@
+package az.kaizenshop.catalog;
+
+import az.kaizenshop.catalog.CatalogDtos.CatalogStats;
+import az.kaizenshop.catalog.CatalogDtos.CategoryResponse;
+import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
+import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
+import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
+import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
+import az.kaizenshop.common.ApiException;
+import az.kaizenshop.common.PageResponse;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class CatalogService {
+
+    private static final int DEFAULT_SIMILAR = 8;
+    private static final int MAX_SIMILAR = 24;
+
+    private final CategoryRepository categories;
+    private final FranchiseRepository franchises;
+    private final ProductRepository products;
+    private final ProductVariantRepository variants;
+
+    public CatalogService(
+            CategoryRepository categories,
+            FranchiseRepository franchises,
+            ProductRepository products,
+            ProductVariantRepository variants) {
+        this.categories = categories;
+        this.franchises = franchises;
+        this.products = products;
+        this.variants = variants;
+    }
+
+    public List<CategoryResponse> categories() {
+        CategoryTree tree = tree();
+        Map<UUID, Long> counts = IdCount.toMap(products.countByCategory(ProductStatus.ACTIVE));
+        return tree.visible().stream()
+                .map(category -> CategoryResponse.from(category, tree.total(category.getId(), counts)))
+                .toList();
+    }
+
+    public List<FranchiseResponse> franchises() {
+        Map<UUID, Long> counts = IdCount.toMap(products.countByFranchise(ProductStatus.ACTIVE));
+        return franchises.findByActiveTrueOrderBySortOrderAscSlugAsc().stream()
+                .map(franchise -> FranchiseResponse.from(franchise, counts.getOrDefault(franchise.getId(), 0L)))
+                .toList();
+    }
+
+    public PageResponse<ProductSummary> search(ProductSearch search) {
+        Set<UUID> categoryIds = null;
+        if (hasText(search.category())) {
+            CategoryTree tree = tree();
+            Category category = tree.visible().stream()
+                    .filter(candidate -> candidate.getSlug().equals(search.category()))
+                    .findFirst()
+                    .orElse(null);
+            if (category == null) {
+                return PageResponse.empty(search.page(), search.size());
+            }
+            categoryIds = tree.withDescendants(category.getId());
+        }
+        UUID franchiseId = null;
+        if (hasText(search.franchise())) {
+            Franchise franchise = franchises.findBySlug(search.franchise())
+                    .filter(Franchise::isActive)
+                    .orElse(null);
+            if (franchise == null) {
+                return PageResponse.empty(search.page(), search.size());
+            }
+            franchiseId = franchise.getId();
+        }
+        ProductFilter filter = new ProductFilter(
+                search.q(),
+                categoryIds,
+                franchiseId,
+                search.minPrice(),
+                search.maxPrice(),
+                search.inStock(),
+                search.isNew(),
+                ProductStatus.ACTIVE);
+        PageRequest pageable =
+                PageResponse.request(search.page(), search.size(), ProductSort.parse(search.sort()).sort());
+        return PageResponse.of(
+                products.findAll(ProductSpecifications.matching(filter), pageable), ProductSummary::from);
+    }
+
+    public ProductDetail product(String slug) {
+        return ProductDetail.from(activeProduct(slug));
+    }
+
+    public List<ProductSummary> similar(String slug, Integer limit) {
+        Product product = activeProduct(slug);
+        int size = limit == null || limit <= 0 ? DEFAULT_SIMILAR : Math.min(limit, MAX_SIMILAR);
+        UUID franchiseId = product.getFranchise() == null ? null : product.getFranchise().getId();
+        return products
+                .findSimilar(
+                        product.getId(),
+                        product.getCategory().getId(),
+                        franchiseId,
+                        ProductStatus.ACTIVE,
+                        PageRequest.ofSize(size))
+                .stream()
+                .map(ProductSummary::from)
+                .toList();
+    }
+
+    public List<PurchasableVariant> purchasableVariants(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return variants.findByIdInAndActiveTrueAndProductStatus(ids, ProductStatus.ACTIVE).stream()
+                .map(PurchasableVariant::from)
+                .toList();
+    }
+
+    public CatalogStats stats() {
+        return new CatalogStats(
+                products.count(),
+                products.countByStatus(ProductStatus.ACTIVE),
+                products.countByStockBetween(ProductStatus.ACTIVE, 0, 0),
+                products.countByStockBetween(ProductStatus.ACTIVE, 1, StockStatus.LOW_STOCK_LIMIT),
+                categories.count(),
+                franchises.count());
+    }
+
+    private CategoryTree tree() {
+        return new CategoryTree(categories.findAllByOrderBySortOrderAscSlugAsc());
+    }
+
+    private Product activeProduct(String slug) {
+        return products.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
+                .orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+}

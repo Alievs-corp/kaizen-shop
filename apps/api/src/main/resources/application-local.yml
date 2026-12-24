@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/kaizenshop}
+    username: ${DB_USERNAME:kaizenshop}
+    password: ${DB_PASSWORD:kaizenshop}
+  data:
+    redis:
+      port: ${REDIS_PORT:6380}
+
+logging:
+  level:
+    az.kaizenshop: DEBUG
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:${random.uuid}}
+  admin:
+    phone: ${ADMIN_PHONE:+994500000000}

@@ -1,0 +1,116 @@
+package az.kaizenshop.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import az.kaizenshop.catalog.Category;
+import az.kaizenshop.catalog.ProductStatus;
+import az.kaizenshop.support.ApiTest;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+class AdminPermissionTest extends ApiTest {
+
+    @Test
+    void anonymousCallersAreRejected() throws Exception {
+        for (MockHttpServletRequestBuilder request : adminRequests(UUID.randomUUID())) {
+            mvc.perform(request).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.success").value(false));
+        }
+    }
+
+    @Test
+    void customersAndSellersAreForbiddenAndChangeNothing() throws Exception {
+        Category category = category("figures", null);
+
+        for (Role role : List.of(Role.CUSTOMER, Role.SELLER)) {
+            for (MockHttpServletRequestBuilder request : adminRequests(category.getId())) {
+                mvc.perform(as(role, request))
+                        .andExpect(status().isForbidden())
+                        .andExpect(jsonPath("$.success").value(false));
+            }
+        }
+
+        assertThat(count("categories")).isEqualTo(1);
+        assertThat(count("audit_logs")).isZero();
+    }
+
+    @Test
+    void staffAndAdminsCanReadTheAdminPanel() throws Exception {
+        for (Role role : List.of(Role.STAFF, Role.ADMIN)) {
+            mvc.perform(as(role, get("/admin/dashboard"))).andExpect(status().isOk());
+            mvc.perform(as(role, get("/admin/categories"))).andExpect(status().isOk());
+            mvc.perform(as(role, get("/admin/products")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content").isArray())
+                    .andExpect(jsonPath("$.data.size").value(24));
+        }
+    }
+
+    @Test
+    void revokedAccessTokensAreRejected() throws Exception {
+        IssuedToken token = jwt.issueAccess(UUID.randomUUID(), Role.ADMIN);
+        cache.set("jwt:blacklist:" + token.jti(), "1", Duration.ofMinutes(5));
+
+        mvc.perform(get("/admin/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + token.token()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refreshTokensAreNotAccessTokens() throws Exception {
+        String refresh = jwt.issueRefresh(UUID.randomUUID(), Role.ADMIN).token();
+
+        mvc.perform(get("/admin/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + refresh))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void dashboardCountsTheCatalogue() throws Exception {
+        Category figures = category("figures", null);
+        category("apparel", null);
+        franchise("ronin");
+        product("in-stock", figures, null, p -> variant(p, "", "10.00", 20));
+        product("low-stock", figures, null, p -> {
+            variant(p, "S", "10.00", 2);
+            variant(p, "M", "10.00", 3);
+        });
+        product("sold-out", figures, null, p -> variant(p, "", "10.00", 0));
+        product("draft", figures, null, p -> {
+            p.setStatus(ProductStatus.DRAFT);
+            variant(p, "", "10.00", 0);
+        });
+        jdbc.update("insert into users (id, phone, role, status, locale, created_at, updated_at) "
+                + "values (random_uuid(), '+994500000001', 'CUSTOMER', 'ACTIVE', 'az', now(), now()), "
+                + "(random_uuid(), '+994500000002', 'STAFF', 'ACTIVE', 'az', now(), now())");
+
+        mvc.perform(as(Role.ADMIN, get("/admin/dashboard")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.productCount").value(4))
+                .andExpect(jsonPath("$.data.activeProductCount").value(3))
+                .andExpect(jsonPath("$.data.outOfStockCount").value(1))
+                .andExpect(jsonPath("$.data.lowStockCount").value(1))
+                .andExpect(jsonPath("$.data.categoryCount").value(2))
+                .andExpect(jsonPath("$.data.franchiseCount").value(1))
+                .andExpect(jsonPath("$.data.customerCount").value(1));
+    }
+
+    private List<MockHttpServletRequestBuilder> adminRequests(UUID categoryId) {
+        Map<String, Object> payload = Map.of("name", Map.of("az", "Yeni"));
+        return List.of(
+                get("/admin/dashboard"),
+                get("/admin/categories"),
+                get("/admin/products"),
+                body(post("/admin/categories"), payload),
+                body(put("/admin/categories/" + categoryId), payload),
+                delete("/admin/categories/" + categoryId));
+    }
+}
