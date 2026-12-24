@@ -1,6 +1,6 @@
 # Deployment
 
-The production stack is `docker-compose.prod.yml`: PostgreSQL, Redis, the API, the web app and a database backup service. It is written for Coolify's Docker Compose build pack. Only `web` is reachable from outside. It forwards browser requests to the API over the private network, so the database, Redis and the API are never published.
+Deployment is the last stage: it happens once the site is complete (#3). The production stack is `docker-compose.prod.yml`: PostgreSQL, Redis, the API, the web app and a database backup service. It is written for Coolify's Docker Compose build pack. Only `web` is reachable from outside. It forwards browser requests to the API over the private network, so the database, Redis and the API are never published.
 
 `compose.yaml` is the local development stack. Do not deploy it.
 
@@ -39,10 +39,10 @@ Restore with `pg_restore --clean --if-exists -d kaizenshop /backups/<file>.dump`
 
 ## What does not work on a fresh deployment yet
 
-- **Signing in.** There is no SMS provider, so the API answers 503 to every code request. Nobody, including the administrator, can sign in until the SMS adapter is built (#5) and the provider account exists (#3)
+- **Signing in.** Until the Brevo adapter is built (#5) and its API key is set (#3), the API answers 503 to every code request, so nobody, including the administrator, can sign in
 - **The catalogue is empty.** Demo data is created only by the `local` profile
 - **Products cannot be created** in the admin panel, and images cannot be uploaded (#18)
-- **Online payments** (#9). Payment callbacks will need a public route to the API
+- **Online payments** with Payriff (#9). The callback address must be public, see `docs/payments.md`
 
 ## Try the stack before deploying
 

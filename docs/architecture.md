@@ -29,7 +29,7 @@ Each module is a package in the API and, when it has UI, a folder in the web app
 | `auth`, `user` | Phone OTP, sessions, roles, profile, addresses |
 | `catalog` | Categories, anime universes, products, images, search, filters |
 | `cart` | Server-side pricing of a cart, promo and bonus application |
-| `order`, `payment`, `delivery` | Checkout, order lifecycle, Epoint, delivery and branch pickup |
+| `order`, `payment`, `delivery` | Checkout, order lifecycle, Payriff, delivery and branch pickup |
 | `loyalty` | Bonus ledger, levels, earning rules, personal offers |
 | `promotion` | Campaigns, promo codes, discounts, gift certificates, referrals |
 | `mysterybox` | Box types, contents, limited series |
@@ -103,8 +103,8 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 | Need | Plan |
 |---|---|
-| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, a provider adapter in production |
-| Payments | Epoint behind `PaymentProvider`; the local sandbox for development |
+| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo transactional SMS in production |
+| Payments | Payriff Gateway API v3 behind `PaymentProvider`; an emulator for development, see `docs/payments.md` |
 | Media | S3-compatible bucket, signed uploads, WebP variants |
 | Maps | Leaflet with OpenStreetMap tiles |
 | AI chat | Provider-agnostic `AssistantProvider`, grounded in the store FAQ and catalogue |
