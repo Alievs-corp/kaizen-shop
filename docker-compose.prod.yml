@@ -1,0 +1,124 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kaizenshop
+      POSTGRES_USER: kaizenshop
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kaizenshop -d kaizenshop"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  db-backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: kaizenshop
+      PGDATABASE: kaizenshop
+      PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      BACKUP_KEEP_DAYS: "14"
+      BACKUP_HOUR_UTC: "22"
+    volumes:
+      - db-backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        dump() {
+          name="kaizenshop-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+          if pg_dump --format=custom --file="/backups/.$$name.tmp"; then
+            mv "/backups/.$$name.tmp" "/backups/$$name"
+            echo "db-backup: wrote $$name"
+          else
+            echo "db-backup: pg_dump FAILED" >&2
+          fi
+          find /backups -maxdepth 1 -type f \( -name 'kaizenshop-*.dump' -o -name '.kaizenshop-*.tmp' \) -mtime +"$$BACKUP_KEEP_DAYS" -delete
+        }
+        dump
+        while true; do
+          now=$$(date -u +%s)
+          next=$$(date -u -d "$$(date -u +%Y-%m-%d) $$BACKUP_HOUR_UTC:00:00" +%s)
+          [ "$$next" -le "$$now" ] && next=$$((next + 86400))
+          sleep $$((next - now))
+          dump
+        done
+    depends_on:
+      api:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${SERVICE_PASSWORD_REDIS:?}"]
+    environment:
+      REDISCLI_AUTH: ${SERVICE_PASSWORD_REDIS}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      DB_URL: jdbc:postgresql://postgres:5432/kaizenshop
+      DB_USERNAME: kaizenshop
+      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
+      JWT_SECRET: ${SERVICE_BASE64_64_JWT:?}
+      CORS_ALLOWED_ORIGINS: ${SITE_URL:?}
+      ADMIN_PHONE: ${ADMIN_PHONE:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrator}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:?}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8080/api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  postgres-data:
+  redis-data:
+  db-backups:

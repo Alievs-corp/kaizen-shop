@@ -9,7 +9,7 @@ Anime merchandise store and community platform for Azerbaijan: a Next.js storefr
 | `apps/web` | Next.js storefront (`az`, `ru`, `en`) and the admin panel under `/admin` |
 | `apps/api` | Spring Boot REST API, PostgreSQL, Redis, Liquibase |
 | `docs` | Architecture, design specification, motion system |
-| `scripts` | Repository checks run by CI |
+| `scripts` | Repository checks and the production stack smoke test |
 
 ## Requirements
 
@@ -50,6 +50,10 @@ pnpm test
 pnpm build
 pnpm test:api
 ```
+
+## Deployment
+
+The production stack is `docker-compose.prod.yml`, written for Coolify. See [docs/deployment.md](docs/deployment.md).
 
 ## Working here
 
