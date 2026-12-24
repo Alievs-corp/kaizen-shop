@@ -1,0 +1,20 @@
+{
+  "name": "kaizen-shop",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.11.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @kaizen/web dev",
+    "dev:api": "cd apps/api && ./gradlew bootRun",
+    "build": "pnpm --filter @kaizen/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:api": "cd apps/api && ./gradlew check",
+    "check:no-comments": "node scripts/check-no-comments.mjs",
+    "check:design": "node scripts/check-design.mjs"
+  }
+}

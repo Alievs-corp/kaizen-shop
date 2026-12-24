@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "title": "Kaizen Shop: anime məhsulları mağazası",
+    "description": "Fiqurlar, geyim, manqa, poster və aksesuarlar. Bonus topla, Mystery Box aç, Kaizen icmasının görüşlərinə qoşul."
+  },
+  "nav": {
+    "catalog": "Kataloq",
+    "activity": "Activity",
+    "mysteryBox": "Mystery Box",
+    "wishlist": "İstək siyahısı",
+    "branches": "Filiallar",
+    "cart": "Səbət",
+    "account": "Profil",
+    "home": "Ana",
+    "search": "Axtarış",
+    "language": "Dil",
+    "skip": "Əsas məzmuna keç"
+  },
+  "home": {
+    "eyebrow": "Anime mağazası",
+    "title": "Animeni yaşa, kolleksiyanı qur",
+    "subtitle": "Fiqurlar, geyim, manqa və aksesuarlar. Alış-veriş et, bonus topla, Kaizen icmasının görüşlərinə qoşul.",
+    "shop": "Kataloqa keç",
+    "box": "Mystery Box-a bax",
+    "ribbon": ["Yeni gələnlər", "Mystery Box", "Bonus xalları", "Film gecələri", "Çəkilişlər", "Görüşlər"],
+    "categories": "Nə axtarırsan?",
+    "newArrivals": "Yeni gələnlər",
+    "popular": "Ən çox seçilənlər",
+    "universes": "Kainatını seç",
+    "seeAll": "Hamısına bax",
+    "mysteryTitle": "Qutuda nə var?",
+    "mysteryText": "Açılana qədər heç kim bilmir. Fərqli qiymətlərdə sürpriz dəstlər tezliklə satışda olacaq.",
+    "mysteryShake": "Qutunu silkələ",
+    "mysteryMore": "Mystery Box haqqında",
+    "activityTitle": "Kaizen Activity",
+    "activityText": "Mağazadan daha çoxu: birlikdə izləyirik, oynayırıq və görüşürük.",
+    "activity": {
+      "meetups": "Görüşlər",
+      "meetupsText": "Fanatlar bir masada: söhbət, mübadilə, cosplay.",
+      "movies": "Film gecələri",
+      "moviesText": "Böyük ekranda birgə anime nümayişləri.",
+      "giveaways": "Çəkilişlər",
+      "giveawaysText": "Hədiyyəli müsabiqələr və tapmacalar.",
+      "quests": "Bonus tapşırıqları",
+      "questsText": "Tapşırığı bitir, xalı qazan."
+    },
+    "activityMore": "Activity bölməsi",
+    "loyaltyTitle": "Rütbəni qaldır",
+    "loyaltyText": "Hər alışdan bonus yığılır. Nə qədər çox topladınsa, rütbən bir o qədər yüksəkdir.",
+    "ranks": {
+      "kohai": "İlk addım",
+      "senpai": "Daimi qonaq",
+      "sensei": "Kolleksiyaçı",
+      "shogun": "Əfsanə"
+    },
+    "branchesTitle": "Onlayn seç, filialdan götür",
+    "branchesText": "Sifarişi verdiyin filialı özün seçirsən.",
+    "branchesMore": "Bütün filiallar"
+  },
+  "catalog": {
+    "title": "Kataloq",
+    "searchPlaceholder": "Fiqur, hudi, manqa axtar",
+    "searchButton": "Axtar",
+    "all": "Hamısı",
+    "category": "Kateqoriya",
+    "universe": "Anime",
+    "sort": "Sıralama",
+    "newest": "Ən yeni",
+    "popular": "Ən populyar",
+    "priceAsc": "Əvvəl ucuz",
+    "priceDesc": "Əvvəl baha",
+    "inStock": "Yalnız stokda olanlar",
+    "count": "{count} məhsul",
+    "empty": "Bu filtrlərə uyğun məhsul tapılmadı",
+    "reset": "Filtrləri sıfırla",
+    "previous": "Əvvəlki",
+    "next": "Növbəti",
+    "page": "Səhifə {page} / {total}"
+  },
+  "product": {
+    "new": "Yeni",
+    "sale": "Endirim",
+    "inStock": "Stokda var",
+    "lowStock": "Az qalıb",
+    "outOfStock": "Tükənib",
+    "variant": "Ölçü seç",
+    "quantity": "Say",
+    "decrease": "Azalt",
+    "increase": "Artır",
+    "add": "Səbətə at",
+    "added": "Səbətdədir",
+    "soldOut": "Tükənib",
+    "about": "Məhsul haqqında",
+    "details": "Xüsusiyyətlər",
+    "similar": "Bunlara da bax",
+    "sku": "Kod",
+    "openCart": "Səbətə keç"
+  },
+  "cart": {
+    "title": "Səbətin",
+    "empty": "Səbət boşdur",
+    "emptyText": "Kataloqdan bir şeylər seç, burada gözləyəcək.",
+    "toCatalog": "Kataloqa keç",
+    "remove": "Sil",
+    "subtotal": "Məhsullar",
+    "total": "Cəmi",
+    "checkout": "Sifarişi rəsmiləşdir",
+    "checkoutSoon": "Onlayn sifariş və ödəniş tezliklə açılacaq.",
+    "error": "Səbəti hesablamaq alınmadı. Bir az sonra yenidən yoxla.",
+    "retry": "Yenidən yoxla",
+    "capped": "Stokda yalnız bu qədər var"
+  },
+  "soon": {
+    "badge": "Tezliklə",
+    "back": "Kataloqa keç",
+    "activity": {
+      "title": "Kaizen Activity",
+      "text": "Tədbirlərin təqvimi, qeydiyyat, çəkilişlər və bonus tapşırıqları burada olacaq."
+    },
+    "mysteryBox": {
+      "title": "Mystery Box",
+      "text": "Fərqli qiymət və mövzularda sürpriz qutular, məhdud seriyalar ilə birlikdə."
+    },
+    "wishlist": {
+      "title": "İstək siyahısı",
+      "text": "Mağazada görmək istədiyin məhsulu yaz, başqalarının istəklərinə səs ver."
+    },
+    "account": {
+      "title": "Profil",
+      "text": "Telefon nömrəsi ilə giriş, sifarişlər, bonus balansı və rütbən burada olacaq."
+    },
+    "branches": {
+      "title": "Filiallar",
+      "text": "İnteraktiv xəritə tezliklə əlavə olunacaq."
+    }
+  },
+  "footer": {
+    "tagline": "Anime sevənlər üçün mağaza və icma.",
+    "shop": "Mağaza",
+    "community": "İcma",
+    "contact": "Əlaqə",
+    "rights": "Bütün hüquqlar qorunur."
+  },
+  "errors": {
+    "notFoundTitle": "Bu səhifə başqa kainatdadır",
+    "notFoundText": "Link səhvdir, ya da səhifə köçürülüb.",
+    "home": "Ana səhifəyə qayıt",
+    "errorTitle": "Nəsə alınmadı",
+    "errorText": "Səhifəni yenidən yüklə.",
+    "retry": "Yenidən cəhd et"
+  }
+}
