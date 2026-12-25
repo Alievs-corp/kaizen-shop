@@ -66,6 +66,12 @@ export type ProductDetail = ProductSummary & {
   variants: ProductVariant[];
 };
 
+export type SearchSuggestions = {
+  products: ProductSummary[];
+  categories: NamedRef[];
+  franchises: NamedRef[];
+};
+
 export type ProductSort = "newest" | "popular" | "price_asc" | "price_desc";
 
 export type Branch = {

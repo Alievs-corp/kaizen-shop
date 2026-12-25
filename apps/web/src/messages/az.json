@@ -14,7 +14,8 @@
     "home": "Ana",
     "search": "Axtarış",
     "language": "Dil",
-    "skip": "Əsas məzmuna keç"
+    "skip": "Əsas məzmuna keç",
+    "favourites": "Seçilmişlər"
   },
   "home": {
     "eyebrow": "Anime mağazası",
@@ -75,7 +76,16 @@
     "reset": "Filtrləri sıfırla",
     "previous": "Əvvəlki",
     "next": "Növbəti",
-    "page": "Səhifə {page} / {total}"
+    "page": "Səhifə {page} / {total}",
+    "suggestions": "Axtarış təklifləri",
+    "price": "Qiymət",
+    "priceFrom": "Min ₼",
+    "priceTo": "Maks ₼",
+    "priceFromLabel": "Minimum qiymət, manat",
+    "priceToLabel": "Maksimum qiymət, manat",
+    "priceHint": "Rəqəm yaz, məsələn 49.90",
+    "priceApply": "Tətbiq et",
+    "priceClear": "Qiymət filtrini sil"
   },
   "product": {
     "new": "Yeni",
@@ -94,7 +104,15 @@
     "details": "Xüsusiyyətlər",
     "similar": "Bunlara da bax",
     "sku": "Kod",
-    "openCart": "Səbətə keç"
+    "openCart": "Səbətə keç",
+    "share": "Paylaş",
+    "linkCopied": "Link kopyalandı",
+    "linkFailed": "Linki ünvan sətrindən kopyala",
+    "openZoom": "Şəkli böyüt: {name}",
+    "zoom": "Yaxınlaşdır",
+    "close": "Bağla",
+    "previousImage": "Əvvəlki şəkil",
+    "nextImage": "Növbəti şəkil"
   },
   "cart": {
     "title": "Səbətin",
@@ -109,6 +127,22 @@
     "error": "Səbəti hesablamaq alınmadı. Bir az sonra yenidən yoxla.",
     "retry": "Yenidən yoxla",
     "capped": "Stokda yalnız bu qədər var"
+  },
+  "favourites": {
+    "title": "Seçilmişlər",
+    "save": "Bəyən",
+    "open": "Seçilmişlərə keç",
+    "empty": "Hələ heç nə seçməmisən",
+    "emptyText": "Məhsul səhifəsində ürəyə toxun, burada saxlanacaq.",
+    "toCatalog": "Kataloqa keç",
+    "remove": "Sil",
+    "removeNamed": "Seçilmişlərdən sil: {name}",
+    "error": "Seçilmişləri yükləmək alınmadı. Bir az sonra yenidən yoxla.",
+    "retry": "Yenidən yoxla",
+    "missing": "Satışda olmayan məhsul: {count}",
+    "clearMissing": "Siyahıdan sil",
+    "failed": "Yadda saxlamaq alınmadı. Yenidən yoxla.",
+    "full": "Siyahıda ən çox 100 məhsul ola bilər. Əvvəl birini sil."
   },
   "soon": {
     "badge": "Tezliklə",

@@ -4,11 +4,16 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AddToCart } from "@/components/store/add-to-cart";
+import { FavouriteButton } from "@/components/store/favourite-button";
 import { Gallery } from "@/components/store/gallery";
 import { accentFor, ProductCard } from "@/components/store/product-card";
 import { SectionHead } from "@/components/store/section-head";
+import { ShareButton } from "@/components/store/share-button";
 import { TransitionLink } from "@/components/store/transition-link";
+import { getPathname } from "@/i18n/navigation";
 import { getProduct, getSimilarProducts } from "@/lib/api/store";
+import { siteUrl } from "@/lib/env";
+import { productJsonLd, toJsonLd } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/product/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -26,11 +31,27 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   setRequestLocale(locale);
   const product = await getProduct(locale, slug);
   if (!product) notFound();
-  const [t, similar] = await Promise.all([getTranslations("product"), getSimilarProducts(locale, slug)]);
+  const [t, nav, similar] = await Promise.all([
+    getTranslations("product"),
+    getTranslations("nav"),
+    getSimilarProducts(locale, slug),
+  ]);
+  const address = (href: string) => new URL(getPathname({ locale, href }), siteUrl).href;
+  const structuredData = productJsonLd(
+    product,
+    {
+      site: siteUrl,
+      product: address(`/product/${product.slug}`),
+      catalog: address("/catalog"),
+      category: address(`/catalog?category=${product.category.slug}`),
+    },
+    nav("catalog"),
+  );
   const images = product.images.length > 0 ? product.images : product.imageUrl ? [product.imageUrl] : [];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }} />
       <div className="wrap grid gap-8 py-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-12">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Gallery images={images} alt={product.name} accent={accentFor(product.category.slug)} />
@@ -63,6 +84,10 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             </p>
           )}
           <AddToCart variants={product.variants} imageUrl={images[0] ?? null} />
+          <div className="flex flex-wrap items-start gap-4">
+            <FavouriteButton productId={product.id} />
+            <ShareButton title={product.name} />
+          </div>
 
           <section className="border-t-2 border-ink pt-6">
             <h2 className="display mb-3 text-3xl">{t("about")}</h2>
