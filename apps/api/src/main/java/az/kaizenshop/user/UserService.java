@@ -2,6 +2,7 @@ package az.kaizenshop.user;
 
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.security.Role;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -46,6 +47,10 @@ public class UserService {
         return users.findAllById(ids).stream()
                 .filter(user -> user.getName() != null)
                 .collect(Collectors.toMap(User::getId, User::getName));
+    }
+
+    public Map<UUID, UserContact> contactsOf(Collection<UUID> ids) {
+        return users.findAllById(ids).stream().collect(Collectors.toMap(User::getId, UserContact::from));
     }
 
     @Transactional

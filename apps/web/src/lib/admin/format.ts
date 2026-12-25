@@ -8,7 +8,7 @@ const bakuClock = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-function bakuParts(date: Date) {
+export function bakuParts(date: Date) {
   return Object.fromEntries(bakuClock.formatToParts(date).map((part) => [part.type, part.value]));
 }
 

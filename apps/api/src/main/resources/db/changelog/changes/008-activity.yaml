@@ -1,0 +1,567 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-activity-events
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: activity_events
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_activity_events
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_activity_events_slug
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: summary_az
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: summary_ru
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: summary_en
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_az
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_ru
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_en
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: place_az
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: place_ru
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: place_en
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: starts_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ends_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_closes_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: capacity
+                  type: int
+              - column:
+                  name: registered_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cancelled
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: activity_events
+            indexName: idx_activity_events_active_ends
+            columns:
+              - column:
+                  name: active
+              - column:
+                  name: ends_at
+        - sql:
+            sql: alter table activity_events add constraint ck_activity_events_capacity check (registered_count >= 0 and (capacity is null or registered_count <= capacity))
+      rollback:
+        - dropTable:
+            tableName: activity_events
+  - changeSet:
+      id: 008-event-registrations
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: event_registrations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_event_registrations
+              - column:
+                  name: event_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_event_registrations_event
+                    references: activity_events(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_event_registrations_user
+                    references: users(id)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: event_registrations
+            indexName: uq_event_registrations_event_user
+            unique: true
+            columns:
+              - column:
+                  name: event_id
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: event_registrations
+            indexName: idx_event_registrations_user
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: event_registrations
+  - changeSet:
+      id: 008-giveaways
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: giveaways
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_giveaways
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_giveaways_slug
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prize_az
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prize_ru
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prize_en
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rules_az
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rules_ru
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rules_en
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: opens_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: closes_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: winner_count
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entry_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: drawn_at
+                  type: timestamp with time zone
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: giveaways
+            indexName: idx_giveaways_active_closes
+            columns:
+              - column:
+                  name: active
+              - column:
+                  name: closes_at
+      rollback:
+        - dropTable:
+            tableName: giveaways
+  - changeSet:
+      id: 008-giveaway-entries
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: giveaway_entries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_giveaway_entries
+              - column:
+                  name: giveaway_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_giveaway_entries_giveaway
+                    references: giveaways(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_giveaway_entries_user
+                    references: users(id)
+              - column:
+                  name: answer
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: won
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: giveaway_entries
+            indexName: uq_giveaway_entries_giveaway_user
+            unique: true
+            columns:
+              - column:
+                  name: giveaway_id
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: giveaway_entries
+            indexName: idx_giveaway_entries_user
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: giveaway_entries
+  - changeSet:
+      id: 008-giveaway-draws
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: giveaway_draws
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_giveaway_draws
+              - column:
+                  name: giveaway_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_giveaway_draws_giveaway
+                    foreignKeyName: fk_giveaway_draws_giveaway
+                    references: giveaways(id)
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seed
+                  type: varchar(64)
+              - column:
+                  name: entry_count
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entries_digest
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: giveaway_draws
+  - changeSet:
+      id: 008-news-posts
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: news_posts
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_news_posts
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_news_posts_slug
+              - column:
+                  name: title_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: summary_az
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: summary_ru
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: summary_en
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: body_az
+                  type: varchar(10000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: body_ru
+                  type: varchar(10000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: body_en
+                  type: varchar(10000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: published_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: news_posts
+            indexName: idx_news_posts_active_published
+            columns:
+              - column:
+                  name: active
+              - column:
+                  name: published_at
+      rollback:
+        - dropTable:
+            tableName: news_posts
