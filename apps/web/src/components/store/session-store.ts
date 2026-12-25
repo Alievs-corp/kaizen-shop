@@ -45,12 +45,20 @@ export function useSession() {
   return user;
 }
 
+export function currentUser() {
+  return state.user ?? null;
+}
+
 export function useSignInRequest() {
   return useSessionState().afterSignIn;
 }
 
 export function askToSignIn(afterSignIn: () => void) {
   change({ user: null, afterSignIn });
+}
+
+export function endSession() {
+  change({ user: null });
 }
 
 export function cancelSignIn() {
