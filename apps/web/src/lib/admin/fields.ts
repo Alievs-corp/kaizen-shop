@@ -54,6 +54,8 @@ const serverMessages: Record<string, string> = {
   "An active product needs an active variant": "Aktiv məhsulun ən azı bir aktiv variantı olmalıdır",
   "Must be below 100": "Endirim 100 faizdən az olmalıdır",
   "Must not be negative": "Mənfi ola bilməz",
+  "Write a title": "Başlığı yazın",
+  "An SMS can have 300 characters at most": "SMS ən çox 300 simvol ola bilər",
 };
 
 const rangeMessage = /^(Price|Stock) out of range for (.+)$/;

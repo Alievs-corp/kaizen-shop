@@ -7,7 +7,7 @@ describe("csvCell", () => {
     expect(csvCell('Box "S"; large')).toBe('"Box ""S""; large"');
   });
 
-  it.each(["=HYPERLINK(1)", "+994501234567", "-2+3", "@SUM(A1)", "\tcmd", "\rcmd"])(
+  it.each(["=HYPERLINK(1)", "+994501234567", "-2+3", "@SUM(A1)", "\tcmd", "\rcmd", "\ncmd", " =1+1", "＝1+1"])(
     "neutralises the formula start in %j",
     (value) => {
       expect(csvCell(value)).toBe(`"'${value}"`);

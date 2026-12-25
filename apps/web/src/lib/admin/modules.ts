@@ -5,7 +5,6 @@ import {
   DiscountShape,
   Heart,
   Medal,
-  NotificationBing,
   Profile2User,
   Shop,
   ShoppingBag,
@@ -85,12 +84,6 @@ export const pendingModules = {
     title: "Activity",
     icon: Activity,
     manages: ["Tədbirlər və qeydiyyatlar", "Hədiyyə çəkilişləri", "Bonus tapşırıqları", "Xəbərlər"],
-  },
-  notifications: {
-    slug: "notifications",
-    title: "Bildirişlər",
-    icon: NotificationBing,
-    manages: ["SMS bildirişləri", "Sayt daxilindəki bildirişlər", "Toplu göndərişlər"],
   },
   analytics: {
     slug: "analytics",

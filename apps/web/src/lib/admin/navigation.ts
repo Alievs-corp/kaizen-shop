@@ -1,4 +1,15 @@
-import { Box1, Building, Category2, Element4, MagicStar, Setting2, type Icon } from "iconsax-reactjs";
+import {
+  Box1,
+  Building,
+  Category2,
+  Element4,
+  MagicStar,
+  MessageQuestion,
+  Messages1,
+  NotificationBing,
+  Setting2,
+  type Icon,
+} from "iconsax-reactjs";
 
 import { pendingModules, type PendingModule } from "./modules";
 
@@ -35,11 +46,16 @@ export const navigation: NavGroup[] = [
   {
     label: "İcma",
     items: [
-      pendingModules.wishlist,
-      pendingModules.reviews,
-      pendingModules.activity,
-      pendingModules.notifications,
-    ].map(moduleItem),
+      ...[pendingModules.wishlist, pendingModules.reviews, pendingModules.activity].map(moduleItem),
+      { title: "Bildirişlər", href: "/admin/notifications", icon: NotificationBing },
+    ],
+  },
+  {
+    label: "Dəstək",
+    items: [
+      { title: "Yazışmalar", href: "/admin/support", icon: Messages1 },
+      { title: "Suallar", href: "/admin/faq", icon: MessageQuestion },
+    ],
   },
   {
     label: "Mağaza",
@@ -70,12 +86,17 @@ export function findNavItem(pathname: string): { item: NavItem; group: string | 
   return null;
 }
 
+const detailLabels: Record<string, string> = {
+  "/admin/support": "Yazışma",
+  "/admin/notifications": "Bildiriş",
+};
+
 export function crumbsFor(pathname: string): Crumb[] {
   const match = findNavItem(pathname);
   if (!match) return [{ label: "İdarə paneli", href: "/admin" }, { label: "Tapılmadı" }];
   const crumbs: Crumb[] = match.group ? [{ label: match.group }] : [];
   crumbs.push({ label: match.item.title, href: match.item.href });
   const rest = pathname.slice(match.item.href.length).split("/").filter(Boolean);
-  if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : "Redaktə" });
+  if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : (detailLabels[match.item.href] ?? "Redaktə") });
   return crumbs;
 }
