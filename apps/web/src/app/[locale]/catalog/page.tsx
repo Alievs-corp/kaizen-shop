@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getCategories, getFranchises, getProducts } from "@/lib/api/store";
 import type { ProductSort } from "@/lib/api/types";
 import { catalogHref, readCatalogFilters } from "@/lib/catalog-filters";
+import { catalogCanonicalPath, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const sorts: { value: ProductSort; key: "newest" | "popular" | "priceAsc" | "priceDesc" }[] = [
@@ -17,10 +18,28 @@ const sorts: { value: ProductSort; key: "newest" | "popular" | "priceAsc" | "pri
   { value: "price_desc", key: "priceDesc" },
 ];
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/catalog">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/catalog">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "catalog" });
-  return { title: t("title") };
+  const filters = readCatalogFilters(await searchParams);
+  const [t, categories, franchises] = await Promise.all([
+    getTranslations({ locale, namespace: "catalog" }),
+    getCategories(locale),
+    getFranchises(locale),
+  ]);
+  const names = [
+    categories.find((category) => category.slug === filters.category)?.name,
+    franchises.find((franchise) => franchise.slug === filters.franchise)?.name,
+  ].filter((name) => name !== undefined);
+  const metadata = pageMetadata({
+    locale,
+    path: catalogCanonicalPath(filters),
+    title: names.length > 0 ? names.join(", ") : t("title"),
+    description: names.length > 0 ? t("descriptionFor", { name: names.join(", ") }) : t("description"),
+  });
+  return filters.q ? { ...metadata, robots: { index: false } } : metadata;
 }
 
 export default async function CatalogPage({ params, searchParams }: PageProps<"/[locale]/catalog">) {
