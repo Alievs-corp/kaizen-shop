@@ -1,5 +1,4 @@
 import {
-  Activity,
   Box,
   Chart2,
   DiscountShape,
@@ -48,6 +47,7 @@ export const pendingModules = {
       "Səviyyələr və üstünlükləri",
       "Bonus hərəkətləri jurnalı",
       "Fərdi təkliflər",
+      "Bonus tapşırıqları",
     ],
   },
   campaigns: {
@@ -79,12 +79,6 @@ export const pendingModules = {
     title: "Satıcılar",
     icon: Shop,
     manages: ["Satıcı hesabları", "Komissiya faizləri", "Satıcılara ödənişlər", "Satıcı statistikası"],
-  },
-  activity: {
-    slug: "activity",
-    title: "Activity",
-    icon: Activity,
-    manages: ["Tədbirlər və qeydiyyatlar", "Hədiyyə çəkilişləri", "Bonus tapşırıqları", "Xəbərlər"],
   },
   notifications: {
     slug: "notifications",

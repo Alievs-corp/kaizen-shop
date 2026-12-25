@@ -67,6 +67,25 @@ Public:
 | `GET /settings` | `{ phone, email, address, instagramUrl, tiktokUrl, youtubeUrl, telegramUrl, whatsappUrl }` |
 | `POST /cart/quote` | body `{ items: [{ variantId, quantity }] }`, data `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, availableQuantity, stockStatus }], subtotal, total, currency }`. Unknown or inactive variants are dropped, quantities are capped at stock |
 
+Activity. Reads are public and texts come in the requested language; everything about one customer needs a signed-in user:
+
+| Method and path | Data |
+|---|---|
+| `GET /activity/events?past=false` | page of `Event`: upcoming ones soonest first, or past ones latest first |
+| `GET /activity/events/{slug}` | `{ event: Event, description }` |
+| `GET`, `PUT`, `DELETE /activity/events/{slug}/registration` | signed in. `{ registered }`. `PUT` and `DELETE` can be repeated safely. `409` when the event is full, closed or cancelled, or has already started for `DELETE` |
+| `GET /me/event-registrations` | signed in. Page of `{ id, event: Event, createdAt }` |
+| `GET /activity/giveaways` | page of `Giveaway`, latest closing first |
+| `GET /activity/giveaways/{slug}` | `{ giveaway: Giveaway, rules }` |
+| `GET /activity/giveaways/{slug}/entry` | signed in. `{ entered, answer, result }`, `result` is `PENDING`, `WON` or `LOST`, null without an entry |
+| `POST /activity/giveaways/{slug}/entry` | signed in. Body `{ answer }`, required for a contest. `409` for a second entry or when entries are closed |
+| `GET /me/giveaway-entries` | signed in. Page of `{ id, giveaway: Giveaway, answer, result, createdAt }` |
+| `GET /activity/news`, `GET /activity/news/{slug}` | page of `{ id, slug, title, summary, accent, imageUrl, publishedAt }`, newest first; one post is `{ post, body }` |
+
+`Event`: `{ id, slug, kind, title, summary, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, remaining, registration }`. `kind` is `MEETUP`, `FESTIVAL` or `SCREENING`; `capacity` and `remaining` are null without a limit; `registration` is `OPEN`, `FULL`, `CLOSED` or `CANCELLED`.
+
+`Giveaway`: `{ id, slug, kind, title, prize, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, phase }`. `kind` is `GIVEAWAY` or `CONTEST`; `phase` is `UPCOMING`, `OPEN`, `CLOSED` or `DRAWN`.
+
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
 
 `ProductSummary`: `{ id, slug, name, category: { id, slug, name }, franchise: { id, slug, name } | null, imageUrl, price, compareAtPrice, defaultVariantId, stockStatus, isNew, rating, ratingCount }`. `price` is the default variant price. `stockStatus` covers all variants: `IN_STOCK`, `LOW_STOCK` (5 or fewer in total) or `OUT_OF_STOCK`.
@@ -101,9 +120,19 @@ Admin (`STAFF` or `ADMIN`):
 | `POST /admin/media/images` | multipart `file`, data `{ id, url }` |
 | `GET`, `POST /admin/franchises`, `PUT`, `DELETE /admin/franchises/{id}` | `{ id, slug, name: { az, ru, en }, accent, sortOrder, active, productCount }`. Deleting answers `409` while it has products |
 | `GET`, `POST /admin/branches`, `PUT`, `DELETE /admin/branches/{id}` | `{ id, name, address, city, latitude, longitude, phone, openingHours, sortOrder, active }` |
+| `GET`, `POST /admin/activity/events`, `PUT`, `DELETE /admin/activity/events/{id}` | `{ id, slug, kind, title, summary, description, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, registeredCount, active, cancelled, updatedAt }`, texts in three languages. Capacity cannot go below the number registered. Deleting answers `409` while it has registrations |
+| `GET /admin/activity/events/{id}/registrations` | `[Participant]` |
+| `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
+| `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
+| `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
+| `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
+
+`Participant`: `{ id, name, phone, answer, won, createdAt }`.
+
+A giveaway draw is random and can be repeated by anyone who has the record: for every entry take the SHA-256 of `seed:entryId` in hexadecimal, sort ascending, and the first `winnerCount` entries win. `entriesDigest` is the SHA-256 of all entry ids, sorted and joined with line feeds, so a missing or added entry shows. The seed is created at the moment of the draw. In a contest staff choose the winners and there is no seed. Both are drawn once, stored in `giveaway_draws` and written to the audit log.
 
 Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `price`; SKUs are unique and generated from the slug when empty; when there are several variants each has an `az` name; an `ACTIVE` product has at least one active variant. Errors name the field, for example `variants[1].sku`.
 
