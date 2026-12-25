@@ -3,9 +3,11 @@ package az.kaizenshop.catalog;
 import az.kaizenshop.catalog.CatalogDtos.CatalogStats;
 import az.kaizenshop.catalog.CatalogDtos.CategoryResponse;
 import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
+import az.kaizenshop.catalog.CatalogDtos.NamedRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
 import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
+import az.kaizenshop.catalog.CatalogDtos.Suggestions;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.PageResponse;
 import java.util.Collection;
@@ -23,6 +25,10 @@ public class CatalogService {
 
     private static final int DEFAULT_SIMILAR = 8;
     private static final int MAX_SIMILAR = 24;
+    private static final int MIN_SUGGESTION_TEXT = 2;
+    private static final int MAX_SUGGESTION_TEXT = 80;
+    private static final int SUGGESTED_PRODUCTS = 6;
+    private static final int SUGGESTED_GROUPS = 3;
 
     private final CategoryRepository categories;
     private final FranchiseRepository franchises;
@@ -56,6 +62,9 @@ public class CatalogService {
     }
 
     public PageResponse<ProductSummary> search(ProductSearch search) {
+        if (search.ids() != null && search.ids().size() > PageResponse.MAX_SIZE) {
+            throw ApiException.invalid("ids", "At most " + PageResponse.MAX_SIZE + " ids are allowed");
+        }
         Set<UUID> categoryIds = null;
         if (hasText(search.category())) {
             CategoryTree tree = tree();
@@ -86,11 +95,38 @@ public class CatalogService {
                 search.maxPrice(),
                 search.inStock(),
                 search.isNew(),
+                search.ids(),
                 ProductStatus.ACTIVE);
         PageRequest pageable =
                 PageResponse.request(search.page(), search.size(), ProductSort.parse(search.sort()).sort());
         return PageResponse.of(
                 products.findAll(ProductSpecifications.matching(filter), pageable), ProductSummary::from);
+    }
+
+    public Suggestions suggestions(String text) {
+        String query = text == null ? "" : text.strip();
+        if (query.length() < MIN_SUGGESTION_TEXT) {
+            return Suggestions.none();
+        }
+        String wanted = query.substring(0, Math.min(query.length(), MAX_SUGGESTION_TEXT));
+        List<Product> found = products.findBy(
+                ProductSpecifications.suggestedFor(wanted), matches -> matches.limit(SUGGESTED_PRODUCTS).all());
+        return new Suggestions(
+                found.stream().map(ProductSummary::from).toList(),
+                tree().visible().stream()
+                        .filter(category -> ProductSpecifications.mentions(category.getName(), wanted))
+                        .limit(SUGGESTED_GROUPS)
+                        .map(NamedRef::of)
+                        .toList(),
+                franchises.findByActiveTrueOrderBySortOrderAscSlugAsc().stream()
+                        .filter(franchise -> ProductSpecifications.mentions(franchise.getName(), wanted))
+                        .limit(SUGGESTED_GROUPS)
+                        .map(NamedRef::of)
+                        .toList());
+    }
+
+    public Set<UUID> activeProductIds(Collection<UUID> ids) {
+        return ids.isEmpty() ? Set.of() : Set.copyOf(products.findIds(ids, ProductStatus.ACTIVE));
     }
 
     public ProductDetail product(String slug) {

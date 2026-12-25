@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-catalog.yaml
   - include:
       file: db/changelog/changes/004-branches-settings.yaml
+  - include:
+      file: db/changelog/changes/005-favourites.yaml
