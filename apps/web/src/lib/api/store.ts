@@ -11,8 +11,11 @@ import type {
   MysteryBoxDetail,
   Page,
   ProductDetail,
+  ProductRequest,
+  ProductRequestSort,
   ProductSort,
   ProductSummary,
+  Review,
   StoreSettings,
 } from "./types";
 
@@ -32,7 +35,9 @@ export type ProductQuery = {
   size?: number;
 };
 
-function toSearch(query: ProductQuery): string {
+export type RequestQuery = { q?: string; sort?: ProductRequestSort; page?: number; size?: number };
+
+function toSearch(query: ProductQuery | RequestQuery): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "" && value !== false) params.set(key, String(value));
@@ -139,5 +144,27 @@ export function getSettings(locale: string) {
   return orFallback(
     () => apiRequest<StoreSettings>("/settings", { locale, revalidate: freshness }),
     emptySettings,
+  );
+}
+
+export function getProductRequests(
+  locale: string,
+  query: RequestQuery,
+  token: string | undefined,
+): Promise<Page<ProductRequest> | null> {
+  return orFallback(
+    () => apiRequest<Page<ProductRequest>>(`/wishlist/requests${toSearch(query)}`, { locale, token }),
+    null,
+  );
+}
+
+export function getReviews(locale: string, slug: string, size: number): Promise<Page<Review> | null> {
+  return orFallback(
+    () =>
+      apiRequest<Page<Review>>(`/products/${encodeURIComponent(slug)}/reviews?size=${size}`, {
+        locale,
+        revalidate: freshness,
+      }),
+    null,
   );
 }

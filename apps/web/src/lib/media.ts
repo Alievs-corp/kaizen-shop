@@ -1,3 +1,7 @@
+export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+
+export const maxImageBytes = 8 * 1024 * 1024;
+
 export const mediaWidths = [320, 640, 1280] as const;
 
 const uploadedImage = /^(.+\/images\/[0-9a-f-]{36}\/)1280\.webp$/;

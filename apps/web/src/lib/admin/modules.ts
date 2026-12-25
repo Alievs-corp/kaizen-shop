@@ -1,14 +1,11 @@
 import {
-  Activity,
   Chart2,
   DiscountShape,
-  Heart,
   Medal,
   NotificationBing,
   Profile2User,
   Shop,
   ShoppingBag,
-  Star1,
   UserSquare,
   type Icon,
 } from "iconsax-reactjs";
@@ -47,6 +44,7 @@ export const pendingModules = {
       "Səviyyələr və üstünlükləri",
       "Bonus hərəkətləri jurnalı",
       "Fərdi təkliflər",
+      "Bonus tapşırıqları",
     ],
   },
   campaigns: {
@@ -55,29 +53,11 @@ export const pendingModules = {
     icon: DiscountShape,
     manages: ["Endirim kampaniyaları", "Promo kodlar", "Hədiyyə sertifikatları", "Referal proqramı"],
   },
-  wishlist: {
-    slug: "wishlist",
-    title: "İstək siyahısı",
-    icon: Heart,
-    manages: ["Müştərilərin məhsul istəkləri", "Səsvermə nəticələri", "Satışa çıxma bildirişini gözləyənlər"],
-  },
-  reviews: {
-    slug: "reviews",
-    title: "Rəylər",
-    icon: Star1,
-    manages: ["Məhsul və mağaza rəyləri", "Rəylərin dərc və ya rədd edilməsi", "Rəylərə cavablar"],
-  },
   sellers: {
     slug: "sellers",
     title: "Satıcılar",
     icon: Shop,
     manages: ["Satıcı hesabları", "Komissiya faizləri", "Satıcılara ödənişlər", "Satıcı statistikası"],
-  },
-  activity: {
-    slug: "activity",
-    title: "Activity",
-    icon: Activity,
-    manages: ["Tədbirlər və qeydiyyatlar", "Hədiyyə çəkilişləri", "Bonus tapşırıqları", "Xəbərlər"],
   },
   notifications: {
     slug: "notifications",

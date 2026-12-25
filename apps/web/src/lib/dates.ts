@@ -1,10 +1,10 @@
-const day = new Intl.DateTimeFormat("ru", {
+const bakuDay = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Baku",
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
-  timeZone: "Asia/Baku",
 });
 
 export function formatDay(value: string): string {
-  return day.format(new Date(value));
+  return bakuDay.format(new Date(value)).replaceAll("/", ".");
 }

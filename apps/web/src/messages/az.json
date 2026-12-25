@@ -15,7 +15,8 @@
     "home": "Ana",
     "search": "Axtarış",
     "language": "Dil",
-    "skip": "Əsas məzmuna keç"
+    "skip": "Əsas məzmuna keç",
+    "favourites": "Seçilmişlər"
   },
   "home": {
     "eyebrow": "Anime mağazası",
@@ -85,7 +86,16 @@
     "reset": "Filtrləri sıfırla",
     "previous": "Əvvəlki",
     "next": "Növbəti",
-    "page": "Səhifə {page} / {total}"
+    "page": "Səhifə {page} / {total}",
+    "suggestions": "Axtarış təklifləri",
+    "price": "Qiymət",
+    "priceFrom": "Min ₼",
+    "priceTo": "Maks ₼",
+    "priceFromLabel": "Minimum qiymət, manat",
+    "priceToLabel": "Maksimum qiymət, manat",
+    "priceHint": "Rəqəm yaz, məsələn 49.90",
+    "priceApply": "Tətbiq et",
+    "priceClear": "Qiymət filtrini sil"
   },
   "product": {
     "new": "Yeni",
@@ -104,7 +114,15 @@
     "details": "Xüsusiyyətlər",
     "similar": "Bunlara da bax",
     "sku": "Kod",
-    "openCart": "Səbətə keç"
+    "openCart": "Səbətə keç",
+    "share": "Paylaş",
+    "linkCopied": "Link kopyalandı",
+    "linkFailed": "Linki ünvan sətrindən kopyala",
+    "openZoom": "Şəkli böyüt: {name}",
+    "zoom": "Yaxınlaşdır",
+    "close": "Bağla",
+    "previousImage": "Əvvəlki şəkil",
+    "nextImage": "Növbəti şəkil"
   },
   "cart": {
     "title": "Səbətin",
@@ -119,6 +137,210 @@
     "error": "Səbəti hesablamaq alınmadı. Bir az sonra yenidən yoxla.",
     "retry": "Yenidən yoxla",
     "capped": "Stokda yalnız bu qədər var"
+  },
+  "favourites": {
+    "title": "Seçilmişlər",
+    "save": "Bəyən",
+    "open": "Seçilmişlərə keç",
+    "empty": "Hələ heç nə seçməmisən",
+    "emptyText": "Məhsul səhifəsində ürəyə toxun, burada saxlanacaq.",
+    "toCatalog": "Kataloqa keç",
+    "remove": "Sil",
+    "removeNamed": "Seçilmişlərdən sil: {name}",
+    "error": "Seçilmişləri yükləmək alınmadı. Bir az sonra yenidən yoxla.",
+    "retry": "Yenidən yoxla",
+    "missing": "Satışda olmayan məhsul: {count}",
+    "clearMissing": "Siyahıdan sil",
+    "failed": "Yadda saxlamaq alınmadı. Yenidən yoxla.",
+    "full": "Siyahıda ən çox 100 məhsul ola bilər. Əvvəl birini sil."
+  },
+  "soon": {
+    "badge": "Tezliklə",
+    "back": "Kataloqa keç",
+    "activity": {
+      "title": "Kaizen Activity",
+      "text": "Tədbirlərin təqvimi, qeydiyyat, çəkilişlər və bonus tapşırıqları burada olacaq."
+    },
+    "account": {
+      "title": "Profil",
+      "text": "Telefon nömrəsi ilə giriş, sifarişlər, bonus balansı və rütbən burada olacaq."
+    }
+  },
+  "signIn": {
+    "title": "Daxil ol",
+    "text": "Davam etmək üçün telefon nömrəni yaz. SMS ilə birdəfəlik kod göndərəcəyik.",
+    "sent": "Kodu {phone} nömrəsinə göndərdik.",
+    "phone": "Telefon nömrəsi",
+    "code": "SMS kodu",
+    "send": "Kod göndər",
+    "enter": "Daxil ol",
+    "wait": "Bir an",
+    "changePhone": "Nömrəni dəyiş",
+    "resend": "Kodu yenidən göndər",
+    "resent": "Kod yenidən göndərildi.",
+    "close": "Bağla",
+    "phoneInvalid": "Nömrəni +994 50 123 45 67 kimi yaz.",
+    "codeInvalid": "Kod 4–8 rəqəmdən ibarətdir.",
+    "codeRejected": "Kod yanlışdır və ya vaxtı bitib. Yenisini istə.",
+    "tooMany": "Çox cəhd oldu. Bir az sonra yenidən yoxla.",
+    "failed": "Alınmadı. Bir az sonra yenidən yoxla."
+  },
+  "wishlist": {
+    "title": "İstək siyahısı",
+    "text": "Mağazada görmək istədiyin məhsulu yaz, başqalarının istəklərinə səs ver.",
+    "description": "Kaizen Shop-da görmək istədiyin anime məhsulunu yaz və başqalarının istəklərinə səs ver.",
+    "popular": "Nə istəyirlər?",
+    "search": "İstəklərdə axtar",
+    "searchButton": "Axtar",
+    "mostWanted": "Ən çox istənən",
+    "newest": "Ən yeni",
+    "vote": "Səs ver: {name}. Səslər: {count}",
+    "voteFailed": "Səsin yadda qalmadı. Yenidən yoxla.",
+    "voteClosed": "Bu istəyə daha səs vermək olmur. Səhifəni yenilə.",
+    "openLink": "Məhsulun linki: {host} (yeni pəncərədə)",
+    "empty": "Hələ istək yoxdur. Birincisini sən yaz.",
+    "notFound": "«{query}» üzrə istək tapılmadı. Onu sən istə.",
+    "showAll": "Bütün istəklər",
+    "loadFailed": "İstəkləri yükləmək alınmadı. Bir az sonra yenidən yoxla.",
+    "retry": "Yenidən yoxla",
+    "pages": "Səhifələr",
+    "previous": "Əvvəlki",
+    "next": "Növbəti",
+    "page": "Səhifə {page} / {total}",
+    "newTitle": "İstək göndər",
+    "newText": "Məhsulun adını yaz, varsa linkini əlavə et. İstək yoxlanandan sonra siyahıda görünür.",
+    "name": "Məhsulun adı",
+    "namePlaceholder": "Məsələn, tülkü maskası",
+    "link": "Link (istəyə bağlı)",
+    "nameMissing": "Məhsulun adını yaz.",
+    "nameLong": "Ad ən çox 160 simvol ola bilər.",
+    "linkInvalid": "Link düzgün deyil. Məhsul səhifəsinin ünvanını kopyala.",
+    "send": "Göndər",
+    "sending": "Göndərilir",
+    "sent": {
+      "PENDING": "«{name}» göndərildi. Yoxlanandan sonra siyahıda görünəcək.",
+      "APPROVED": "«{name}» artıq siyahıdadır, səsin əlavə olundu.",
+      "REJECTED": "«{name}» qəbul olunmayıb.",
+      "FULFILLED": "«{name}» artıq mağazadadır."
+    },
+    "declined": "Bu məhsulu gətirə bilmirik: istək əvvəl rədd edilib.",
+    "requestLimit": "Bu gün üçün istək limiti dolub. Sabah yenidən yaz.",
+    "sendFailed": "İstək göndərilmədi. Bir az sonra yenidən yoxla.",
+    "mine": "Mənim istəklərim",
+    "mineEmpty": "Hələ istək göndərməmisən.",
+    "mineFailed": "İstəklərini yükləmək alınmadı.",
+    "more": "Daha çox",
+    "loading": "Yüklənir",
+    "status": {
+      "PENDING": "Yoxlanılır",
+      "APPROVED": "Siyahıda",
+      "REJECTED": "Rədd edilib",
+      "FULFILLED": "Mağazada"
+    }
+  },
+  "reviews": {
+    "title": "Rəylər",
+    "invite": "Bu məhsulu almısan? Necə olduğunu yaz, başqalarına kömək et.",
+    "write": "Rəy yaz",
+    "rated": "5 ulduzdan {rating}",
+    "rating": "Qiymətin",
+    "text": "Rəyin",
+    "textPlaceholder": "Nəyi bəyəndin, nəyi yox?",
+    "photos": "Şəkillər: {count} / {max}",
+    "photo": "Şəkil {number}",
+    "openPhoto": "Şəkil {number}: böyük ölçüdə aç",
+    "addPhoto": "Şəkil əlavə et",
+    "removePhoto": "Şəkil {number}: sil",
+    "photoHint": "JPEG, PNG və ya WebP, hər biri 8 MB-a qədər.",
+    "photoCount": "Ən çox {max} şəkil əlavə etmək olar.",
+    "photoType": "{name}: yalnız JPEG, PNG və WebP olar.",
+    "photoSize": "{name}: şəkil çox böyükdür. 8 MB və 24 meqapikseldən kiçiyini seç.",
+    "photoBroken": "{name}: şəkil oxunmadı. Başqasını seç.",
+    "photoLimit": "{name}: bu gün üçün şəkil limiti dolub.",
+    "photoFailed": "{name}: yüklənmədi. Yenidən yoxla.",
+    "newNote": "Rəy yoxlanandan sonra hamıya görünür.",
+    "editNote": "Dəyişiklikdən sonra rəy yenidən yoxlanılır, mağazanın cavabı silinir.",
+    "ratingMissing": "Ulduz seç.",
+    "reviewLimit": "Bu gün üçün rəy limiti dolub. Sabah yenidən yaz.",
+    "reviewFailed": "Rəy yadda qalmadı. Bir az sonra yenidən yoxla.",
+    "send": "Göndər",
+    "saving": "Göndərilir",
+    "uploading": "Şəkil yüklənir",
+    "cancel": "Ləğv et",
+    "own": "Sənin rəyin",
+    "status": {
+      "PENDING": "Yoxlanılır",
+      "APPROVED": "Dərc olunub",
+      "REJECTED": "Rədd edilib"
+    },
+    "statusNote": {
+      "PENDING": "Rəyini hələ yalnız sən görürsən.",
+      "REJECTED": "Rəy dərc olunmadı. Onu dəyişib yenidən göndərə bilərsən."
+    },
+    "edit": "Dəyiş",
+    "delete": "Sil",
+    "deleteAsk": "Rəy silinsin?",
+    "deleteYes": "Bəli, sil",
+    "deleteFailed": "Rəy silinmədi. Yenidən yoxla.",
+    "deleted": "Rəyin silindi.",
+    "exists": "Bu məhsula artıq rəy yazmısan.",
+    "ownFailed": "Sənin rəyini yoxlamaq alınmadı.",
+    "anonymous": "Adsız istifadəçi",
+    "verified": "Alış təsdiqlənib",
+    "reply": "Kaizen Shop cavab verdi",
+    "empty": "Hələ rəy yoxdur. Birincisini sən yaz.",
+    "noOthers": "Başqa rəy hələ yoxdur.",
+    "loadFailed": "Rəyləri yükləmək alınmadı.",
+    "retry": "Yenidən yoxla",
+    "more": "Daha çox rəy",
+    "loading": "Yüklənir"
+  },
+  "branches": {
+    "title": "Filiallar",
+    "text": "Sənə yaxın filialı tap, iş saatlarına bax və yol tarifi al.",
+    "description": "Kaizen Shop filialları xəritədə: ünvan, iş saatları, telefon və yol tarifi.",
+    "show": "Xəritədə göstər",
+    "showNamed": "Xəritədə göstər: {name}",
+    "directions": "Yol tarifi",
+    "directionsNamed": "Yol tarifi: {name} (yeni pəncərədə)",
+    "mapLabel": "Filialların xəritəsi",
+    "mapHelp": "Klaviatura ilə: ox düymələri xəritəni hərəkət etdirir, + və − yaxınlaşdırıb uzaqlaşdırır, Tab filialları gəzir, Enter seçir.",
+    "mapLoading": "Xəritə yüklənir",
+    "mapFailed": "Xəritə açılmadı. Ünvanlar siyahıdadır, səhifəni yeniləyib yenidən yoxla.",
+    "zoomIn": "Yaxınlaşdır",
+    "zoomOut": "Uzaqlaşdır",
+    "selected": "Seçildi: {name}, {address}",
+    "empty": "Filialların siyahısı hazırda görünmür. Bizə yaz, kömək edək.",
+    "toContact": "Əlaqə səhifəsinə keç"
+  },
+  "contact": {
+    "title": "Əlaqə",
+    "text": "Sualın var? Sənə rahat olan yolla yaz və ya zəng et.",
+    "description": "Kaizen Shop ilə əlaqə: telefon, e-poçt, ünvan və sosial şəbəkələr.",
+    "direct": "Bizimlə danış",
+    "phone": "Telefon",
+    "email": "E-poçt",
+    "address": "Ünvan",
+    "socials": "Bizi izlə",
+    "empty": "Əlaqə məlumatları hələ əlavə olunmayıb.",
+    "visit": "Filiala gəl",
+    "visitText": "Ünvanlar, iş saatları və xəritə filiallar səhifəsindədir.",
+    "toBranches": "Filiallara bax"
+  },
+  "footer": {
+    "tagline": "Anime sevənlər üçün mağaza və icma.",
+    "shop": "Mağaza",
+    "community": "İcma",
+    "contact": "Əlaqə",
+    "rights": "Bütün hüquqlar qorunur."
+  },
+  "errors": {
+    "notFoundTitle": "Bu səhifə başqa kainatdadır",
+    "notFoundText": "Link səhvdir, ya da səhifə köçürülüb.",
+    "home": "Ana səhifəyə qayıt",
+    "errorTitle": "Nəsə alınmadı",
+    "errorText": "Səhifəni yenidən yüklə.",
+    "retry": "Yenidən cəhd et"
   },
   "mysteryBox": {
     "title": "Mystery Box",
@@ -169,68 +391,5 @@
     "loading": "Qutuların yüklənir",
     "error": "Qutuların yüklənmədi. Bir az sonra yenidən yoxla.",
     "retry": "Yenidən yoxla"
-  },
-  "soon": {
-    "badge": "Tezliklə",
-    "back": "Kataloqa keç",
-    "activity": {
-      "title": "Kaizen Activity",
-      "text": "Tədbirlərin təqvimi, qeydiyyat, çəkilişlər və bonus tapşırıqları burada olacaq."
-    },
-    "wishlist": {
-      "title": "İstək siyahısı",
-      "text": "Mağazada görmək istədiyin məhsulu yaz, başqalarının istəklərinə səs ver."
-    },
-    "account": {
-      "title": "Profil",
-      "text": "Telefon nömrəsi ilə giriş, sifarişlər, bonus balansı və rütbən burada olacaq."
-    }
-  },
-  "branches": {
-    "title": "Filiallar",
-    "text": "Sənə yaxın filialı tap, iş saatlarına bax və yol tarifi al.",
-    "description": "Kaizen Shop filialları xəritədə: ünvan, iş saatları, telefon və yol tarifi.",
-    "show": "Xəritədə göstər",
-    "showNamed": "Xəritədə göstər: {name}",
-    "directions": "Yol tarifi",
-    "directionsNamed": "Yol tarifi: {name} (yeni pəncərədə)",
-    "mapLabel": "Filialların xəritəsi",
-    "mapHelp": "Klaviatura ilə: ox düymələri xəritəni hərəkət etdirir, + və − yaxınlaşdırıb uzaqlaşdırır, Tab filialları gəzir, Enter seçir.",
-    "mapLoading": "Xəritə yüklənir",
-    "mapFailed": "Xəritə açılmadı. Ünvanlar siyahıdadır, səhifəni yeniləyib yenidən yoxla.",
-    "zoomIn": "Yaxınlaşdır",
-    "zoomOut": "Uzaqlaşdır",
-    "selected": "Seçildi: {name}, {address}",
-    "empty": "Filialların siyahısı hazırda görünmür. Bizə yaz, kömək edək.",
-    "toContact": "Əlaqə səhifəsinə keç"
-  },
-  "contact": {
-    "title": "Əlaqə",
-    "text": "Sualın var? Sənə rahat olan yolla yaz və ya zəng et.",
-    "description": "Kaizen Shop ilə əlaqə: telefon, e-poçt, ünvan və sosial şəbəkələr.",
-    "direct": "Bizimlə danış",
-    "phone": "Telefon",
-    "email": "E-poçt",
-    "address": "Ünvan",
-    "socials": "Bizi izlə",
-    "empty": "Əlaqə məlumatları hələ əlavə olunmayıb.",
-    "visit": "Filiala gəl",
-    "visitText": "Ünvanlar, iş saatları və xəritə filiallar səhifəsindədir.",
-    "toBranches": "Filiallara bax"
-  },
-  "footer": {
-    "tagline": "Anime sevənlər üçün mağaza və icma.",
-    "shop": "Mağaza",
-    "community": "İcma",
-    "contact": "Əlaqə",
-    "rights": "Bütün hüquqlar qorunur."
-  },
-  "errors": {
-    "notFoundTitle": "Bu səhifə başqa kainatdadır",
-    "notFoundText": "Link səhvdir, ya da səhifə köçürülüb.",
-    "home": "Ana səhifəyə qayıt",
-    "errorTitle": "Nəsə alınmadı",
-    "errorText": "Səhifəni yenidən yüklə.",
-    "retry": "Yenidən cəhd et"
   }
 }

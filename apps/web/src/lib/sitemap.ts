@@ -15,6 +15,7 @@ export function sitemapPaths(
   return [
     "/",
     "/catalog",
+    "/wishlist",
     "/mystery-box",
     "/branches",
     "/contact",

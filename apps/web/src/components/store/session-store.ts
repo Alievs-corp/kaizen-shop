@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+
+import type { User } from "@/lib/api/types";
+import { request } from "@/lib/backend";
+
+type State = { user: User | null | undefined; afterSignIn: (() => void) | null };
+
+const unknown: State = { user: undefined, afterSignIn: null };
+const listeners = new Set<() => void>();
+
+let state = unknown;
+let loading = false;
+
+function change(next: Partial<State>) {
+  state = { ...state, ...next };
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+async function load() {
+  if (loading || state.user !== undefined) return;
+  loading = true;
+  const user = await request<User | null>("/api/session").catch(() => null);
+  loading = false;
+  if (state.user === undefined) change({ user });
+}
+
+function useSessionState() {
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => unknown,
+  );
+}
+
+export function useSession() {
+  const { user } = useSessionState();
+  useEffect(() => void load(), []);
+  return user;
+}
+
+export function useSignInRequest() {
+  return useSessionState().afterSignIn;
+}
+
+export function askToSignIn(afterSignIn: () => void) {
+  change({ user: null, afterSignIn });
+}
+
+export function cancelSignIn() {
+  if (state.afterSignIn) change({ afterSignIn: null });
+}
+
+export function completeSignIn(user: User) {
+  const { afterSignIn } = state;
+  change({ user, afterSignIn: null });
+  afterSignIn?.();
+}

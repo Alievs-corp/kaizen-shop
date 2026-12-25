@@ -1,4 +1,4 @@
-import type { Accent } from "@/lib/api/types";
+import type { Accent, ProductRef, ProductRequestStatus, ReviewReply, ReviewStatus } from "@/lib/api/types";
 
 export type LocalizedText = { az: string; ru: string | null; en: string | null };
 
@@ -193,4 +193,51 @@ export type AdminBranch = {
 export type BranchPayload = Omit<AdminBranch, "id" | "latitude" | "longitude"> & {
   latitude: string;
   longitude: string;
+};
+
+export type AdminProductRequest = {
+  id: string;
+  name: string;
+  link: string | null;
+  status: ProductRequestStatus;
+  voteCount: number;
+  authorName: string | null;
+  product: ProductRef | null;
+  createdAt: string;
+};
+
+export type ProductRequestListArgs = {
+  q: string;
+  status: ProductRequestStatus | "";
+  sort: ProductSorting | null;
+  page: number;
+  size: number;
+};
+
+export type ReviewTarget = "PRODUCT" | "STORE";
+
+export type AdminReview = {
+  id: string;
+  target: ReviewTarget;
+  product: ProductRef | null;
+  authorName: string | null;
+  rating: number;
+  text: string;
+  photos: string[];
+  verifiedPurchase: boolean;
+  status: ReviewStatus;
+  revision: number;
+  reply: ReviewReply | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ReviewListArgs = {
+  q: string;
+  status: ReviewStatus | "";
+  target: ReviewTarget | "";
+  rating: string;
+  sort: ProductSorting | null;
+  page: number;
+  size: number;
 };

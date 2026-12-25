@@ -4,6 +4,7 @@ import az.kaizenshop.catalog.CatalogDtos.CategoryResponse;
 import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
 import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
+import az.kaizenshop.catalog.CatalogDtos.Suggestions;
 import az.kaizenshop.common.ApiResponse;
 import az.kaizenshop.common.PageResponse;
 import java.util.List;
@@ -35,6 +36,11 @@ public class CatalogController {
     @GetMapping("/products")
     public ApiResponse<PageResponse<ProductSummary>> products(@ParameterObject ProductSearch search) {
         return ApiResponse.ok(catalog.search(search));
+    }
+
+    @GetMapping("/search/suggestions")
+    public ApiResponse<Suggestions> suggestions(@RequestParam(required = false) String q) {
+        return ApiResponse.ok(catalog.suggestions(q));
     }
 
     @GetMapping("/products/{slug}")

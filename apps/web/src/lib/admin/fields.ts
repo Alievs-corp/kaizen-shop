@@ -58,6 +58,16 @@ const serverMessages: Record<string, string> = {
   "The same item is listed twice": "Eyni məhsul iki dəfə əlavə olunub",
   "Item not found": "Məhsullardan biri artıq mövcud deyil, onu siyahıdan silin",
   "The pool is smaller than the item count": "Aktiv qutunun hovuzunda ən azı qutudakı məhsul sayı qədər məhsul olmalıdır",
+  "Must be after the start": "Bitmə vaxtı başlama vaxtından sonra olmalıdır",
+  "Must not be after the start": "Qeydiyyat tədbir başlayandan gec bağlana bilməz",
+  "Must not be below the number registered": "Artıq qeydiyyatdan keçənlərin sayından az ola bilməz",
+  "Must not change after the first entry": "İlk iştirakçıdan sonra növ dəyişdirilə bilməz",
+  "Winners are already drawn": "Qaliblər artıq seçilib",
+  "Entries are still open": "İştirak hələ bağlanmayıb",
+  "There are no entries": "Heç kim iştirak etməyib",
+  "Choose the winners": "Qalibləri seçin",
+  "Too many winners": "Mükafat sayından çox qalib seçilib",
+  "Entry not found": "İştirakçı tapılmadı",
 };
 
 const rangeMessage = /^(Price|Stock) out of range for (.+)$/;

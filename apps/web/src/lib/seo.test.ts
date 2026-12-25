@@ -63,6 +63,7 @@ describe("sitemap", () => {
     expect(paths).toEqual([
       "/",
       "/catalog",
+      "/wishlist",
       "/mystery-box",
       "/branches",
       "/contact",
