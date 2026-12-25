@@ -45,6 +45,7 @@ public abstract class ApiTest {
             "product_requests",
             "review_photos",
             "reviews",
+            "favourites",
             "product_images",
             "product_attributes",
             "product_variants",

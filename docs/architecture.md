@@ -60,7 +60,8 @@ Public:
 |---|---|
 | `GET /categories` | `[{ id, parentId, slug, name, imageUrl, accent, productCount, sortOrder }]` active only |
 | `GET /franchises` | `[{ id, slug, name, accent, productCount }]` |
-| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `ids` (at most 100, comma separated), `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /search/suggestions?q=` | `{ products: [ProductSummary], categories: [{ id, slug, name }], franchises: [{ id, slug, name }] }`, at most 6, 3 and 3. Empty below two characters |
 | `GET /products/{slug}` | `ProductDetail` |
 | `GET /products/{slug}/similar?limit=8` | `[ProductSummary]` |
 | `GET /branches` | `[{ id, name, address, city, latitude, longitude, phone, openingHours }]` |
@@ -82,6 +83,18 @@ Auth:
 | `POST /auth/refresh` | `{ refreshToken }` | `AuthResponse`, refresh token rotates |
 | `POST /auth/logout` | `{ refreshToken }` | none |
 | `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
+
+Favourites (signed in):
+
+| Method and path | Data |
+|---|---|
+| `GET /favourites` | `[productId]`, newest first |
+| `PUT`, `DELETE /favourites/{productId}` | the list after the change. Both are idempotent. `409` when the list already holds 100 |
+| `POST /favourites/merge` | body `{ productIds }`, data the merged list. Unknown products and those beyond 100 are skipped |
+
+Guests keep the list in the browser. The first page load after signing in merges it into the account; from then on the account is the source of truth. A sign-in screen that does not reload the page calls `syncFavourites()`.
+
+Search ignores case and Azerbaijani letters: `ejdaha` finds "Əjdaha". Suggestions match names, categories, universes and SKUs; the catalogue search also reads descriptions.
 
 Product requests, stock alerts and notifications (signed in unless marked public):
 
@@ -154,7 +167,15 @@ Uploads accept JPEG, PNG and WebP up to 8 MB and 24 megapixels; the type is read
 
 The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. Server components call the API directly through `API_URL`.
 
-## 7. Integrations
+## 7. Search engines and link previews
+
+- Page metadata comes from `pageMetadata` in `apps/web/src/lib/seo.ts`: title, description, canonical address, `hreflang` for `az`, `ru`, `en` and `x-default`, and the preview image. Every public page uses it
+- `NEXT_PUBLIC_SITE_URL` is the origin of every absolute address and is fixed at build time
+- `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
+- Preview images are `apps/web/public/brand/social-<locale>.webp`, 1200x630. A product uses its own picture
+
+## 8. Integrations
 
 | Need | Plan |
 |---|---|
