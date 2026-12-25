@@ -104,6 +104,13 @@ public final class CatalogDtos {
         }
     }
 
+    public record Suggestions(List<ProductSummary> products, List<NamedRef> categories, List<NamedRef> franchises) {
+
+        static Suggestions none() {
+            return new Suggestions(List.of(), List.of(), List.of());
+        }
+    }
+
     public record AttributeResponse(String name, String value) {
 
         static AttributeResponse from(ProductAttribute attribute) {

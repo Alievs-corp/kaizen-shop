@@ -12,5 +12,6 @@ public record ProductFilter(
         BigDecimal maxPrice,
         Boolean inStock,
         Boolean isNew,
+        Collection<UUID> ids,
         ProductStatus status) {
 }
