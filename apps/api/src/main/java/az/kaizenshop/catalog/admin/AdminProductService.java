@@ -1,47 +1,263 @@
 package az.kaizenshop.catalog.admin;
 
+import az.kaizenshop.audit.AuditService;
 import az.kaizenshop.catalog.Category;
 import az.kaizenshop.catalog.CategoryRepository;
 import az.kaizenshop.catalog.CategoryTree;
+import az.kaizenshop.catalog.Franchise;
+import az.kaizenshop.catalog.FranchiseRepository;
+import az.kaizenshop.catalog.Product;
+import az.kaizenshop.catalog.ProductAttribute;
 import az.kaizenshop.catalog.ProductFilter;
 import az.kaizenshop.catalog.ProductRepository;
-import az.kaizenshop.catalog.ProductSort;
 import az.kaizenshop.catalog.ProductSpecifications;
 import az.kaizenshop.catalog.ProductStatus;
+import az.kaizenshop.catalog.ProductVariant;
+import az.kaizenshop.catalog.ProductVariantRepository;
 import az.kaizenshop.catalog.admin.AdminCatalogDtos.AdminProductRow;
+import az.kaizenshop.common.ApiException;
+import az.kaizenshop.common.LocalizedText;
+import az.kaizenshop.common.Money;
 import az.kaizenshop.common.PageResponse;
+import az.kaizenshop.common.Slugs;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AdminProductService {
 
-    private final CategoryRepository categories;
-    private final ProductRepository products;
+    static final String ENTITY = "Product";
 
-    public AdminProductService(CategoryRepository categories, ProductRepository products) {
+    private static final int GENERATED_SKU_BASE = 70;
+
+    private final CategoryRepository categories;
+    private final FranchiseRepository franchises;
+    private final ProductRepository products;
+    private final ProductVariantRepository variants;
+    private final AuditService audit;
+    private final Clock clock;
+
+    public AdminProductService(
+            CategoryRepository categories,
+            FranchiseRepository franchises,
+            ProductRepository products,
+            ProductVariantRepository variants,
+            AuditService audit,
+            Clock clock) {
         this.categories = categories;
+        this.franchises = franchises;
         this.products = products;
+        this.variants = variants;
+        this.audit = audit;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public PageResponse<AdminProductRow> list(
-            String query, String categorySlug, ProductStatus status, Integer page, Integer size) {
+            String query, String categorySlug, ProductStatus status, String sort, Integer page, Integer size) {
         Set<UUID> categoryIds = null;
-        if (categorySlug != null && !categorySlug.isBlank()) {
+        if (hasText(categorySlug)) {
             Category category = categories.findBySlug(categorySlug).orElse(null);
             if (category == null) {
                 return PageResponse.empty(page, size);
             }
             categoryIds = new CategoryTree(categories.findAll()).withDescendants(category.getId());
         }
-        ProductFilter filter =
-                new ProductFilter(query, categoryIds, null, null, null, null, null, status);
-        PageRequest pageable = PageResponse.request(page, size, ProductSort.NEWEST.sort());
-        return PageResponse.of(
-                products.findAll(ProductSpecifications.matching(filter), pageable), AdminProductRow::from);
+        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, status);
+        Specification<Product> specification =
+                ProductSpecifications.matching(filter).and(AdminProductSort.parse(sort).ordering());
+        PageRequest pageable = PageResponse.request(page, size, Sort.unsorted());
+        return PageResponse.of(products.findAll(specification, pageable), AdminProductRow::from);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminProductDetail get(UUID id) {
+        return AdminProductDetail.from(find(id));
+    }
+
+    @Transactional
+    public AdminProductDetail create(AdminProductRequest request) {
+        Product product = new Product();
+        product.setSlug(slugFor(request, product.getId()));
+        apply(product, request);
+        AdminProductDetail after = AdminProductDetail.from(products.saveAndFlush(product));
+        audit.record("PRODUCT_CREATE", ENTITY, after.id(), null, after);
+        return after;
+    }
+
+    @Transactional
+    public AdminProductDetail update(UUID id, AdminProductRequest request) {
+        variants.lockByProductIds(List.of(id));
+        Product product = find(id);
+        AdminProductDetail before = AdminProductDetail.from(product);
+        product.setSlug(slugFor(request, id));
+        dropMissingVariants(product, request);
+        apply(product, request);
+        product.setUpdatedAt(Instant.now(clock));
+        products.flush();
+        AdminProductDetail after = AdminProductDetail.from(product);
+        audit.record("PRODUCT_UPDATE", ENTITY, id, before, after);
+        return after;
+    }
+
+    @Transactional
+    public AdminProductDetail changeStatus(UUID id, ProductStatus status) {
+        Product product = find(id);
+        AdminProductDetail before = AdminProductDetail.from(product);
+        product.setStatus(status);
+        requireSellable(product);
+        products.flush();
+        AdminProductDetail after = AdminProductDetail.from(product);
+        audit.record("PRODUCT_STATUS", ENTITY, id, before, after);
+        return after;
+    }
+
+    private void apply(Product product, AdminProductRequest request) {
+        product.setCategory(categories.findById(request.categoryId())
+                .orElseThrow(() -> ApiException.invalid("categoryId", "Category not found")));
+        product.setFranchise(franchise(request.franchiseId()));
+        product.setName(request.name().toText());
+        product.setDescription(
+                request.description() == null ? LocalizedText.empty() : request.description().toText());
+        product.setStatus(request.status());
+        product.setNewArrival(request.isNew());
+        replace(product.getImages(), request.images().stream().map(String::trim).distinct().toList());
+        replace(product.getAttributes(), request.attributes().stream()
+                .map(item -> new ProductAttribute(item.name().toText(), item.value().toText()))
+                .toList());
+        applyVariants(product, request.variants());
+        requireSellable(product);
+    }
+
+    private Franchise franchise(UUID id) {
+        if (id == null) {
+            return null;
+        }
+        return franchises.findById(id)
+                .orElseThrow(() -> ApiException.invalid("franchiseId", "Anime universe not found"));
+    }
+
+    private void dropMissingVariants(Product product, AdminProductRequest request) {
+        Set<UUID> kept = request.variants().stream()
+                .map(AdminProductRequest.Variant::id)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (product.getVariants().removeIf(variant -> !kept.contains(variant.getId()))) {
+            products.flush();
+        }
+    }
+
+    private void applyVariants(Product product, List<AdminProductRequest.Variant> requested) {
+        Map<UUID, ProductVariant> existing = product.getVariants().stream()
+                .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
+        Set<String> skus = new HashSet<>();
+        Set<UUID> seen = new HashSet<>();
+        for (int index = 0; index < requested.size(); index++) {
+            AdminProductRequest.Variant item = requested.get(index);
+            String path = "variants[" + index + "].";
+            if (item.id() != null && (!existing.containsKey(item.id()) || !seen.add(item.id()))) {
+                throw ApiException.invalid(path + "id", "Variant not found");
+            }
+            if (requested.size() > 1 && (item.name() == null || !hasText(item.name().az()))) {
+                throw ApiException.invalid(path + "name.az", "Each of several variants needs a name");
+            }
+            if (item.compareAtPrice() != null && item.compareAtPrice().compareTo(item.price()) <= 0) {
+                throw ApiException.invalid(path + "compareAtPrice", "Must be higher than the price");
+            }
+            ProductVariant variant = item.id() == null ? new ProductVariant() : existing.get(item.id());
+            String sku = hasText(item.sku())
+                    ? item.sku().trim()
+                    : generatedSku(product.getSlug(), variant.getId(), requested, skus);
+            if (!skus.add(sku) || skuTaken(sku, variant.getId())) {
+                throw ApiException.invalid(path + "sku", "SKU already in use");
+            }
+            variant.setSku(sku);
+            variant.setName(item.name() == null ? LocalizedText.empty() : item.name().toText());
+            variant.setPrice(Money.of(item.price()));
+            variant.setCompareAtPrice(Money.nullable(item.compareAtPrice()));
+            variant.setStock(item.stock());
+            variant.setActive(item.enabled());
+            if (item.id() == null) {
+                product.addVariant(variant);
+            }
+            variant.setPosition(index);
+        }
+        product.getVariants().sort(Comparator.comparingInt(ProductVariant::getPosition));
+        product.refreshPrice();
+    }
+
+    private String generatedSku(
+            String slug, UUID variantId, List<AdminProductRequest.Variant> requested, Set<String> used) {
+        Set<String> reserved = requested.stream()
+                .map(AdminProductRequest.Variant::sku)
+                .filter(AdminProductService::hasText)
+                .map(String::trim)
+                .collect(Collectors.toSet());
+        String base = slug.substring(0, Math.min(slug.length(), GENERATED_SKU_BASE)).toUpperCase(Locale.ROOT);
+        int counter = 1;
+        String candidate = base + "-" + counter;
+        while (used.contains(candidate) || reserved.contains(candidate) || skuTaken(candidate, variantId)) {
+            candidate = base + "-" + ++counter;
+        }
+        return candidate;
+    }
+
+    private boolean skuTaken(String sku, UUID variantId) {
+        return variants.findBySku(sku)
+                .filter(other -> !other.getId().equals(variantId))
+                .isPresent();
+    }
+
+    private static void requireSellable(Product product) {
+        if (product.getStatus() == ProductStatus.ACTIVE && product.activeVariants().isEmpty()) {
+            throw ApiException.invalid("status", "An active product needs an active variant");
+        }
+    }
+
+    private String slugFor(AdminProductRequest request, UUID id) {
+        if (!hasText(request.slug())) {
+            return Slugs.unique(request.name().az(), candidate -> slugTaken(candidate, id));
+        }
+        String slug = Slugs.of(request.slug());
+        if (slugTaken(slug, id)) {
+            throw ApiException.conflict("Slug already in use");
+        }
+        return slug;
+    }
+
+    private boolean slugTaken(String slug, UUID id) {
+        return products.findBySlug(slug)
+                .filter(other -> !other.getId().equals(id))
+                .isPresent();
+    }
+
+    private Product find(UUID id) {
+        return products.findById(id).orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
+    private static <T> void replace(List<T> target, List<T> values) {
+        if (!target.equals(values)) {
+            target.clear();
+            target.addAll(values);
+        }
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

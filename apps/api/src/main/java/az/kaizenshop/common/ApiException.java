@@ -1,18 +1,33 @@
 package az.kaizenshop.common;
 
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 
 public class ApiException extends RuntimeException {
 
     private final HttpStatus status;
+    private final Map<String, String> fields;
 
     public ApiException(HttpStatus status, String message) {
+        this(status, message, Map.of());
+    }
+
+    private ApiException(HttpStatus status, String message, Map<String, String> fields) {
         super(message);
         this.status = status;
+        this.fields = Map.copyOf(fields);
     }
 
     public HttpStatus getStatus() {
         return status;
+    }
+
+    public Map<String, String> getFields() {
+        return fields;
+    }
+
+    public static ApiException invalid(String field, String message) {
+        return new ApiException(HttpStatus.BAD_REQUEST, "Validation failed", Map.of(field, message));
     }
 
     public static ApiException notFound(String message) {

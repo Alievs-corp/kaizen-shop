@@ -25,8 +25,9 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApiException.class)
-    public ResponseEntity<ApiResponse<Void>> api(ApiException e) {
-        return respond(e.getStatus(), e.getMessage());
+    public ResponseEntity<ApiResponse<Map<String, String>>> api(ApiException e) {
+        Map<String, String> fields = e.getFields().isEmpty() ? null : e.getFields();
+        return ResponseEntity.status(e.getStatus()).body(ApiResponse.error(e.getMessage(), fields));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -9,6 +9,8 @@ public interface FranchiseRepository extends JpaRepository<Franchise, UUID> {
 
     Optional<Franchise> findBySlug(String slug);
 
+    List<Franchise> findAllByOrderBySortOrderAscSlugAsc();
+
     List<Franchise> findByActiveTrueOrderBySortOrderAscSlugAsc();
 
     long countByActiveTrue();

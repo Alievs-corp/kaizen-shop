@@ -20,17 +20,10 @@ import { categoryCsv } from "@/lib/admin/categories";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
 import { dateStamp, formatCount } from "@/lib/admin/format";
-import { queryRows } from "@/lib/admin/list";
+import { queryRows, visibilityOptions, type Visibility } from "@/lib/admin/list";
 import type { AdminCategory } from "@/lib/admin/types";
 
 import { DeleteCategoryDialog } from "./delete-category-dialog";
-
-type Visibility = "active" | "hidden";
-
-const visibilityOptions: { value: Visibility; label: string }[] = [
-  { value: "active", label: "Aktiv" },
-  { value: "hidden", label: "Gizli" },
-];
 
 const column = createColumnHelper<DataTableFeatures, AdminCategory>();
 

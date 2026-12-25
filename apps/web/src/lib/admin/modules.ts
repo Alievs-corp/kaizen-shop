@@ -1,14 +1,12 @@
 import {
   Activity,
   Box,
-  Building,
   Chart2,
   DiscountShape,
   Heart,
   Medal,
   NotificationBing,
   Profile2User,
-  Setting2,
   Shop,
   ShoppingBag,
   Star1,
@@ -94,12 +92,6 @@ export const pendingModules = {
     icon: NotificationBing,
     manages: ["SMS bildirişləri", "Sayt daxilindəki bildirişlər", "Toplu göndərişlər"],
   },
-  branches: {
-    slug: "branches",
-    title: "Filiallar",
-    icon: Building,
-    manages: ["Filialların ünvanı və iş saatları", "Xəritədəki koordinatlar", "Əlaqə nömrələri"],
-  },
   analytics: {
     slug: "analytics",
     title: "Statistika",
@@ -116,12 +108,6 @@ export const pendingModules = {
     title: "Əməkdaşlar",
     icon: UserSquare,
     manages: ["Əməkdaş hesabları", "Rollar və icazələr", "Dəyişiklik jurnalı"],
-  },
-  settings: {
-    slug: "settings",
-    title: "Parametrlər",
-    icon: Setting2,
-    manages: ["Mağazanın əlaqə məlumatları", "Sosial şəbəkə keçidləri", "Ümumi tənzimləmələr"],
   },
 } satisfies Record<string, PendingModule>;
 

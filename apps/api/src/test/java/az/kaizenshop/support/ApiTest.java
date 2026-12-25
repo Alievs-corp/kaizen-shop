@@ -27,6 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -65,6 +66,9 @@ public abstract class ApiTest {
     protected RecordingOtpSender otpSender;
 
     @Autowired
+    protected RecordingMediaStorage mediaStorage;
+
+    @Autowired
     protected JwtService jwt;
 
     @Autowired
@@ -82,13 +86,14 @@ public abstract class ApiTest {
         TABLES.forEach(table -> jdbc.update("delete from " + table));
         cache.clear();
         otpSender.clear();
+        mediaStorage.clear();
     }
 
     protected String bearer(Role role) {
         return "Bearer " + jwt.issueAccess(UUID.randomUUID(), role).token();
     }
 
-    protected MockHttpServletRequestBuilder as(Role role, MockHttpServletRequestBuilder request) {
+    protected <B extends AbstractMockHttpServletRequestBuilder<B>> B as(Role role, AbstractMockHttpServletRequestBuilder<B> request) {
         return request.header(HttpHeaders.AUTHORIZATION, bearer(role));
     }
 

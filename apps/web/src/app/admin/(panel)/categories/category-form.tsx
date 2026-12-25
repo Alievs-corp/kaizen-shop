@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { AccentPicker } from "@/components/admin/accent";
 import { FormAlert, FormField, FormSection, useZodForm } from "@/components/admin/form";
+import { ImagesInput } from "@/components/admin/images-input";
 import { contentLocaleLabels, contentLocales, LocaleTabs, type ContentLocale } from "@/components/admin/locale-tabs";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export function CategoryForm({
   const [locale, setLocale] = useState<ContentLocale>("az");
   const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [createCategory] = useCreateCategoryMutation();
   const [updateCategory] = useUpdateCategoryMutation();
   const nextSortOrder = categories.reduce((highest, item) => Math.max(highest, item.sortOrder), 0) + 1;
@@ -114,7 +116,7 @@ export function CategoryForm({
             <Button asChild variant="outline">
               <Link href={listPath}>Siyahıya qayıt</Link>
             </Button>
-            <Button type="submit" form="category-form" disabled={isSubmitting}>
+            <Button type="submit" form="category-form" disabled={isSubmitting || uploading}>
               {isSubmitting ? "Saxlanılır" : category ? "Yadda saxla" : "Yarat"}
             </Button>
           </>
@@ -231,17 +233,17 @@ export function CategoryForm({
             <FormField
               control={form.control}
               name="imageUrl"
-              label="Şəkil ünvanı"
-              hint="Şəkil yükləmə hələ hazır deyil. Hazır şəklin ünvanını yazın və ya boş buraxın."
-              render={({ field, id, invalid, describedBy }) => (
-                <Input
-                  {...field}
+              label="Şəkil"
+              hint="JPEG, PNG və ya WebP, ən çox 8 MB. Boş qala bilər."
+              render={({ field, id, describedBy }) => (
+                <ImagesInput
                   id={id}
-                  type="url"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  aria-invalid={invalid}
-                  aria-describedby={describedBy}
+                  value={field.value ? [field.value] : []}
+                  max={1}
+                  onAdd={field.onChange}
+                  onChange={(images) => field.onChange(images[0] ?? "")}
+                  onBusyChange={setUploading}
+                  describedBy={describedBy}
                 />
               )}
             />

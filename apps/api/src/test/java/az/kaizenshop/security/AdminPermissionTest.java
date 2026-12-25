@@ -3,6 +3,8 @@ package az.kaizenshop.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,13 +19,13 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 class AdminPermissionTest extends ApiTest {
 
     @Test
     void anonymousCallersAreRejected() throws Exception {
-        for (MockHttpServletRequestBuilder request : adminRequests(UUID.randomUUID())) {
+        for (AbstractMockHttpServletRequestBuilder<?> request : adminRequests(UUID.randomUUID())) {
             mvc.perform(request).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.success").value(false));
         }
     }
@@ -33,7 +35,7 @@ class AdminPermissionTest extends ApiTest {
         Category category = category("figures", null);
 
         for (Role role : List.of(Role.CUSTOMER, Role.SELLER)) {
-            for (MockHttpServletRequestBuilder request : adminRequests(category.getId())) {
+            for (AbstractMockHttpServletRequestBuilder<?> request : adminRequests(category.getId())) {
                 mvc.perform(as(role, request))
                         .andExpect(status().isForbidden())
                         .andExpect(jsonPath("$.success").value(false));
@@ -103,12 +105,28 @@ class AdminPermissionTest extends ApiTest {
                 .andExpect(jsonPath("$.data.customerCount").value(1));
     }
 
-    private List<MockHttpServletRequestBuilder> adminRequests(UUID categoryId) {
+    private List<AbstractMockHttpServletRequestBuilder<?>> adminRequests(UUID categoryId) {
         Map<String, Object> payload = Map.of("name", Map.of("az", "Yeni"));
         return List.of(
                 get("/admin/dashboard"),
                 get("/admin/categories"),
                 get("/admin/products"),
+                get("/admin/products/" + categoryId),
+                body(post("/admin/products"), payload),
+                body(put("/admin/products/" + categoryId), payload),
+                body(patch("/admin/products/" + categoryId + "/status"), Map.of("status", "ACTIVE")),
+                body(post("/admin/products/bulk"), Map.of("productIds", List.of(categoryId))),
+                multipart("/admin/media/images").file("file", new byte[] {1}),
+                get("/admin/franchises"),
+                body(post("/admin/franchises"), payload),
+                body(put("/admin/franchises/" + categoryId), payload),
+                delete("/admin/franchises/" + categoryId),
+                get("/admin/branches"),
+                body(post("/admin/branches"), payload),
+                body(put("/admin/branches/" + categoryId), payload),
+                delete("/admin/branches/" + categoryId),
+                get("/admin/settings"),
+                body(put("/admin/settings"), Map.of()),
                 body(post("/admin/categories"), payload),
                 body(put("/admin/categories/" + categoryId), payload),
                 delete("/admin/categories/" + categoryId));

@@ -155,3 +155,16 @@ export function categoryCsv(
     ]),
   ];
 }
+
+export function categoryOptions(
+  categories: readonly AdminCategory[],
+  valueOf: (category: AdminCategory) => string,
+): { value: string; label: string }[] {
+  const names = new Map(categories.map((category) => [category.id, category.name.az]));
+  return categories
+    .map((category) => {
+      const parent = names.get(category.parentId ?? "");
+      return { value: valueOf(category), label: parent ? `${parent} / ${category.name.az}` : category.name.az };
+    })
+    .sort((left, right) => left.label.localeCompare(right.label, "az"));
+}

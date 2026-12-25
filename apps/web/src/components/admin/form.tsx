@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Danger } from "iconsax-reactjs";
-import { useId, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import {
   Controller,
   useForm,
@@ -14,6 +14,7 @@ import {
 } from "react-hook-form";
 import type { z } from "zod";
 
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +82,36 @@ export function FormField<Values extends FieldValues, Name extends FieldPath<Val
           </div>
         );
       }}
+    />
+  );
+}
+
+export function TextField<Values extends FieldValues, Name extends FieldPath<Values>>({
+  control,
+  name,
+  label,
+  hint,
+  required,
+  className,
+  ...input
+}: Omit<ComponentProps<typeof Input>, "name" | "required"> & {
+  control: Control<Values, unknown, FieldValues>;
+  name: Name;
+  label: ReactNode;
+  hint?: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      label={label}
+      hint={hint}
+      required={required}
+      className={className}
+      render={({ field, id, invalid, describedBy }) => (
+        <Input {...input} {...field} id={id} aria-invalid={invalid} aria-describedby={describedBy} />
+      )}
     />
   );
 }

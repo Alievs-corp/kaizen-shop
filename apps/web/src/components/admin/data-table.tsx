@@ -22,6 +22,7 @@ import {
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -50,6 +51,12 @@ export type DataTableColumn<Row extends RowData> = ReturnType<
   ColumnHelper<DataTableFeatures, Row>["columns"]
 >[number];
 
+export type RowSelection<Row> = {
+  selected: ReadonlySet<string>;
+  onChange: (selected: ReadonlySet<string>) => void;
+  labelOf: (row: Row) => string;
+};
+
 const pageSizes = [10, 20, 50, 100];
 
 function SortIcon({ direction }: { direction: false | "asc" | "desc" }) {
@@ -69,6 +76,7 @@ export function DataTable<Row extends RowData>({
   searchPlaceholder,
   toolbar,
   rowActions,
+  selection,
   empty,
 }: {
   columns: DataTableColumn<Row>[];
@@ -81,6 +89,7 @@ export function DataTable<Row extends RowData>({
   searchPlaceholder: string;
   toolbar?: ReactNode;
   rowActions?: (row: Row) => ReactNode;
+  selection?: RowSelection<Row>;
   empty: ReactNode;
 }) {
   const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
@@ -105,7 +114,19 @@ export function DataTable<Row extends RowData>({
   const from = rowCount === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(rowCount, (pageIndex + 1) * pageSize);
   const hideableColumns = table.getAllLeafColumns().filter((column) => column.getCanHide());
-  const columnCount = table.getVisibleLeafColumns().length + (rowActions ? 1 : 0);
+  const columnCount = table.getVisibleLeafColumns().length + (rowActions ? 1 : 0) + (selection ? 1 : 0);
+  const pageIds = rows.map(getRowId);
+  const selectedOnPage = pageIds.filter((id) => selection?.selected.has(id)).length;
+
+  function select(ids: readonly string[], checked: boolean) {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    for (const id of ids) {
+      if (checked) next.add(id);
+      else next.delete(id);
+    }
+    selection.onChange(next);
+  }
 
   function goToPage(next: number) {
     list.setPagination((previous) => ({ ...previous, pageIndex: next }));
@@ -154,13 +175,24 @@ export function DataTable<Row extends RowData>({
         empty
       ) : (
         <div
-          className={cn("overflow-x-auto rounded-lg border border-border bg-card", fetching && !loading && "opacity-60")}
+          className={cn("relative overflow-x-auto rounded-lg border border-border bg-card", fetching && !loading && "opacity-60")}
           aria-busy={loading || fetching}
         >
           <table className="w-full border-collapse text-left">
             <thead className="border-b-2 border-ink bg-mist">
               {table.getHeaderGroups().map((group) => (
                 <tr key={group.id}>
+                  {selection ? (
+                    <th scope="col" className="w-10 px-3">
+                      <Checkbox
+                        aria-label="Səhifədəki bütün sətirləri seç"
+                        checked={
+                          selectedOnPage === 0 ? false : selectedOnPage === pageIds.length ? true : "indeterminate"
+                        }
+                        onCheckedChange={(checked) => select(pageIds, checked === true)}
+                      />
+                    </th>
+                  ) : null}
                   {group.headers.map((header) => {
                     const meta = header.column.columnDef.meta;
                     const sorted = header.column.getIsSorted();
@@ -207,6 +239,15 @@ export function DataTable<Row extends RowData>({
                   ))
                 : table.getRowModel().rows.map((row) => (
                     <tr key={row.id} className="border-b border-border last:border-0 hover:bg-mist">
+                      {selection ? (
+                        <td className="px-3">
+                          <Checkbox
+                            aria-label={`Seç: ${selection.labelOf(row.original)}`}
+                            checked={selection.selected.has(row.id)}
+                            onCheckedChange={(checked) => select([row.id], checked === true)}
+                          />
+                        </td>
+                      ) : null}
                       {row.getVisibleCells().map((cell) => (
                         <td key={cell.id} className={cn("h-12 px-3 py-1.5 align-middle", cell.column.columnDef.meta?.className)}>
                           <table.FlexRender cell={cell} />

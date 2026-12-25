@@ -4,13 +4,15 @@ import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.util.unit.DataSize;
 
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
         @DefaultValue Jwt jwt,
         @DefaultValue Otp otp,
         @DefaultValue Cors cors,
-        @DefaultValue Admin admin) {
+        @DefaultValue Admin admin,
+        @DefaultValue Media media) {
 
     public record Jwt(
             String secret,
@@ -30,5 +32,24 @@ public record AppProperties(
     }
 
     public record Admin(String phone, @DefaultValue("Administrator") String name) {
+    }
+
+    public record Media(
+            String endpoint,
+            @DefaultValue("us-east-1") String region,
+            String bucket,
+            String accessKey,
+            String secretKey,
+            String publicUrl,
+            @DefaultValue("8MB") DataSize maxFileSize,
+            @DefaultValue("24000000") long maxPixels) {
+
+        public boolean configured() {
+            return hasText(bucket) && hasText(publicUrl) && hasText(accessKey) && hasText(secretKey);
+        }
+
+        private static boolean hasText(String value) {
+            return value != null && !value.isBlank();
+        }
     }
 }
