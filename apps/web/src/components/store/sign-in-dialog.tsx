@@ -4,6 +4,7 @@ import { CloseCircle } from "iconsax-reactjs";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
+import { syncFavourites } from "@/components/store/favourites-store";
 import { cancelSignIn, completeSignIn, useSignInRequest } from "@/components/store/session-store";
 import { useRouter } from "@/i18n/navigation";
 import type { User } from "@/lib/api/types";
@@ -69,6 +70,7 @@ function SignIn() {
       });
       dialog.current?.close();
       completeSignIn(user);
+      void syncFavourites();
       router.refresh();
     });
   }

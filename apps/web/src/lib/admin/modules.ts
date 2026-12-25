@@ -1,6 +1,4 @@
 import {
-  Activity,
-  Box,
   Chart2,
   DiscountShape,
   Medal,
@@ -46,6 +44,7 @@ export const pendingModules = {
       "Səviyyələr və üstünlükləri",
       "Bonus hərəkətləri jurnalı",
       "Fərdi təkliflər",
+      "Bonus tapşırıqları",
     ],
   },
   campaigns: {
@@ -54,23 +53,11 @@ export const pendingModules = {
     icon: DiscountShape,
     manages: ["Endirim kampaniyaları", "Promo kodlar", "Hədiyyə sertifikatları", "Referal proqramı"],
   },
-  "mystery-box": {
-    slug: "mystery-box",
-    title: "Mystery Box",
-    icon: Box,
-    manages: ["Qutu növləri və qiymətləri", "Qutuların tərkibi", "Məhdud seriyalar və qalıq"],
-  },
   sellers: {
     slug: "sellers",
     title: "Satıcılar",
     icon: Shop,
     manages: ["Satıcı hesabları", "Komissiya faizləri", "Satıcılara ödənişlər", "Satıcı statistikası"],
-  },
-  activity: {
-    slug: "activity",
-    title: "Activity",
-    icon: Activity,
-    manages: ["Tədbirlər və qeydiyyatlar", "Hədiyyə çəkilişləri", "Bonus tapşırıqları", "Xəbərlər"],
   },
   notifications: {
     slug: "notifications",

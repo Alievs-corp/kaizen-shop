@@ -15,7 +15,8 @@
     "home": "Home",
     "search": "Search",
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "favourites": "Favourites"
   },
   "home": {
     "eyebrow": "Anime store",
@@ -85,7 +86,16 @@
     "reset": "Reset filters",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {total}"
+    "page": "Page {page} of {total}",
+    "suggestions": "Search suggestions",
+    "price": "Price",
+    "priceFrom": "Min ₼",
+    "priceTo": "Max ₼",
+    "priceFromLabel": "Lowest price, manat",
+    "priceToLabel": "Highest price, manat",
+    "priceHint": "Enter a number, for example 49.90",
+    "priceApply": "Apply",
+    "priceClear": "Clear the price filter"
   },
   "product": {
     "new": "New",
@@ -104,7 +114,15 @@
     "details": "Details",
     "similar": "You may also like",
     "sku": "SKU",
-    "openCart": "Open cart"
+    "openCart": "Open cart",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "linkFailed": "Copy the link from the address bar",
+    "openZoom": "Enlarge the picture: {name}",
+    "zoom": "Zoom in",
+    "close": "Close",
+    "previousImage": "Previous picture",
+    "nextImage": "Next picture"
   },
   "cart": {
     "title": "Your cart",
@@ -119,6 +137,22 @@
     "error": "We could not price your cart. Try again in a moment.",
     "retry": "Try again",
     "capped": "Only this many are in stock"
+  },
+  "favourites": {
+    "title": "Favourites",
+    "save": "Favourite",
+    "open": "Open favourites",
+    "empty": "Nothing here yet",
+    "emptyText": "Tap the heart on a product page and it will be saved here.",
+    "toCatalog": "Browse the catalogue",
+    "remove": "Remove",
+    "removeNamed": "Remove from favourites: {name}",
+    "error": "Your favourites did not load. Try again in a moment.",
+    "retry": "Try again",
+    "missing": "{count, plural, one {# product is no longer on sale} other {# products are no longer on sale}}",
+    "clearMissing": "Remove from the list",
+    "failed": "That was not saved. Try again.",
+    "full": "The list holds up to 100 products. Remove one first."
   },
   "soon": {
     "badge": "Coming soon",

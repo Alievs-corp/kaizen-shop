@@ -1,10 +1,14 @@
 import {
+  Box,
   Box1,
   Building,
+  Calendar,
   Category2,
   Element4,
+  Gift,
   Heart,
   MagicStar,
+  Note,
   Setting2,
   Star1,
   type Icon,
@@ -35,19 +39,24 @@ export const navigation: NavGroup[] = [
   {
     label: "Satış",
     items: [
-      pendingModules.orders,
-      pendingModules.customers,
-      pendingModules.loyalty,
-      pendingModules.campaigns,
-      pendingModules["mystery-box"],
-    ].map(moduleItem),
+      ...[
+        pendingModules.orders,
+        pendingModules.customers,
+        pendingModules.loyalty,
+        pendingModules.campaigns,
+      ].map(moduleItem),
+      { title: "Mystery Box", href: "/admin/mystery-box", icon: Box },
+    ],
   },
   {
     label: "İcma",
     items: [
       { title: "İstək siyahısı", href: "/admin/wishlist", icon: Heart },
       { title: "Rəylər", href: "/admin/reviews", icon: Star1 },
-      ...[pendingModules.activity, pendingModules.notifications].map(moduleItem),
+      { title: "Tədbirlər", href: "/admin/events", icon: Calendar },
+      { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift },
+      { title: "Xəbərlər", href: "/admin/news", icon: Note },
+      moduleItem(pendingModules.notifications),
     ],
   },
   {

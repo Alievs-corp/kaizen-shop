@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-favourites
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: favourites
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_favourites
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_favourites_user
+                    references: users(id)
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_favourites_product
+                    references: products(id)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: favourites
+            columnNames: user_id, product_id
+            constraintName: uq_favourites_user_product
+        - createIndex:
+            tableName: favourites
+            indexName: idx_favourites_product
+            columns:
+              - column:
+                  name: product_id
+      rollback:
+        - dropTable:
+            tableName: favourites
