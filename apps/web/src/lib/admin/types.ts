@@ -1,4 +1,4 @@
-import type { Accent } from "@/lib/api/types";
+import type { Accent, ProductRef, ProductRequestStatus, ReviewReply, ReviewStatus } from "@/lib/api/types";
 
 export type LocalizedText = { az: string; ru: string | null; en: string | null };
 
@@ -129,6 +129,54 @@ export type FranchisePayload = {
   active: boolean;
 };
 
+export type VariantRef = {
+  variantId: string;
+  productId: string;
+  slug: string;
+  name: string;
+  variantName: string;
+  imageUrl: string | null;
+  price: string;
+  stock: number;
+  onSale: boolean;
+};
+
+export type AdminMysteryBox = {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  description: LocalizedText;
+  franchiseId: string | null;
+  accent: Accent;
+  imageUrl: string | null;
+  price: string;
+  approximateValue: string;
+  itemCount: number;
+  seriesLimit: number | null;
+  soldCount: number;
+  sortOrder: number;
+  active: boolean;
+  availableItems: number;
+  pool: { variant: VariantRef; weight: number }[];
+  updatedAt: string;
+};
+
+export type MysteryBoxPayload = {
+  slug: string;
+  name: LocalizedInput;
+  description: LocalizedInput;
+  franchiseId: string | null;
+  accent: Accent;
+  imageUrl: string | null;
+  price: string;
+  approximateValue: string;
+  itemCount: number;
+  seriesLimit: number | null;
+  sortOrder: number;
+  active: boolean;
+  pool: { variantId: string; weight: number }[];
+};
+
 export type AdminBranch = {
   id: string;
   name: string;
@@ -145,4 +193,51 @@ export type AdminBranch = {
 export type BranchPayload = Omit<AdminBranch, "id" | "latitude" | "longitude"> & {
   latitude: string;
   longitude: string;
+};
+
+export type AdminProductRequest = {
+  id: string;
+  name: string;
+  link: string | null;
+  status: ProductRequestStatus;
+  voteCount: number;
+  authorName: string | null;
+  product: ProductRef | null;
+  createdAt: string;
+};
+
+export type ProductRequestListArgs = {
+  q: string;
+  status: ProductRequestStatus | "";
+  sort: ProductSorting | null;
+  page: number;
+  size: number;
+};
+
+export type ReviewTarget = "PRODUCT" | "STORE";
+
+export type AdminReview = {
+  id: string;
+  target: ReviewTarget;
+  product: ProductRef | null;
+  authorName: string | null;
+  rating: number;
+  text: string;
+  photos: string[];
+  verifiedPurchase: boolean;
+  status: ReviewStatus;
+  revision: number;
+  reply: ReviewReply | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ReviewListArgs = {
+  q: string;
+  status: ReviewStatus | "";
+  target: ReviewTarget | "";
+  rating: string;
+  sort: ProductSorting | null;
+  page: number;
+  size: number;
 };

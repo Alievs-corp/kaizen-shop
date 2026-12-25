@@ -1,8 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import { broadcastStatusLabels, type BroadcastStatus } from "@/lib/admin/broadcasts";
-import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
 import { conversationStatusLabels, type ConversationStatus } from "@/lib/admin/support";
+import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
+import { productRequestStatusLabels } from "@/lib/admin/product-requests";
+import { reviewStatusLabels } from "@/lib/admin/reviews";
 import type { ProductStatus } from "@/lib/admin/types";
+import type { ProductRequestStatus, ReviewStatus } from "@/lib/api/types";
 
 const productVariants = { DRAFT: "warning", ACTIVE: "success", ARCHIVED: "neutral" } as const;
 
@@ -30,4 +33,16 @@ export function StockBadge({ stock }: { stock: number }) {
   if (stock <= 0) return <Badge variant="danger">Bitib</Badge>;
   if (stock <= lowStockLimit) return <Badge variant="warning">Az qalıb</Badge>;
   return null;
+}
+
+const requestVariants = { PENDING: "warning", APPROVED: "success", REJECTED: "danger", FULFILLED: "neutral" } as const;
+
+export function ProductRequestStatusBadge({ status }: { status: ProductRequestStatus }) {
+  return <Badge variant={requestVariants[status]}>{productRequestStatusLabels[status]}</Badge>;
+}
+
+const reviewVariants = { PENDING: "warning", APPROVED: "success", REJECTED: "danger" } as const;
+
+export function ReviewStatusBadge({ status }: { status: ReviewStatus }) {
+  return <Badge variant={reviewVariants[status]}>{reviewStatusLabels[status]}</Badge>;
 }

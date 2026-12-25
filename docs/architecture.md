@@ -60,12 +60,32 @@ Public:
 |---|---|
 | `GET /categories` | `[{ id, parentId, slug, name, imageUrl, accent, productCount, sortOrder }]` active only |
 | `GET /franchises` | `[{ id, slug, name, accent, productCount }]` |
-| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `ids` (at most 100, comma separated), `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /search/suggestions?q=` | `{ products: [ProductSummary], categories: [{ id, slug, name }], franchises: [{ id, slug, name }] }`, at most 6, 3 and 3. Empty below two characters |
 | `GET /products/{slug}` | `ProductDetail` |
 | `GET /products/{slug}/similar?limit=8` | `[ProductSummary]` |
 | `GET /branches` | `[{ id, name, address, city, latitude, longitude, phone, openingHours }]` |
 | `GET /settings` | `{ phone, email, address, instagramUrl, tiktokUrl, youtubeUrl, telegramUrl, whatsappUrl }` |
 | `POST /cart/quote` | body `{ items: [{ variantId, quantity }] }`, data `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, availableQuantity, stockStatus }], subtotal, total, currency }`. Unknown or inactive variants are dropped, quantities are capped at stock |
+
+Activity. Reads are public and texts come in the requested language; everything about one customer needs a signed-in user:
+
+| Method and path | Data |
+|---|---|
+| `GET /activity/events?past=false` | page of `Event`: upcoming ones soonest first, or past ones latest first |
+| `GET /activity/events/{slug}` | `{ event: Event, description }` |
+| `GET`, `PUT`, `DELETE /activity/events/{slug}/registration` | signed in. `{ registered }`. `PUT` and `DELETE` can be repeated safely. `409` when the event is full, closed or cancelled, or has already started for `DELETE` |
+| `GET /me/event-registrations` | signed in. Page of `{ id, event: Event, createdAt }` |
+| `GET /activity/giveaways` | page of `Giveaway`, latest closing first |
+| `GET /activity/giveaways/{slug}` | `{ giveaway: Giveaway, rules }` |
+| `GET /activity/giveaways/{slug}/entry` | signed in. `{ entered, answer, result }`, `result` is `PENDING`, `WON` or `LOST`, null without an entry |
+| `POST /activity/giveaways/{slug}/entry` | signed in. Body `{ answer }`, required for a contest. `409` for a second entry or when entries are closed |
+| `GET /me/giveaway-entries` | signed in. Page of `{ id, giveaway: Giveaway, answer, result, createdAt }` |
+| `GET /activity/news`, `GET /activity/news/{slug}` | page of `{ id, slug, title, summary, accent, imageUrl, publishedAt }`, newest first; one post is `{ post, body }` |
+
+`Event`: `{ id, slug, kind, title, summary, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, remaining, registration }`. `kind` is `MEETUP`, `FESTIVAL` or `SCREENING`; `capacity` and `remaining` are null without a limit; `registration` is `OPEN`, `FULL`, `CLOSED` or `CANCELLED`.
+
+`Giveaway`: `{ id, slug, kind, title, prize, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, phase }`. `kind` is `GIVEAWAY` or `CONTEST`; `phase` is `UPCOMING`, `OPEN`, `CLOSED` or `DRAWN`.
 
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
 
@@ -82,6 +102,18 @@ Auth:
 | `POST /auth/refresh` | `{ refreshToken }` | `AuthResponse`, refresh token rotates |
 | `POST /auth/logout` | `{ refreshToken }` | none |
 | `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
+
+Favourites (signed in):
+
+| Method and path | Data |
+|---|---|
+| `GET /favourites` | `[productId]`, newest first |
+| `PUT`, `DELETE /favourites/{productId}` | the list after the change. Both are idempotent. `409` when the list already holds 100 |
+| `POST /favourites/merge` | body `{ productIds }`, data the merged list. Unknown products and those beyond 100 are skipped |
+
+Guests keep the list in the browser. The first page load after signing in merges it into the account; from then on the account is the source of truth. A sign-in screen that does not reload the page calls `syncFavourites()`.
+
+Search ignores case and Azerbaijani letters: `ejdaha` finds "Əjdaha". Suggestions match names, categories, universes and SKUs; the catalogue search also reads descriptions.
 
 Product requests, stock alerts and notifications (signed in unless marked public):
 
@@ -113,6 +145,18 @@ Reviews (signed in unless marked public):
 | `POST /reviews/photos` | multipart `file`, data `{ id, url }`, same limits as admin uploads. 20 a day, 5 per review |
 
 `OwnReview`: `{ id, product, rating, text, photos: [{ id, url }], verifiedPurchase, status, reply, createdAt }`. `authorName` is the first name and an initial, or null when the account has no name. Only approved reviews count towards `rating` and `ratingCount`. `verifiedPurchase` comes from `PurchaseHistory`, which answers no until the order module implements it.
+
+Mystery boxes:
+
+| Method and path | Data |
+|---|---|
+| `GET /mystery-boxes` | public. `[MysteryBox]`, active only |
+| `GET /mystery-boxes/{slug}` | public. `{ box: MysteryBox, description, possibleItems: [{ productId, slug, name, imageUrl }] }`. Possible items are the ones in stock now |
+| `GET /me/mystery-boxes` | signed in. Page of `{ id, box: { id, slug, name, accent, imageUrl }, price, status, items, createdAt }`. `status` is `SOLD` or `DELIVERED`; `items` is null until delivery, then `[{ productId, name, variantName, imageUrl }]` |
+
+`MysteryBox`: `{ id, slug, name, theme, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, remaining, available }`. `theme` is an anime universe `{ id, slug, name }` or null for a mixed box. `seriesLimit` and `remaining` are null for a box that is not limited.
+
+There is no endpoint that sells a box. Checkout calls `MysteryBoxSales` with its own reference for each box: `sell` locks the box, draws the contents, takes them from stock and counts towards the series; `cancel` gives both back when payment fails or times out; `markDelivered` lets the shopper see the contents. Repeating a call with the same reference changes nothing. An order with several boxes sells them in id order, so two orders never wait for each other.
 
 Support (signed in unless marked public):
 
@@ -151,6 +195,14 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
 | `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
 | `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
+
+| `GET`, `POST /admin/activity/events`, `PUT`, `DELETE /admin/activity/events/{id}` | `{ id, slug, kind, title, summary, description, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, registeredCount, active, cancelled, updatedAt }`, texts in three languages. Capacity cannot go below the number registered. Deleting answers `409` while it has registrations |
+| `GET /admin/activity/events/{id}/registrations` | `[Participant]` |
+| `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
+| `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
+| `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
+| `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
+
 | `GET`, `POST /admin/faq`, `PUT`, `DELETE /admin/faq/{id}` | `{ id, question, answer, keywords, sortOrder, active, updatedAt }`, question and answer in three languages |
 | `GET /admin/support/conversations` | page of `{ id, status, customer, assignee, lastMessage, lastMessageAuthor, lastMessageAt, unreadCount, createdAt }`. Query: `q`, `status`, `assignee` (`me`, `none`), `unread`, `sort` (`updated`, `created`, `status`), `page`, `size` |
 | `GET /admin/support/conversations/{id}`, `GET`, `POST .../messages`, `POST .../read` | as for the customer, with the sender. The first reply assigns an unassigned conversation to its author |
@@ -164,6 +216,11 @@ Admin (`STAFF` or `ADMIN`):
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
 
+| `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
+| `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
+
 `AdminBroadcast`: `{ id, kind, channel, status, title, text, product, deliveries: { total, pending, sent, skipped, failed, unconfirmed }, createdAt, startedAt, finishedAt }`, `status` is `DRAFT`, `SENDING`, `SENT` or `CANCELLED`.
 
 Broadcast rules:
@@ -175,6 +232,10 @@ Broadcast rules:
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 
+`Participant`: `{ id, name, phone, answer, won, createdAt }`.
+
+A giveaway draw is random and can be repeated by anyone who has the record: for every entry take the SHA-256 of `seed:entryId` in hexadecimal, sort ascending, and the first `winnerCount` entries win. `entriesDigest` is the SHA-256 of all entry ids, sorted and joined with line feeds, so a missing or added entry shows. The seed is created at the moment of the draw. In a contest staff choose the winners and there is no seed. Both are drawn once, stored in `giveaway_draws` and written to the audit log.
+
 Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `price`; SKUs are unique and generated from the slug when empty; when there are several variants each has an `az` name; an `ACTIVE` product has at least one active variant. Errors name the field, for example `variants[1].sku`.
 
 `sort` on `GET /admin/products` is a column and a direction: `name`, `category`, `franchise`, `price`, `stock`, `status` or `updated`, then `_asc` or `_desc`. Anything else means newest first.
@@ -185,12 +246,23 @@ Uploads accept JPEG, PNG and WebP up to 8 MB and 24 megapixels; the type is read
 
 ## 6. Sessions in the web app
 
+The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. Server components call the API directly through `API_URL`. `GET /api/session` refreshes the session when only the refresh cookie is left.
+
+A storefront action that needs an account calls `askToSignIn(action)` from `components/store/session-store.ts`. `SignInDialog` asks for the phone and the code, and the action runs once the shopper is signed in. A page that uses it renders the dialog.
+
+Votes go through `createVoteStore` in `apps/web/src/lib/votes.ts`: the screen changes first, requests for one item go out one at a time, the last wish wins, and a failed request puts the last confirmed vote back.
+
 The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. It passes `X-Forwarded-For` on, so limits for guests count the visitor and not the web server. Server components call the API directly through `API_URL`.
 
 ## 7. Search engines and link previews
 
 - Page metadata comes from `pageMetadata` in `apps/web/src/lib/seo.ts`: title, description, canonical address, `hreflang` for `az`, `ru`, `en` and `x-default`, and the preview image. Every public page uses it
 - `NEXT_PUBLIC_SITE_URL` is the origin of every absolute address and is fixed at build time
+- `/sitemap.xml` lists the home page, catalogue, wishlist, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+
+- `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
+
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches, contact and support, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart, the account and notifications are not indexed
 - Preview images are `apps/web/public/brand/social-<locale>.webp`, 1200x630. A product uses its own picture

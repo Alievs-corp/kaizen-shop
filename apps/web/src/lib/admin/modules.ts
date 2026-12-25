@@ -1,14 +1,10 @@
 import {
-  Activity,
-  Box,
   Chart2,
   DiscountShape,
-  Heart,
   Medal,
   Profile2User,
   Shop,
   ShoppingBag,
-  Star1,
   UserSquare,
   type Icon,
 } from "iconsax-reactjs";
@@ -47,6 +43,7 @@ export const pendingModules = {
       "Səviyyələr və üstünlükləri",
       "Bonus hərəkətləri jurnalı",
       "Fərdi təkliflər",
+      "Bonus tapşırıqları",
     ],
   },
   campaigns: {
@@ -55,35 +52,11 @@ export const pendingModules = {
     icon: DiscountShape,
     manages: ["Endirim kampaniyaları", "Promo kodlar", "Hədiyyə sertifikatları", "Referal proqramı"],
   },
-  "mystery-box": {
-    slug: "mystery-box",
-    title: "Mystery Box",
-    icon: Box,
-    manages: ["Qutu növləri və qiymətləri", "Qutuların tərkibi", "Məhdud seriyalar və qalıq"],
-  },
-  wishlist: {
-    slug: "wishlist",
-    title: "İstək siyahısı",
-    icon: Heart,
-    manages: ["Müştərilərin məhsul istəkləri", "Səsvermə nəticələri", "Satışa çıxma bildirişini gözləyənlər"],
-  },
-  reviews: {
-    slug: "reviews",
-    title: "Rəylər",
-    icon: Star1,
-    manages: ["Məhsul və mağaza rəyləri", "Rəylərin dərc və ya rədd edilməsi", "Rəylərə cavablar"],
-  },
   sellers: {
     slug: "sellers",
     title: "Satıcılar",
     icon: Shop,
     manages: ["Satıcı hesabları", "Komissiya faizləri", "Satıcılara ödənişlər", "Satıcı statistikası"],
-  },
-  activity: {
-    slug: "activity",
-    title: "Activity",
-    icon: Activity,
-    manages: ["Tədbirlər və qeydiyyatlar", "Hədiyyə çəkilişləri", "Bonus tapşırıqları", "Xəbərlər"],
   },
   analytics: {
     slug: "analytics",

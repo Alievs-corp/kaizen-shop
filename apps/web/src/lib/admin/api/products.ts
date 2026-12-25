@@ -49,6 +49,7 @@ export const productsApi = adminApi.injectEndpoints({
 export const {
   useGetProductsQuery,
   useGetProductQuery,
+  useLazyGetProductQuery,
   useCreateProductMutation,
   useUpdateProductMutation,
   useChangeProductStatusMutation,

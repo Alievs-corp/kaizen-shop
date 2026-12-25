@@ -84,7 +84,7 @@ public class AdminProductService {
             }
             categoryIds = new CategoryTree(categories.findAll()).withDescendants(category.getId());
         }
-        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, status);
+        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, null, status);
         Specification<Product> specification =
                 ProductSpecifications.matching(filter).and(AdminProductSort.parse(sort).ordering());
         PageRequest pageable = PageResponse.request(page, size, Sort.unsorted());

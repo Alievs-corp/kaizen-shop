@@ -17,6 +17,13 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
     @Query("select v from ProductVariant v where v.product.id in :productIds order by v.id")
     List<ProductVariant> lockByProductIds(@Param("productIds") Collection<UUID> productIds);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from ProductVariant v where v.id in :ids order by v.id")
+    List<ProductVariant> lockByIds(@Param("ids") Collection<UUID> ids);
+
+    @EntityGraph(attributePaths = "product")
+    List<ProductVariant> findByIdIn(Collection<UUID> ids);
+
     Optional<ProductVariant> findBySku(String sku);
 
     @EntityGraph(attributePaths = "product")

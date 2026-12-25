@@ -1,0 +1,301 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-mystery-boxes
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: mystery_boxes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_mystery_boxes
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_mystery_boxes_slug
+              - column:
+                  name: name_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_az
+                  type: varchar(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_ru
+                  type: varchar(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_en
+                  type: varchar(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: franchise_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_mystery_boxes_franchise
+                    references: franchises(id)
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: price
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: approximate_value
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_count
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: series_limit
+                  type: int
+              - column:
+                  name: sold_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: mystery_boxes
+            indexName: idx_mystery_boxes_franchise
+            columns:
+              - column:
+                  name: franchise_id
+        - sql:
+            sql: alter table mystery_boxes add constraint ck_mystery_boxes_series check (sold_count >= 0 and (series_limit is null or sold_count <= series_limit))
+      rollback:
+        - dropTable:
+            tableName: mystery_boxes
+  - changeSet:
+      id: 007-mystery-box-pool
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: mystery_box_pool
+            columns:
+              - column:
+                  name: box_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_mystery_box_pool
+                    foreignKeyName: fk_mystery_box_pool_box
+                    references: mystery_boxes(id)
+              - column:
+                  name: variant_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_mystery_box_pool
+                    foreignKeyName: fk_mystery_box_pool_variant
+                    references: product_variants(id)
+                    deleteCascade: true
+              - column:
+                  name: weight
+                  type: int
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: mystery_box_pool
+            indexName: idx_mystery_box_pool_variant
+            columns:
+              - column:
+                  name: variant_id
+      rollback:
+        - dropTable:
+            tableName: mystery_box_pool
+  - changeSet:
+      id: 007-mystery-box-sales
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: mystery_box_sales
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_mystery_box_sales
+              - column:
+                  name: reference
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_mystery_box_sales_reference
+              - column:
+                  name: box_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_mystery_box_sales_box
+                    references: mystery_boxes(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_mystery_box_sales_user
+                    references: users(id)
+              - column:
+                  name: price
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: mystery_box_sales
+            indexName: idx_mystery_box_sales_box
+            columns:
+              - column:
+                  name: box_id
+        - createIndex:
+            tableName: mystery_box_sales
+            indexName: idx_mystery_box_sales_user_created
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: mystery_box_sales
+  - changeSet:
+      id: 007-mystery-box-sale-items
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: mystery_box_sale_items
+            columns:
+              - column:
+                  name: sale_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_mystery_box_sale_items
+                    foreignKeyName: fk_mystery_box_sale_items_sale
+                    references: mystery_box_sales(id)
+              - column:
+                  name: variant_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_mystery_box_sale_items
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_mystery_box_sale_items_product
+                    references: products(id)
+              - column:
+                  name: product_name_az
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_name_ru
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_name_en
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: variant_name_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: variant_name_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: variant_name_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+      rollback:
+        - dropTable:
+            tableName: mystery_box_sale_items

@@ -4,6 +4,7 @@ import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.SearchText;
 import az.kaizenshop.security.Role;
 import jakarta.persistence.criteria.Predicate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,7 +59,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public Map<UUID, UserContact> contactsOf(Set<UUID> ids) {
+    public Map<UUID, UserContact> contactsOf(Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return Map.of();
         }

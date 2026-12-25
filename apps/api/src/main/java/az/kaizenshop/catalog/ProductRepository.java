@@ -2,6 +2,7 @@ package az.kaizenshop.catalog;
 
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,6 +25,9 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     @EntityGraph(attributePaths = {"category", "franchise"})
     Optional<Product> findBySlugAndStatus(String slug, ProductStatus status);
+
+    @Query("select p.id from Product p where p.id in :ids and p.status = :status")
+    List<UUID> findIds(@Param("ids") Collection<UUID> ids, @Param("status") ProductStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id = :id")

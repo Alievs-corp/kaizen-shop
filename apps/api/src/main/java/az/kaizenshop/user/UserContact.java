@@ -2,9 +2,9 @@ package az.kaizenshop.user;
 
 import java.util.UUID;
 
-public record UserContact(UUID id, String phone, String name) {
+public record UserContact(UUID id, String name, String phone) {
 
     static UserContact from(User user) {
-        return new UserContact(user.getId(), user.getPhone(), user.getName());
+        return new UserContact(user.getId(), user.getName(), user.getPhone());
     }
 }

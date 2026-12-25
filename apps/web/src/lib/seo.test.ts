@@ -58,16 +58,20 @@ describe("sitemap", () => {
       ],
       [{ slug: "ronin", productCount: 1 }],
       [{ slug: "ronin-hoodie" }],
+      [{ slug: "ronin-box" }],
     );
     expect(paths).toEqual([
       "/",
       "/catalog",
+      "/wishlist",
+      "/mystery-box",
       "/branches",
       "/contact",
       "/support",
       "/catalog?category=geyim",
       "/catalog?franchise=ronin",
       "/product/ronin-hoodie",
+      "/mystery-box/ronin-box",
     ]);
   });
 

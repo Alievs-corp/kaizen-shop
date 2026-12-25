@@ -8,10 +8,15 @@ import type {
   Branch,
   Category,
   Franchise,
+  MysteryBox,
+  MysteryBoxDetail,
   Page,
   ProductDetail,
+  ProductRequest,
+  ProductRequestSort,
   ProductSort,
   ProductSummary,
+  Review,
   StoreSettings,
 } from "./types";
 
@@ -31,7 +36,9 @@ export type ProductQuery = {
   size?: number;
 };
 
-function toSearch(query: ProductQuery): string {
+export type RequestQuery = { q?: string; sort?: ProductRequestSort; page?: number; size?: number };
+
+function toSearch(query: ProductQuery | RequestQuery): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "" && value !== false) params.set(key, String(value));
@@ -81,27 +88,42 @@ export function getProducts(locale: string, query: ProductQuery = {}) {
 export async function getSitemapSource(locale: string) {
   const load = (page: number) =>
     apiRequest<Page<ProductSummary>>(`/products${toSearch({ page, size: 100 })}`, { locale, revalidate: sitemapFreshness });
-  const [categories, franchises, first] = await Promise.all([
+  const [categories, franchises, boxes, first] = await Promise.all([
     apiRequest<Category[]>("/categories", { locale, revalidate: sitemapFreshness }),
     apiRequest<Franchise[]>("/franchises", { locale, revalidate: sitemapFreshness }),
+    apiRequest<MysteryBox[]>("/mystery-boxes", { locale, revalidate: sitemapFreshness }),
     load(0),
   ]);
   const products = [...first.content];
   for (let page = 1; page < first.totalPages; page++) products.push(...(await load(page)).content);
-  return { categories, franchises, products };
+  return { categories, franchises, boxes, products };
 }
 
-export async function getProduct(locale: string, slug: string): Promise<ProductDetail | null> {
+async function orMissing<T>(load: () => Promise<T>): Promise<T | null> {
   await connection();
   try {
-    return await apiRequest<ProductDetail>(`/products/${encodeURIComponent(slug)}`, {
-      locale,
-      revalidate: freshness,
-    });
+    return await load();
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+export function getProduct(locale: string, slug: string) {
+  return orMissing(() =>
+    apiRequest<ProductDetail>(`/products/${encodeURIComponent(slug)}`, { locale, revalidate: freshness }),
+  );
+}
+
+export async function getMysteryBoxes(locale: string) {
+  await connection();
+  return apiRequest<MysteryBox[]>("/mystery-boxes", { locale, revalidate: freshness });
+}
+
+export function getMysteryBox(locale: string, slug: string) {
+  return orMissing(() =>
+    apiRequest<MysteryBoxDetail>(`/mystery-boxes/${encodeURIComponent(slug)}`, { locale, revalidate: freshness }),
+  );
 }
 
 export function getSimilarProducts(locale: string, slug: string) {
@@ -127,5 +149,27 @@ export function getSettings(locale: string) {
   return orFallback(
     () => apiRequest<StoreSettings>("/settings", { locale, revalidate: freshness }),
     emptySettings,
+  );
+}
+
+export function getProductRequests(
+  locale: string,
+  query: RequestQuery,
+  token: string | undefined,
+): Promise<Page<ProductRequest> | null> {
+  return orFallback(
+    () => apiRequest<Page<ProductRequest>>(`/wishlist/requests${toSearch(query)}`, { locale, token }),
+    null,
+  );
+}
+
+export function getReviews(locale: string, slug: string, size: number): Promise<Page<Review> | null> {
+  return orFallback(
+    () =>
+      apiRequest<Page<Review>>(`/products/${encodeURIComponent(slug)}/reviews?size=${size}`, {
+        locale,
+        revalidate: freshness,
+      }),
+    null,
   );
 }

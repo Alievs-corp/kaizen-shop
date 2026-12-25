@@ -1,6 +1,6 @@
 import { bakuParts } from "@/lib/dates";
 
-export { formatDateTime } from "@/lib/dates";
+export { bakuParts, formatDateTime } from "@/lib/dates";
 
 export function dateStamp(date: Date = new Date()): string {
   const { day, month, year } = bakuParts(date);
