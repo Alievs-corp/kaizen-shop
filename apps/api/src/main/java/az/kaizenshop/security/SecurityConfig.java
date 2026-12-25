@@ -29,7 +29,8 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_READS = {
         "/categories", "/franchises", "/products", "/products/**", "/search/suggestions",
-        "/branches", "/settings", "/wishlist/requests", "/reviews/store", "/reviews/store/rating"
+        "/branches", "/settings", "/wishlist/requests", "/reviews/store", "/reviews/store/rating",
+        "/mystery-boxes", "/mystery-boxes/*"
     };
 
     private static final String[] PUBLIC_ANY = {

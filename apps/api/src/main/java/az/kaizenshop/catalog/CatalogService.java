@@ -9,6 +9,7 @@ import az.kaizenshop.catalog.CatalogDtos.ProductRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
 import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
 import az.kaizenshop.catalog.CatalogDtos.Suggestions;
+import az.kaizenshop.catalog.CatalogDtos.VariantRef;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.PageResponse;
 import java.util.Collection;
@@ -196,6 +197,18 @@ public class CatalogService {
                 .filter(product -> product.getStatus() == ProductStatus.ACTIVE)
                 .map(CatalogService::isInStock)
                 .orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
+    public Map<UUID, VariantRef> variantRefs(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return variants.findByIdIn(ids).stream()
+                .collect(Collectors.toMap(ProductVariant::getId, VariantRef::from));
+    }
+
+    public boolean franchiseExists(UUID id) {
+        return franchises.existsById(id);
     }
 
     public CatalogStats stats() {

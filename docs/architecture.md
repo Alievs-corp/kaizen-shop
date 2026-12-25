@@ -126,6 +126,18 @@ Reviews (signed in unless marked public):
 
 `OwnReview`: `{ id, product, rating, text, photos: [{ id, url }], verifiedPurchase, status, reply, createdAt }`. `authorName` is the first name and an initial, or null when the account has no name. Only approved reviews count towards `rating` and `ratingCount`. `verifiedPurchase` comes from `PurchaseHistory`, which answers no until the order module implements it.
 
+Mystery boxes:
+
+| Method and path | Data |
+|---|---|
+| `GET /mystery-boxes` | public. `[MysteryBox]`, active only |
+| `GET /mystery-boxes/{slug}` | public. `{ box: MysteryBox, description, possibleItems: [{ productId, slug, name, imageUrl }] }`. Possible items are the ones in stock now |
+| `GET /me/mystery-boxes` | signed in. Page of `{ id, box: { id, slug, name, accent, imageUrl }, price, status, items, createdAt }`. `status` is `SOLD` or `DELIVERED`; `items` is null until delivery, then `[{ productId, name, variantName, imageUrl }]` |
+
+`MysteryBox`: `{ id, slug, name, theme, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, remaining, available }`. `theme` is an anime universe `{ id, slug, name }` or null for a mixed box. `seriesLimit` and `remaining` are null for a box that is not limited.
+
+There is no endpoint that sells a box. Checkout calls `MysteryBoxSales` with its own reference for each box: `sell` locks the box, draws the contents, takes them from stock and counts towards the series; `cancel` gives both back when payment fails or times out; `markDelivered` lets the shopper see the contents. Repeating a call with the same reference changes nothing. An order with several boxes sells them in id order, so two orders never wait for each other.
+
 `AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale }`.
 
 Admin (`STAFF` or `ADMIN`):
@@ -152,6 +164,11 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
+
+| `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
+| `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 

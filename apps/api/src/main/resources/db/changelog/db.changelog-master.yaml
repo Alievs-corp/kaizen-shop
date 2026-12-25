@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/changes/005-favourites.yaml
   - include:
       file: db/changelog/changes/006-wishlist-reviews.yaml
+  - include:
+      file: db/changelog/changes/007-mystery-boxes.yaml

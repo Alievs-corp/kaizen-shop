@@ -23,7 +23,7 @@ export function DeleteFranchiseDialog({
       await deleteFranchise(franchise.id).unwrap();
     } catch (error) {
       if (isAdminApiError(error) && error.status === 409) {
-        return "Silinmədi: bu kainata bağlı məhsul var. Məhsulları başqa kainata köçürün, ya da silmək əvəzinə gizlədin.";
+        return "Silinmədi: bu kainata bağlı məhsul və ya Mystery Box var. Onları başqa kainata köçürün, ya da silmək əvəzinə gizlədin.";
       }
       return describeError(error);
     }

@@ -39,6 +39,10 @@ public abstract class ApiTest {
 
     private static final List<String> TABLES = List.of(
             "audit_logs",
+            "mystery_box_sale_items",
+            "mystery_box_sales",
+            "mystery_box_pool",
+            "mystery_boxes",
             "notifications",
             "stock_alerts",
             "product_request_votes",

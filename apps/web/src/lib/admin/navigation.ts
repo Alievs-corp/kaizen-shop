@@ -1,4 +1,4 @@
-import { Box1, Building, Category2, Element4, MagicStar, Setting2, type Icon } from "iconsax-reactjs";
+import { Box, Box1, Building, Category2, Element4, MagicStar, Setting2, type Icon } from "iconsax-reactjs";
 
 import { pendingModules, type PendingModule } from "./modules";
 
@@ -25,12 +25,14 @@ export const navigation: NavGroup[] = [
   {
     label: "Satış",
     items: [
-      pendingModules.orders,
-      pendingModules.customers,
-      pendingModules.loyalty,
-      pendingModules.campaigns,
-      pendingModules["mystery-box"],
-    ].map(moduleItem),
+      ...[
+        pendingModules.orders,
+        pendingModules.customers,
+        pendingModules.loyalty,
+        pendingModules.campaigns,
+      ].map(moduleItem),
+      { title: "Mystery Box", href: "/admin/mystery-box", icon: Box },
+    ],
   },
   {
     label: "İcma",

@@ -1,6 +1,5 @@
 import {
   Activity,
-  Box,
   Chart2,
   DiscountShape,
   Heart,
@@ -55,12 +54,6 @@ export const pendingModules = {
     title: "Kampaniyalar",
     icon: DiscountShape,
     manages: ["Endirim kampaniyaları", "Promo kodlar", "Hədiyyə sertifikatları", "Referal proqramı"],
-  },
-  "mystery-box": {
-    slug: "mystery-box",
-    title: "Mystery Box",
-    icon: Box,
-    manages: ["Qutu növləri və qiymətləri", "Qutuların tərkibi", "Məhdud seriyalar və qalıq"],
   },
   wishlist: {
     slug: "wishlist",
