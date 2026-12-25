@@ -21,7 +21,7 @@ export function ComingSoon({
   kana,
   children,
 }: {
-  page: "activity" | "mysteryBox" | "wishlist" | "account";
+  page: "activity" | "mysteryBox" | "account";
   accent: Accent;
   kana: string;
   children?: ReactNode;
