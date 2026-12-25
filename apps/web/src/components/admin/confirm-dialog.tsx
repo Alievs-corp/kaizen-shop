@@ -19,6 +19,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   destructive = false,
+  children,
   onClose,
   onConfirm,
 }: {
@@ -26,6 +27,7 @@ export function ConfirmDialog({
   description: ReactNode;
   confirmLabel: string;
   destructive?: boolean;
+  children?: ReactNode;
   onClose: () => void;
   onConfirm: () => Promise<string | null>;
 }) {
@@ -51,6 +53,7 @@ export function ConfirmDialog({
       <AlertDialogContent>
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
+        {children}
         <FormAlert message={error} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Ləğv et</AlertDialogCancel>
