@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { Gallery } from "@/components/store/gallery";
 import { accentFor, ProductCard } from "@/components/store/product-card";
+import { ProductReviews } from "@/components/store/product-reviews";
 import { SectionHead } from "@/components/store/section-head";
 import { TransitionLink } from "@/components/store/transition-link";
 import { getProduct, getSimilarProducts } from "@/lib/api/store";
@@ -87,6 +88,8 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           )}
         </div>
       </div>
+
+      <ProductReviews slug={product.slug} />
 
       {similar.length > 0 && (
         <section className="bg-mist py-14">
