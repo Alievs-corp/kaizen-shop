@@ -1,8 +1,9 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { Stars } from "@/components/store/stars";
 import { StoreImage } from "@/components/store/store-image";
 import type { ReviewReply } from "@/lib/api/types";
+import { formatDay } from "@/lib/dates";
 
 export function ReviewBody({
   rating,
@@ -18,15 +19,13 @@ export function ReviewBody({
   createdAt: string;
 }) {
   const t = useTranslations("reviews");
-  const format = useFormatter();
-  const day = format.dateTime(new Date(createdAt), { day: "2-digit", month: "2-digit", year: "numeric" });
 
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap items-center gap-3">
         <Stars rating={rating} />
         <time dateTime={createdAt} className="text-sm font-bold text-ink-soft">
-          {day}
+          {formatDay(createdAt)}
         </time>
       </p>
       {text && <p className="leading-relaxed font-medium break-words whitespace-pre-line">{text}</p>}
