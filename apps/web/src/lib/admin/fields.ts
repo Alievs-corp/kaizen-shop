@@ -54,6 +54,10 @@ const serverMessages: Record<string, string> = {
   "An active product needs an active variant": "Aktiv məhsulun ən azı bir aktiv variantı olmalıdır",
   "Must be below 100": "Endirim 100 faizdən az olmalıdır",
   "Must not be negative": "Mənfi ola bilməz",
+  "Must not be below the number sold": "Limit artıq satılan qutuların sayından az ola bilməz",
+  "The same item is listed twice": "Eyni məhsul iki dəfə əlavə olunub",
+  "Item not found": "Məhsullardan biri artıq mövcud deyil, onu siyahıdan silin",
+  "The pool is smaller than the item count": "Aktiv qutunun hovuzunda ən azı qutudakı məhsul sayı qədər məhsul olmalıdır",
 };
 
 const rangeMessage = /^(Price|Stock) out of range for (.+)$/;

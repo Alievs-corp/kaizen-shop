@@ -28,7 +28,8 @@ import tools.jackson.databind.ObjectMapper;
 public class SecurityConfig {
 
     private static final String[] PUBLIC_READS = {
-        "/categories", "/franchises", "/products", "/products/**", "/branches", "/settings"
+        "/categories", "/franchises", "/products", "/products/**", "/branches", "/settings",
+        "/mystery-boxes", "/mystery-boxes/*"
     };
 
     private static final String[] PUBLIC_ANY = {

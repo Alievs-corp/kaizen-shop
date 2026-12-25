@@ -6,6 +6,7 @@ import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
 import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
 import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
+import az.kaizenshop.catalog.CatalogDtos.VariantRef;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.PageResponse;
 import java.util.Collection;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -120,6 +122,18 @@ public class CatalogService {
         return variants.findByIdInAndActiveTrueAndProductStatus(ids, ProductStatus.ACTIVE).stream()
                 .map(PurchasableVariant::from)
                 .toList();
+    }
+
+    public Map<UUID, VariantRef> variantRefs(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return variants.findByIdIn(ids).stream()
+                .collect(Collectors.toMap(ProductVariant::getId, VariantRef::from));
+    }
+
+    public boolean franchiseExists(UUID id) {
+        return franchises.existsById(id);
     }
 
     public CatalogStats stats() {
