@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.util.unit.DataSize;
 
 class OtpServiceTest {
 
@@ -30,7 +31,8 @@ class OtpServiceTest {
                         "test-only-secret-test-only-secret-0123456789", Duration.ofHours(1), Duration.ofDays(30)),
                 new AppProperties.Otp(Duration.ofMinutes(5), 3, 3, Duration.ofMinutes(10), 6),
                 new AppProperties.Cors(List.of()),
-                new AppProperties.Admin(null, "Administrator"));
+                new AppProperties.Admin(null, "Administrator"),
+                new AppProperties.Media(null, "us-east-1", null, null, null, null, DataSize.ofMegabytes(8), 1));
     }
 
     @Test

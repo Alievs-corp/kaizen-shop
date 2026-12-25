@@ -7,6 +7,10 @@ server:
 spring:
   application:
     name: kaizen-shop-api
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -61,3 +65,12 @@ app:
   admin:
     phone: ${ADMIN_PHONE:}
     name: ${ADMIN_NAME:Administrator}
+  media:
+    endpoint: ${S3_ENDPOINT:}
+    region: ${S3_REGION:us-east-1}
+    bucket: ${S3_BUCKET:}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    public-url: ${MEDIA_PUBLIC_URL:}
+    max-file-size: 8MB
+    max-pixels: 24000000

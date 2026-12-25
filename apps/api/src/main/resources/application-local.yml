@@ -16,3 +16,9 @@ app:
     secret: ${JWT_SECRET:${random.uuid}}
   admin:
     phone: ${ADMIN_PHONE:+994500000000}
+  media:
+    endpoint: ${S3_ENDPOINT:http://localhost:9090}
+    bucket: ${S3_BUCKET:kaizen-media}
+    access-key: ${S3_ACCESS_KEY:local}
+    secret-key: ${S3_SECRET_KEY:local-secret}
+    public-url: ${MEDIA_PUBLIC_URL:http://localhost:9090/kaizen-media}

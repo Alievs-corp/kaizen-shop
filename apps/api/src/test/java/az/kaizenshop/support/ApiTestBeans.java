@@ -16,6 +16,12 @@ public class ApiTestBeans {
 
     @Bean
     @Primary
+    public RecordingMediaStorage recordingMediaStorage() {
+        return new RecordingMediaStorage();
+    }
+
+    @Bean
+    @Primary
     public RecordingOtpSender recordingOtpSender() {
         return new RecordingOtpSender();
     }

@@ -17,7 +17,7 @@ Node 24, pnpm 11, Java 21, Docker.
 
 ## Run it locally
 
-Start PostgreSQL and Redis:
+Start PostgreSQL, Redis and a local S3-compatible storage:
 
 ```bash
 docker compose up -d

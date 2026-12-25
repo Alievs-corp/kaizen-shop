@@ -23,6 +23,10 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     boolean existsByCategoryId(UUID categoryId);
 
+    boolean existsByFranchiseId(UUID franchiseId);
+
+    Optional<Product> findBySlug(String slug);
+
     long countByStatus(ProductStatus status);
 
     @Query("select new az.kaizenshop.catalog.IdCount(p.category.id, count(p)) from Product p group by p.category.id")
@@ -31,6 +35,10 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
     @Query("select new az.kaizenshop.catalog.IdCount(p.category.id, count(p)) from Product p "
             + "where p.status = :status group by p.category.id")
     List<IdCount> countByCategory(@Param("status") ProductStatus status);
+
+    @Query("select new az.kaizenshop.catalog.IdCount(p.franchise.id, count(p)) from Product p "
+            + "where p.franchise is not null group by p.franchise.id")
+    List<IdCount> countByFranchise();
 
     @Query("select new az.kaizenshop.catalog.IdCount(p.franchise.id, count(p)) from Product p "
             + "where p.status = :status and p.franchise is not null group by p.franchise.id")

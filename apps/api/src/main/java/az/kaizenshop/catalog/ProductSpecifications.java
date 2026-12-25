@@ -56,6 +56,10 @@ public final class ProductSpecifications {
         };
     }
 
+    public static Expression<String> folded(CriteriaBuilder cb, Expression<String> column) {
+        return cb.function("translate", String.class, cb.lower(column), cb.literal(ACCENTED), cb.literal(PLAIN));
+    }
+
     private static Predicate hasStock(Root<Product> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
         Subquery<Integer> subquery = query.subquery(Integer.class);
         Root<ProductVariant> variant = subquery.from(ProductVariant.class);
@@ -96,9 +100,7 @@ public final class ProductSpecifications {
     }
 
     private static Predicate like(CriteriaBuilder cb, Expression<String> column, String pattern) {
-        Expression<String> folded = cb.function(
-                "translate", String.class, cb.lower(column), cb.literal(ACCENTED), cb.literal(PLAIN));
-        return cb.like(folded, pattern, ESCAPE);
+        return cb.like(folded(cb, column), pattern, ESCAPE);
     }
 
     private static String fold(String text) {

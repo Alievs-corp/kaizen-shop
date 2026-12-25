@@ -93,7 +93,25 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/categories` | `[{ id, parentId, slug, name: { az, ru, en }, accent, imageUrl, sortOrder, active, productCount }]` |
 | `POST /admin/categories`, `PUT /admin/categories/{id}` | body `{ slug, name, parentId, accent, imageUrl, sortOrder, active }`, slug generated from the `az` name when empty |
 | `DELETE /admin/categories/{id}` | `409` while it has products or children |
-| `GET /admin/products` | page of `{ id, slug, name, categoryName, franchiseName, price, stock, status, imageUrl, updatedAt }`. Query: `q`, `category`, `status` (`DRAFT`, `ACTIVE`, `ARCHIVED`), `page`, `size` |
+| `GET /admin/products` | page of `{ id, slug, name, categoryName, franchiseName, price, stock, status, imageUrl, updatedAt }`. Query: `q`, `category`, `status` (`DRAFT`, `ACTIVE`, `ARCHIVED`), `sort`, `page`, `size` |
+| `GET /admin/products/{id}` | `AdminProduct` |
+| `POST /admin/products`, `PUT /admin/products/{id}` | body and data `AdminProduct`. A `PUT` replaces images, attributes and variants: a variant without `id` is created, one that is left out is deleted |
+| `PATCH /admin/products/{id}/status` | body `{ status }`. Archiving is `ARCHIVED`; products are never deleted |
+| `POST /admin/products/bulk` | body `{ productIds, price: { mode, value }, stock: { mode, value } }`, data `{ productCount, variantCount }` |
+| `POST /admin/media/images` | multipart `file`, data `{ id, url }` |
+| `GET`, `POST /admin/franchises`, `PUT`, `DELETE /admin/franchises/{id}` | `{ id, slug, name: { az, ru, en }, accent, sortOrder, active, productCount }`. Deleting answers `409` while it has products |
+| `GET`, `POST /admin/branches`, `PUT`, `DELETE /admin/branches/{id}` | `{ id, name, address, city, latitude, longitude, phone, openingHours, sortOrder, active }` |
+| `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
+
+Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `price`; SKUs are unique and generated from the slug when empty; when there are several variants each has an `az` name; an `ACTIVE` product has at least one active variant. Errors name the field, for example `variants[1].sku`.
+
+`sort` on `GET /admin/products` is a column and a direction: `name`, `category`, `franchise`, `price`, `stock`, `status` or `updated`, then `_asc` or `_desc`. Anything else means newest first.
+
+A bulk update changes every variant of up to 100 products, or nothing at all. Price modes: `SET`, `INCREASE_PERCENT`, `DECREASE_PERCENT`, rounded half up to two digits. Stock modes: `SET`, `ADD`, where `ADD` takes a negative number to subtract. An old price that is no longer higher than the new price is cleared.
+
+Uploads accept JPEG, PNG and WebP up to 8 MB and 24 megapixels; the type is read from the content, not from the name. The API stores `images/{id}/320.webp`, `640.webp` and `1280.webp`, never enlarging the original, and returns the address of the largest. Clients swap the file name for the width they need. Wrong types answer `415`, oversized files `413`, damaged files `400`, and `503` means no bucket is configured.
 
 ## 6. Sessions in the web app
 
@@ -105,7 +123,7 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 |---|---|
 | SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo transactional SMS in production |
 | Payments | Payriff Gateway API v3 behind `PaymentProvider`; an emulator for development, see `docs/payments.md` |
-| Media | S3-compatible bucket, signed uploads, WebP variants |
+| Media | S3-compatible bucket behind `MediaStorage`, uploaded through the API, WebP variants; `adobe/s3mock` in `compose.yaml` for development |
 | Maps | Leaflet with OpenStreetMap tiles |
 | AI chat | Provider-agnostic `AssistantProvider`, grounded in the store FAQ and catalogue |
 | Hosting | Docker images for `web` and `api`, PostgreSQL and Redis, Coolify, scheduled database backups |
