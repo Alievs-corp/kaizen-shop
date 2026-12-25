@@ -167,3 +167,70 @@ export type OwnReview = {
   reply: ReviewReply | null;
   createdAt: string;
 };
+
+export type EventKind = "MEETUP" | "FESTIVAL" | "SCREENING";
+
+export type RegistrationState = "OPEN" | "FULL" | "CLOSED" | "CANCELLED";
+
+export type ActivityEvent = {
+  id: string;
+  slug: string;
+  kind: EventKind;
+  title: string;
+  summary: string;
+  place: string;
+  accent: Accent;
+  imageUrl: string | null;
+  startsAt: string;
+  endsAt: string;
+  registrationClosesAt: string;
+  capacity: number | null;
+  remaining: number | null;
+  registration: RegistrationState;
+};
+
+export type ActivityEventDetail = { event: ActivityEvent; description: string };
+
+export type RegistrationStatus = { registered: boolean };
+
+export type OwnRegistration = { id: string; event: ActivityEvent; createdAt: string };
+
+export type GiveawayKind = "GIVEAWAY" | "CONTEST";
+
+export type GiveawayPhase = "UPCOMING" | "OPEN" | "CLOSED" | "DRAWN";
+
+export type Giveaway = {
+  id: string;
+  slug: string;
+  kind: GiveawayKind;
+  title: string;
+  prize: string;
+  accent: Accent;
+  imageUrl: string | null;
+  opensAt: string;
+  closesAt: string;
+  drawnAt: string | null;
+  winnerCount: number;
+  entryCount: number;
+  phase: GiveawayPhase;
+};
+
+export type GiveawayDetail = { giveaway: Giveaway; rules: string };
+
+export type EntryResult = "PENDING" | "WON" | "LOST";
+
+export type EntryStatus = { entered: boolean; answer: string | null; result: EntryResult | null };
+
+export type OwnEntry = { id: string; giveaway: Giveaway; answer: string; result: EntryResult; createdAt: string };
+
+export type NewsPost = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  accent: Accent;
+  imageUrl: string | null;
+  publishedAt: string;
+};
+
+export type NewsDetail = { post: NewsPost; body: string };

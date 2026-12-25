@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { Branch, StoreSettings } from "@/lib/api/types";
+import type { ActivityEventDetail, Branch, StoreSettings } from "@/lib/api/types";
 
-import { branchesJsonLd, branchAddress, directionsUrl, siteJsonLd } from "./store-data";
+import { branchesJsonLd, branchAddress, directionsUrl, eventJsonLd, siteJsonLd } from "./store-data";
 
 const settings: StoreSettings = {
   phone: "",
@@ -43,6 +43,53 @@ describe("structured data", () => {
     });
     expect(store).not.toHaveProperty("openingHours");
     expect(store).not.toHaveProperty("telephone");
+  });
+});
+
+const detail: ActivityEventDetail = {
+  event: {
+    id: "e1",
+    slug: "kino-gecesi",
+    kind: "SCREENING",
+    title: "Kino gecəsi",
+    summary: "",
+    place: "Nizami filialı",
+    accent: "sakura",
+    imageUrl: null,
+    startsAt: "2027-01-10T15:00:00Z",
+    endsAt: "2027-01-10T18:00:00Z",
+    registrationClosesAt: "2027-01-10T12:00:00Z",
+    capacity: null,
+    remaining: null,
+    registration: "OPEN",
+  },
+  description: "",
+};
+
+describe("event data", () => {
+  it("says only what the store has published", () => {
+    const data = eventJsonLd(detail, "ru");
+    expect(data).toMatchObject({
+      "@type": "Event",
+      name: "Kino gecəsi",
+      url: "http://localhost:3000/ru/activity/events/kino-gecesi",
+      startDate: "2027-01-10T15:00:00Z",
+      eventStatus: "https://schema.org/EventScheduled",
+      location: { "@type": "Place", name: "Nizami filialı" },
+    });
+    for (const key of ["description", "image", "offers", "maximumAttendeeCapacity", "remainingAttendeeCapacity"]) {
+      expect(data).not.toHaveProperty(key);
+    }
+  });
+
+  it("tells about a cancellation and the places left", () => {
+    const event = { ...detail.event, registration: "CANCELLED", capacity: 20, remaining: 0 } as const;
+    expect(eventJsonLd({ event, description: "Totoro" }, "az")).toMatchObject({
+      description: "Totoro",
+      eventStatus: "https://schema.org/EventCancelled",
+      maximumAttendeeCapacity: 20,
+      remainingAttendeeCapacity: 0,
+    });
   });
 });
 

@@ -1,4 +1,4 @@
-import type { Branch, StoreSettings } from "@/lib/api/types";
+import type { ActivityEventDetail, Branch, StoreSettings } from "@/lib/api/types";
 import { siteUrl } from "@/lib/env";
 import { pageUrl } from "@/lib/seo";
 
@@ -67,6 +67,25 @@ export function branchesJsonLd(branches: readonly Branch[], settings: StoreSetti
         ...(branch.phone && { telephone: branch.phone }),
       })),
     ],
+  };
+}
+
+export function eventJsonLd({ event, description }: ActivityEventDetail, locale: string) {
+  const about = event.summary || description;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: event.title,
+    url: pageUrl(locale, `/activity/events/${event.slug}`),
+    startDate: event.startsAt,
+    endDate: event.endsAt,
+    eventStatus: `https://schema.org/${event.registration === "CANCELLED" ? "EventCancelled" : "EventScheduled"}`,
+    location: { "@type": "Place", name: event.place, address: event.place },
+    organizer: { "@type": "Organization", "@id": organizationId, name: "Kaizen Shop", url: pageUrl("az", "/") },
+    ...(about && { description: about }),
+    ...(event.imageUrl && { image: new URL(event.imageUrl, siteUrl).href }),
+    ...(event.capacity !== null && { maximumAttendeeCapacity: event.capacity }),
+    ...(event.remaining !== null && { remainingAttendeeCapacity: event.remaining }),
   };
 }
 

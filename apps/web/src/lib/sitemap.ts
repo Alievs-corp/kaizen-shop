@@ -5,21 +5,33 @@ import { languageUrls, pageUrl } from "@/lib/seo";
 
 type Listed = { slug: string; productCount: number };
 
+type Linked = { slug: string };
+
+type Activity = { events: readonly Linked[]; giveaways: readonly Linked[]; news: readonly Linked[] };
+
 export function sitemapPaths(
   categories: readonly Listed[],
   franchises: readonly Listed[],
-  products: readonly { slug: string }[],
+  products: readonly Linked[],
+  activity: Activity,
 ): string[] {
   const filled = (entry: Listed) => entry.productCount > 0;
   return [
     "/",
     "/catalog",
     "/wishlist",
+    "/activity",
+    "/activity/events",
+    "/activity/giveaways",
+    "/activity/news",
     "/branches",
     "/contact",
     ...categories.filter(filled).map(({ slug }) => `/catalog?category=${slug}`),
     ...franchises.filter(filled).map(({ slug }) => `/catalog?franchise=${slug}`),
     ...products.map(({ slug }) => `/product/${slug}`),
+    ...activity.events.map(({ slug }) => `/activity/events/${slug}`),
+    ...activity.giveaways.map(({ slug }) => `/activity/giveaways/${slug}`),
+    ...activity.news.map(({ slug }) => `/activity/news/${slug}`),
   ];
 }
 

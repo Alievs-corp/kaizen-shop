@@ -58,16 +58,24 @@ describe("sitemap", () => {
       ],
       [{ slug: "ronin", productCount: 1 }],
       [{ slug: "ronin-hoodie" }],
+      { events: [{ slug: "kino-gecesi" }], giveaways: [{ slug: "yeni-il" }], news: [{ slug: "acilis" }] },
     );
     expect(paths).toEqual([
       "/",
       "/catalog",
       "/wishlist",
+      "/activity",
+      "/activity/events",
+      "/activity/giveaways",
+      "/activity/news",
       "/branches",
       "/contact",
       "/catalog?category=geyim",
       "/catalog?franchise=ronin",
       "/product/ronin-hoodie",
+      "/activity/events/kino-gecesi",
+      "/activity/giveaways/yeni-il",
+      "/activity/news/acilis",
     ]);
   });
 

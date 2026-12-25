@@ -4,9 +4,15 @@ import { connection } from "next/server";
 
 import { ApiError, apiRequest } from "./client";
 import type {
+  ActivityEvent,
+  ActivityEventDetail,
   Branch,
   Category,
   Franchise,
+  Giveaway,
+  GiveawayDetail,
+  NewsDetail,
+  NewsPost,
   Page,
   ProductDetail,
   ProductRequest,
@@ -19,6 +25,7 @@ import type {
 
 const freshness = 60;
 const sitemapFreshness = 3600;
+const sitemapPageSize = 100;
 
 export type ProductQuery = {
   q?: string;
@@ -35,7 +42,9 @@ export type ProductQuery = {
 
 export type RequestQuery = { q?: string; sort?: ProductRequestSort; page?: number; size?: number };
 
-function toSearch(query: ProductQuery | RequestQuery): string {
+export type ActivityQuery = { past?: boolean; page?: number; size?: number };
+
+function toSearch(query: ProductQuery | RequestQuery | ActivityQuery): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "" && value !== false) params.set(key, String(value));
@@ -83,29 +92,41 @@ export function getProducts(locale: string, query: ProductQuery = {}) {
 }
 
 export async function getSitemapSource(locale: string) {
-  const load = (page: number) =>
-    apiRequest<Page<ProductSummary>>(`/products${toSearch({ page, size: 100 })}`, { locale, revalidate: sitemapFreshness });
-  const [categories, franchises, first] = await Promise.all([
-    apiRequest<Category[]>("/categories", { locale, revalidate: sitemapFreshness }),
-    apiRequest<Franchise[]>("/franchises", { locale, revalidate: sitemapFreshness }),
-    load(0),
+  const options = { locale, revalidate: sitemapFreshness };
+  async function loadAll<T>(path: string, query: ActivityQuery = {}): Promise<T[]> {
+    const load = (page: number) =>
+      apiRequest<Page<T>>(`${path}${toSearch({ ...query, page, size: sitemapPageSize })}`, options);
+    const first = await load(0);
+    const items = [...first.content];
+    for (let page = 1; page < first.totalPages; page++) items.push(...(await load(page)).content);
+    return items;
+  }
+  const [categories, franchises, products, upcoming, past, giveaways, news] = await Promise.all([
+    apiRequest<Category[]>("/categories", options),
+    apiRequest<Franchise[]>("/franchises", options),
+    loadAll<ProductSummary>("/products"),
+    loadAll<ActivityEvent>("/activity/events"),
+    loadAll<ActivityEvent>("/activity/events", { past: true }),
+    loadAll<Giveaway>("/activity/giveaways"),
+    loadAll<NewsPost>("/activity/news"),
   ]);
-  const products = [...first.content];
-  for (let page = 1; page < first.totalPages; page++) products.push(...(await load(page)).content);
-  return { categories, franchises, products };
+  return { categories, franchises, products, activity: { events: [...upcoming, ...past], giveaways, news } };
 }
 
-export async function getProduct(locale: string, slug: string): Promise<ProductDetail | null> {
+async function orMissing<T>(load: () => Promise<T>): Promise<T | null> {
   await connection();
   try {
-    return await apiRequest<ProductDetail>(`/products/${encodeURIComponent(slug)}`, {
-      locale,
-      revalidate: freshness,
-    });
+    return await load();
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+export function getProduct(locale: string, slug: string) {
+  return orMissing(() =>
+    apiRequest<ProductDetail>(`/products/${encodeURIComponent(slug)}`, { locale, revalidate: freshness }),
+  );
 }
 
 export function getSimilarProducts(locale: string, slug: string) {
@@ -149,5 +170,34 @@ export function getReviews(locale: string, slug: string, size: number): Promise<
         revalidate: freshness,
       }),
     null,
+  );
+}
+
+export function getEvents(locale: string, query: ActivityQuery = {}): Promise<Page<ActivityEvent> | null> {
+  return orFallback(() => apiRequest<Page<ActivityEvent>>(`/activity/events${toSearch(query)}`, { locale }), null);
+}
+
+export function getEvent(locale: string, slug: string) {
+  return orMissing(() => apiRequest<ActivityEventDetail>(`/activity/events/${encodeURIComponent(slug)}`, { locale }));
+}
+
+export function getGiveaways(locale: string, query: ActivityQuery = {}): Promise<Page<Giveaway> | null> {
+  return orFallback(() => apiRequest<Page<Giveaway>>(`/activity/giveaways${toSearch(query)}`, { locale }), null);
+}
+
+export function getGiveaway(locale: string, slug: string) {
+  return orMissing(() => apiRequest<GiveawayDetail>(`/activity/giveaways/${encodeURIComponent(slug)}`, { locale }));
+}
+
+export function getNews(locale: string, query: ActivityQuery = {}): Promise<Page<NewsPost> | null> {
+  return orFallback(
+    () => apiRequest<Page<NewsPost>>(`/activity/news${toSearch(query)}`, { locale, revalidate: freshness }),
+    null,
+  );
+}
+
+export function getNewsPost(locale: string, slug: string) {
+  return orMissing(() =>
+    apiRequest<NewsDetail>(`/activity/news/${encodeURIComponent(slug)}`, { locale, revalidate: freshness }),
   );
 }
