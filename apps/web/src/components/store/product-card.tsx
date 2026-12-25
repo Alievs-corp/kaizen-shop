@@ -1,8 +1,8 @@
 import { ArrowRight, Star1 } from "iconsax-reactjs";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Tilt } from "@/components/motion/tilt";
+import { StoreImage } from "@/components/store/store-image";
 import { TransitionLink } from "@/components/store/transition-link";
 import type { Accent, ProductSummary } from "@/lib/api/types";
 import { formatPrice } from "@/lib/money";
@@ -41,7 +41,7 @@ export function ProductCard({
           <div className={cn(`tint-${tint} tint-field relative aspect-4/5 overflow-hidden`)}>
             <span aria-hidden className="shade" />
             {product.imageUrl && (
-              <Image
+              <StoreImage
                 src={product.imageUrl}
                 alt={product.name}
                 fill

@@ -1,0 +1,81 @@
+import { z } from "zod";
+
+import type { LocalizedText } from "./types";
+
+export const contentLanguages = ["az", "ru", "en"] as const;
+
+export type ContentLanguage = (typeof contentLanguages)[number];
+
+export type LocalizedValues = Record<ContentLanguage, string>;
+
+function tooLong(max: number): string {
+  return `Ən çox ${max} simvol ola bilər`;
+}
+
+export function textField(max: number) {
+  return z.string().trim().max(max, tooLong(max));
+}
+
+export function requiredText(max: number, message: string) {
+  return z.string().trim().min(1, message).max(max, tooLong(max));
+}
+
+export function localizedField(max: number, required?: string) {
+  return z.object({
+    az: required ? requiredText(max, required) : textField(max),
+    ru: textField(max),
+    en: textField(max),
+  });
+}
+
+export function slugField(max: number) {
+  return textField(max).regex(
+    /^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/,
+    "Yalnız kiçik latın hərfləri, rəqəm və tire işlədin",
+  );
+}
+
+export const sortOrderField = z
+  .string()
+  .trim()
+  .regex(/^\d{1,6}$/, "0 və ya müsbət tam ədəd yazın");
+
+export const phoneField = textField(20).regex(/^[+0-9 ()-]*$/, "Yalnız rəqəm, boşluq, mötərizə, tire və + işlədin");
+
+export function localizedValues(value?: LocalizedText | null): LocalizedValues {
+  return { az: value?.az ?? "", ru: value?.ru ?? "", en: value?.en ?? "" };
+}
+
+const serverMessages: Record<string, string> = {
+  "SKU already in use": "Bu SKU artıq istifadə olunur",
+  "Must be higher than the price": "Köhnə qiymət cari qiymətdən yüksək olmalıdır",
+  "Category not found": "Kateqoriya tapılmadı",
+  "Anime universe not found": "Anime kainatı tapılmadı",
+  "An active product needs an active variant": "Aktiv məhsulun ən azı bir aktiv variantı olmalıdır",
+  "Must be below 100": "Endirim 100 faizdən az olmalıdır",
+  "Must not be negative": "Mənfi ola bilməz",
+};
+
+const rangeMessage = /^(Price|Stock) out of range for (.+)$/;
+
+export function translateServerMessage(message: string): string {
+  const range = rangeMessage.exec(message);
+  if (range) return `${range[1] === "Price" ? "Qiymət" : "Stok"} icazə verilən həddən çıxır (SKU: ${range[2]})`;
+  return Object.hasOwn(serverMessages, message) ? (serverMessages[message] ?? message) : message;
+}
+
+export function fieldPath(serverKey: string): string {
+  return serverKey.replace(/\[(\d+)\]/g, ".$1");
+}
+
+export function firstLocaleWithError(errors: unknown): ContentLanguage | null {
+  if (typeof errors !== "object" || errors === null) return null;
+  const record = errors as Record<string, unknown>;
+  for (const locale of contentLanguages) if (record[locale]) return locale;
+  for (const [key, value] of Object.entries(record)) {
+    if (key === "ref") continue;
+    const found = firstLocaleWithError(value);
+    if (found) return found;
+  }
+  return null;
+}

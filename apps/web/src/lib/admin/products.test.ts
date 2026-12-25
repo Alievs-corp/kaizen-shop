@@ -9,11 +9,13 @@ function page(content: number[], index: number, totalPages: number) {
 
 describe("productParams", () => {
   it("drops empty filters but keeps the first page", () => {
-    expect(productParams({ q: "", category: "", status: "", page: 0, size: 20 })).toEqual({ page: 0, size: 20 });
-    expect(productParams({ q: "nar", category: "figures", status: "DRAFT", page: 2, size: 50 })).toEqual({
+    expect(productParams({ q: "", category: "", status: "", sort: null, page: 0, size: 20 })).toEqual({ page: 0, size: 20 });
+    const sort = { id: "updatedAt", desc: true };
+    expect(productParams({ q: "nar", category: "figures", status: "DRAFT", sort, page: 2, size: 50 })).toEqual({
       q: "nar",
       category: "figures",
       status: "DRAFT",
+      sort: "updated_desc",
       page: 2,
       size: 50,
     });

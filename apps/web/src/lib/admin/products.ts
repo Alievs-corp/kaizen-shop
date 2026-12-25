@@ -15,13 +15,25 @@ export const productStatuses = Object.keys(productStatusLabels) as ProductStatus
 
 export const lowStockLimit = 5;
 
-export function productParams({ q, category, status, page, size }: ProductListArgs) {
+const sortKeys: Record<string, string> = {
+  name: "name",
+  category: "category",
+  franchise: "franchise",
+  price: "price",
+  stock: "stock",
+  status: "status",
+  updatedAt: "updated",
+};
+
+export function productParams({ q, category, status, sort, page, size }: ProductListArgs) {
+  const sortKey = sort && Object.hasOwn(sortKeys, sort.id) ? sortKeys[sort.id] : undefined;
   return {
     page,
     size,
     ...(q ? { q } : {}),
     ...(category ? { category } : {}),
     ...(status ? { status } : {}),
+    ...(sortKey ? { sort: `${sortKey}_${sort?.desc ? "desc" : "asc"}` } : {}),
   };
 }
 

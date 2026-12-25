@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 
 import { Tilt } from "@/components/motion/tilt";
+import { StoreImage } from "@/components/store/store-image";
 import type { Accent } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export function Gallery({ images, alt, accent }: { images: string[]; alt: string
           <span aria-hidden className="shade" />
           <span aria-hidden className="halftone absolute inset-0 h-1/2 w-1/2 text-paper opacity-40" />
           {current && (
-            <Image
+            <StoreImage
               key={current}
               src={current}
               alt={alt}
@@ -42,7 +42,7 @@ export function Gallery({ images, alt, accent }: { images: string[]; alt: string
               aria-label={`${alt} ${position + 1}`}
               className="relative size-20 shrink-0 cursor-pointer overflow-hidden rounded-cel border-2 border-ink bg-mist aria-current:bg-sun"
             >
-              <Image src={image} alt="" fill sizes="5rem" className="object-contain p-1" />
+              <StoreImage src={image} alt="" fill sizes="5rem" className="object-contain p-1" />
             </button>
           ))}
         </div>

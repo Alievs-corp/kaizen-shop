@@ -1,8 +1,9 @@
 "use client";
 
 import { createColumnHelper } from "@tanstack/react-table";
-import { Box1, Gallery } from "iconsax-reactjs";
+import { Add, Archive, Box1, Edit2, Gallery, Refresh2 } from "iconsax-reactjs";
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,10 +13,13 @@ import { FilterSelect } from "@/components/admin/filter-select";
 import { PageHeader } from "@/components/admin/page-header";
 import { EmptyState, ErrorState } from "@/components/admin/states";
 import { ProductStatusBadge, StockBadge } from "@/components/admin/status-badge";
+import { Button } from "@/components/ui/button";
 import { useListState } from "@/hooks/use-list-state";
 import { useGetCategoriesQuery } from "@/lib/admin/api/categories";
 import { describeError } from "@/lib/admin/api/errors";
 import { productsApi, useGetProductsQuery } from "@/lib/admin/api/products";
+import { bulkLimit } from "@/lib/admin/bulk";
+import { categoryOptions } from "@/lib/admin/categories";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
 import { dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
@@ -23,7 +27,11 @@ import { collectPages, productCsv, productStatuses, productStatusLabels } from "
 import { useAppDispatch } from "@/lib/admin/store";
 import { textOf } from "@/lib/admin/text";
 import type { AdminProductRow, ProductFilter, ProductStatus } from "@/lib/admin/types";
+import { imageVariant } from "@/lib/media";
 import { formatPrice } from "@/lib/money";
+
+import { BulkUpdateDialog } from "./bulk-update-dialog";
+import { ProductStatusDialog } from "./product-status-dialog";
 
 const exportPageSize = 100;
 
@@ -35,18 +43,22 @@ const columns: DataTableColumn<AdminProductRow>[] = column.columns([
     header: "Məhsul",
     meta: { label: "Məhsul" },
     enableHiding: false,
-    enableSorting: false,
     cell: ({ row }) => (
       <span className="flex min-w-48 items-center gap-3">
         <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-mist">
           {row.original.imageUrl ? (
-            <Image src={row.original.imageUrl} alt="" fill unoptimized className="object-cover" />
+            <Image src={imageVariant(row.original.imageUrl, 320)} alt="" fill unoptimized className="object-cover" />
           ) : (
             <Gallery className="size-5 text-muted-foreground" aria-hidden="true" />
           )}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="line-clamp-1 font-bold">{textOf(row.original.name)}</span>
+          <Link
+            href={`/admin/products/${row.original.id}`}
+            className="line-clamp-1 font-bold underline-offset-4 hover:underline"
+          >
+            {textOf(row.original.name)}
+          </Link>
           <span className="line-clamp-1 text-xs text-muted-foreground">{row.original.slug}</span>
         </span>
       </span>
@@ -56,26 +68,22 @@ const columns: DataTableColumn<AdminProductRow>[] = column.columns([
     id: "category",
     header: "Kateqoriya",
     meta: { label: "Kateqoriya" },
-    enableSorting: false,
     cell: ({ row }) => textOf(row.original.categoryName) || "—",
   }),
   column.accessor((row) => textOf(row.franchiseName), {
     id: "franchise",
     header: "Anime",
     meta: { label: "Anime", className: "max-xl:hidden" },
-    enableSorting: false,
     cell: ({ row }) => textOf(row.original.franchiseName) || "—",
   }),
   column.accessor("price", {
     header: "Qiymət",
     meta: { label: "Qiymət", className: "text-right whitespace-nowrap tabular-nums" },
-    enableSorting: false,
     cell: ({ row }) => formatPrice(row.original.price),
   }),
   column.accessor("stock", {
     header: "Stok",
     meta: { label: "Stok", className: "whitespace-nowrap" },
-    enableSorting: false,
     cell: ({ row }) => (
       <span className="flex items-center gap-2 tabular-nums">
         {formatCount(row.original.stock)}
@@ -86,13 +94,11 @@ const columns: DataTableColumn<AdminProductRow>[] = column.columns([
   column.accessor("status", {
     header: "Status",
     meta: { label: "Status" },
-    enableSorting: false,
     cell: ({ row }) => <ProductStatusBadge status={row.original.status} />,
   }),
   column.accessor("updatedAt", {
     header: "Dəyişib",
     meta: { label: "Dəyişib", className: "whitespace-nowrap max-xl:hidden" },
-    enableSorting: false,
     cell: ({ row }) => formatDateTime(row.original.updatedAt),
   }),
 ]);
@@ -101,29 +107,28 @@ const statusOptions = productStatuses.map((value) => ({ value, label: productSta
 
 const noProducts: AdminProductRow[] = [];
 
+const nothingSelected: ReadonlySet<string> = new Set();
+
 export function ProductsView() {
   const dispatch = useAppDispatch();
   const list = useListState();
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState<ProductStatus | "">("");
   const [exporting, setExporting] = useState(false);
+  const [selected, setSelected] = useState(nothingSelected);
+  const [updating, setUpdating] = useState(false);
+  const [changing, setChanging] = useState<AdminProductRow | null>(null);
   const { data: categories } = useGetCategoriesQuery();
   const filter: ProductFilter = { q: list.query, category, status };
+  const sort = list.sorting[0] ?? null;
   const { data, error, isLoading, isFetching, refetch } = useGetProductsQuery({
     ...filter,
+    sort,
     page: list.pagination.pageIndex,
     size: list.pagination.pageSize,
   });
 
-  const categoryOptions = useMemo(() => {
-    const names = new Map((categories ?? []).map((item) => [item.id, item.name.az]));
-    return (categories ?? [])
-      .map((item) => {
-        const parent = names.get(item.parentId ?? "");
-        return { value: item.slug, label: parent ? `${parent} / ${item.name.az}` : item.name.az };
-      })
-      .sort((left, right) => left.label.localeCompare(right.label, "az"));
-  }, [categories]);
+  const categoryChoices = useMemo(() => categoryOptions(categories ?? [], (item) => item.slug), [categories]);
 
   async function exportCsv() {
     setExporting(true);
@@ -131,7 +136,7 @@ export function ProductsView() {
       const rows = await collectPages((page) =>
         dispatch(
           productsApi.endpoints.getProducts.initiate(
-            { ...filter, page, size: exportPageSize },
+            { ...filter, sort, page, size: exportPageSize },
             { subscribe: false, forceRefetch: true },
           ),
         ).unwrap(),
@@ -150,9 +155,33 @@ export function ProductsView() {
     <>
       <PageHeader
         title="Məhsullar"
-        description="Siyahı yalnız baxış üçündür. Məhsul yaratmaq və redaktə hələ hazır deyil."
-        actions={<ExportButton onClick={exportCsv} pending={exporting} disabled={!data?.totalElements} />}
+        description="Aktiv məhsullar saytda görünür. Qiymət və stoku birdən çox məhsulda yeniləmək üçün onları seçin."
+        actions={
+          <>
+            <ExportButton onClick={exportCsv} pending={exporting} disabled={!data?.totalElements} />
+            <Button asChild>
+              <Link href="/admin/products/new">
+                <Add />
+                Yeni məhsul
+              </Link>
+            </Button>
+          </>
+        }
       />
+      {selected.size > 0 ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-ink bg-card px-4 py-2" role="status">
+          <p className="font-bold">Seçilib: {formatCount(selected.size)}</p>
+          <Button size="sm" disabled={selected.size > bulkLimit} onClick={() => setUpdating(true)}>
+            Qiymət və stoku yenilə
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelected(nothingSelected)}>
+            Seçimi ləğv et
+          </Button>
+          {selected.size > bulkLimit ? (
+            <p className="text-destructive">Bir dəfəyə ən çox {bulkLimit} məhsul yeniləmək olar.</p>
+          ) : null}
+        </div>
+      ) : null}
       {error ? (
         <ErrorState message={describeError(error)} onRetry={() => refetch()} />
       ) : (
@@ -165,13 +194,31 @@ export function ProductsView() {
           loading={isLoading}
           fetching={isFetching}
           searchPlaceholder="Məhsul axtar"
+          selection={{ selected, onChange: setSelected, labelOf: (row) => textOf(row.name) }}
+          rowActions={(row) => (
+            <>
+              <Button asChild variant="ghost" size="icon-sm">
+                <Link href={`/admin/products/${row.id}`} aria-label={`Redaktə et: ${textOf(row.name)}`}>
+                  <Edit2 />
+                </Link>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`${row.status === "ARCHIVED" ? "Arxivdən çıxar" : "Arxivə göndər"}: ${textOf(row.name)}`}
+                onClick={() => setChanging(row)}
+              >
+                {row.status === "ARCHIVED" ? <Refresh2 /> : <Archive />}
+              </Button>
+            </>
+          )}
           toolbar={
             <>
               <FilterSelect
                 label="Kateqoriya"
                 allLabel="Bütün kateqoriyalar"
                 value={category}
-                options={categoryOptions}
+                options={categoryChoices}
                 onChange={(value) => {
                   setCategory(value);
                   list.resetPage();
@@ -198,6 +245,17 @@ export function ProductsView() {
           }
         />
       )}
+      {updating ? (
+        <BulkUpdateDialog
+          productIds={[...selected]}
+          onClose={() => setUpdating(false)}
+          onDone={() => {
+            setUpdating(false);
+            setSelected(nothingSelected);
+          }}
+        />
+      ) : null}
+      {changing ? <ProductStatusDialog product={changing} onClose={() => setChanging(null)} /> : null}
     </>
   );
 }

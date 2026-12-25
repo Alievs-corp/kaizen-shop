@@ -8,6 +8,7 @@ import { MysteryToy } from "@/components/store/mystery-toy";
 import { accentFor, ProductCard } from "@/components/store/product-card";
 import { SectionHead } from "@/components/store/section-head";
 import { SpeedLines } from "@/components/store/speed-lines";
+import { StoreImage } from "@/components/store/store-image";
 import { TransitionLink } from "@/components/store/transition-link";
 import { getBranches, getCategories, getFranchises, getProducts } from "@/lib/api/store";
 import type { ProductSummary } from "@/lib/api/types";
@@ -138,7 +139,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                   )}
                   style={{ ["--float-delay" as string]: `${index * -2.4}s` }}
                 >
-                  <Image src={product.imageUrl ?? ""} alt="" fill sizes="8rem" className="object-contain p-2" />
+                  <StoreImage src={product.imageUrl ?? ""} alt="" fill sizes="8rem" className="object-contain p-2" />
                 </TransitionLink>
               ))}
             </Layer>
@@ -182,7 +183,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                     <span aria-hidden className="shade" />
                     {image && (
                       <span className="absolute right-0 bottom-0 h-[78%] w-[62%] transition-transform duration-500 ease-pop group-hover:scale-115 group-hover:-rotate-6">
-                        <Image
+                        <StoreImage
                           src={image}
                           alt=""
                           fill
@@ -242,7 +243,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                   <span aria-hidden className="halftone absolute top-0 right-0 h-1/2 w-2/3 text-paper opacity-40" />
                   {everything.find((product) => product.franchise?.slug === franchise.slug)?.imageUrl && (
                     <span className="absolute inset-x-6 top-3 bottom-24 transition-transform duration-500 ease-pop group-hover:scale-110 group-hover:rotate-3">
-                      <Image
+                      <StoreImage
                         src={everything.find((product) => product.franchise?.slug === franchise.slug)?.imageUrl ?? ""}
                         alt=""
                         fill

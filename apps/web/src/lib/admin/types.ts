@@ -51,4 +51,98 @@ export type AdminProductRow = {
 
 export type ProductFilter = { q: string; category: string; status: ProductStatus | "" };
 
-export type ProductListArgs = ProductFilter & { page: number; size: number };
+export type ProductSorting = { id: string; desc: boolean };
+
+export type ProductListArgs = ProductFilter & { sort: ProductSorting | null; page: number; size: number };
+
+export type LocalizedInput = { az: string; ru: string; en: string };
+
+export type AdminProduct = {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  description: LocalizedText;
+  categoryId: string;
+  franchiseId: string | null;
+  status: ProductStatus;
+  isNew: boolean;
+  images: string[];
+  attributes: { name: LocalizedText; value: LocalizedText }[];
+  variants: {
+    id: string;
+    sku: string;
+    name: LocalizedText;
+    price: string;
+    compareAtPrice: string | null;
+    stock: number;
+    active: boolean;
+  }[];
+  updatedAt: string;
+};
+
+export type ProductPayload = {
+  slug: string;
+  name: LocalizedInput;
+  description: LocalizedInput;
+  categoryId: string;
+  franchiseId: string | null;
+  status: ProductStatus;
+  isNew: boolean;
+  images: string[];
+  attributes: { name: LocalizedInput; value: LocalizedInput }[];
+  variants: {
+    id: string | null;
+    sku: string;
+    name: LocalizedInput;
+    price: string;
+    compareAtPrice: string | null;
+    stock: number;
+    active: boolean;
+  }[];
+};
+
+export type BulkPayload = {
+  productIds: string[];
+  price: { mode: "SET" | "INCREASE_PERCENT" | "DECREASE_PERCENT"; value: string } | null;
+  stock: { mode: "SET" | "ADD"; value: number } | null;
+};
+
+export type BulkResult = { productCount: number; variantCount: number };
+
+export type UploadedImage = { id: string; url: string };
+
+export type AdminFranchise = {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  accent: Accent;
+  sortOrder: number;
+  active: boolean;
+  productCount: number;
+};
+
+export type FranchisePayload = {
+  slug: string;
+  name: LocalizedInput;
+  accent: Accent;
+  sortOrder: number;
+  active: boolean;
+};
+
+export type AdminBranch = {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  phone: string;
+  openingHours: string;
+  sortOrder: number;
+  active: boolean;
+};
+
+export type BranchPayload = Omit<AdminBranch, "id" | "latitude" | "longitude"> & {
+  latitude: string;
+  longitude: string;
+};

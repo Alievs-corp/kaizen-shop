@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { keepOnly, setQuantity, useCart } from "@/components/store/cart-store";
+import { StoreImage } from "@/components/store/store-image";
 import { TransitionLink } from "@/components/store/transition-link";
 import type { ApiEnvelope, CartItemInput, CartQuote } from "@/lib/api/types";
 import { formatPrice } from "@/lib/money";
@@ -100,7 +101,7 @@ export function CartView() {
               className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-mist sm:size-28"
               aria-label={line.name}
             >
-              {line.imageUrl && <Image src={line.imageUrl} alt="" fill sizes="7rem" className="object-contain p-1.5" />}
+              {line.imageUrl && <StoreImage src={line.imageUrl} alt="" fill sizes="7rem" className="object-contain p-1.5" />}
             </TransitionLink>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="line-clamp-2 font-extrabold">{line.name}</p>

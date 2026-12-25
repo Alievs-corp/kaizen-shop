@@ -37,3 +37,10 @@ export function queryRows<Row>(
   const page = Math.min(Math.max(0, query.page), lastPage);
   return { rows: matched.slice(page * query.size, (page + 1) * query.size), matched, page };
 }
+
+export type Visibility = "active" | "hidden";
+
+export const visibilityOptions: { value: Visibility; label: string }[] = [
+  { value: "active", label: "Aktiv" },
+  { value: "hidden", label: "Gizli" },
+];
