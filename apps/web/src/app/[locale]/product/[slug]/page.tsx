@@ -6,24 +6,27 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { FavouriteButton } from "@/components/store/favourite-button";
 import { Gallery } from "@/components/store/gallery";
+import { JsonLd } from "@/components/store/json-ld";
 import { accentFor, ProductCard } from "@/components/store/product-card";
 import { SectionHead } from "@/components/store/section-head";
 import { ShareButton } from "@/components/store/share-button";
 import { TransitionLink } from "@/components/store/transition-link";
-import { getPathname } from "@/i18n/navigation";
 import { getProduct, getSimilarProducts } from "@/lib/api/store";
 import { siteUrl } from "@/lib/env";
-import { productJsonLd, toJsonLd } from "@/lib/structured-data";
+import { pageMetadata, pageUrl } from "@/lib/seo";
+import { productJsonLd } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/product/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   const product = await getProduct(locale, slug);
   if (!product) return {};
-  return {
+  return pageMetadata({
+    locale,
+    path: `/product/${product.slug}`,
     title: product.name,
     description: product.description.slice(0, 160),
-    openGraph: { images: product.imageUrl ? [product.imageUrl] : [] },
-  };
+    image: product.imageUrl,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/product/[slug]">) {
@@ -36,14 +39,13 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
     getTranslations("nav"),
     getSimilarProducts(locale, slug),
   ]);
-  const address = (href: string) => new URL(getPathname({ locale, href }), siteUrl).href;
   const structuredData = productJsonLd(
     product,
     {
       site: siteUrl,
-      product: address(`/product/${product.slug}`),
-      catalog: address("/catalog"),
-      category: address(`/catalog?category=${product.category.slug}`),
+      product: pageUrl(locale, `/product/${product.slug}`),
+      catalog: pageUrl(locale, "/catalog"),
+      category: pageUrl(locale, `/catalog?category=${product.category.slug}`),
     },
     nav("catalog"),
   );
@@ -51,7 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }} />
+      <JsonLd data={structuredData} />
       <div className="wrap grid gap-8 py-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-12">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Gallery images={images} alt={product.name} accent={accentFor(product.category.slug)} />

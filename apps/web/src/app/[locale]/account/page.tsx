@@ -8,7 +8,7 @@ import { TransitionLink } from "@/components/store/transition-link";
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "soon.account" });
-  return { title: t("title") };
+  return { title: t("title"), robots: { index: false } };
 }
 
 export default async function AccountPage({ params }: PageProps<"/[locale]/account">) {

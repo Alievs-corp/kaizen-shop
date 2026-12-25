@@ -36,6 +36,7 @@ export function Gallery({ images, alt, accent }: { images: string[]; alt: string
               alt={alt}
               fill
               priority
+              fetchPriority="high"
               sizes="(min-width: 1024px) 40rem, 100vw"
               className="rise object-contain p-6"
             />
