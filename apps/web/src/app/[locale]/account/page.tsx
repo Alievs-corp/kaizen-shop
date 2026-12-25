@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heart } from "iconsax-reactjs";
+import { Box1, Heart } from "iconsax-reactjs";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ComingSoon } from "@/components/store/coming-soon";
@@ -14,12 +14,16 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/account"
 export default async function AccountPage({ params }: PageProps<"/[locale]/account">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("nav");
+  const t = await getTranslations();
   return (
     <ComingSoon page="account" accent="cobalt" kana="マイページ">
       <TransitionLink href="/favourites" className="btn btn-sun mt-8 mr-4" transitionLabel="お気に入り">
         <Heart size={20} />
-        {t("favourites")}
+        {t("nav.favourites")}
+      </TransitionLink>
+      <TransitionLink href="/account/mystery-boxes" className="btn btn-sun mt-8 mr-4" transitionLabel="マイボックス">
+        <Box1 size={20} />
+        {t("mysteryBox.mine")}
       </TransitionLink>
     </ComingSoon>
   );
