@@ -23,10 +23,9 @@ export const rounded = localFont({
 });
 
 export const alumni = localFont({
-  src: [
-    { path: "./fonts/alumni-800-italic.woff2", weight: "800", style: "italic" },
-    { path: "./fonts/alumni-900-italic.woff2", weight: "900", style: "italic" },
-  ],
+  src: "./fonts/alumni-900-italic.woff2",
+  weight: "900",
+  style: "italic",
   variable: "--font-alumni",
   display: "swap",
 });

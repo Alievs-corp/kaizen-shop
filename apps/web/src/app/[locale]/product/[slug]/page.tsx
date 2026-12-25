@@ -9,16 +9,19 @@ import { accentFor, ProductCard } from "@/components/store/product-card";
 import { SectionHead } from "@/components/store/section-head";
 import { TransitionLink } from "@/components/store/transition-link";
 import { getProduct, getSimilarProducts } from "@/lib/api/store";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/product/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   const product = await getProduct(locale, slug);
   if (!product) return {};
-  return {
+  return pageMetadata({
+    locale,
+    path: `/product/${product.slug}`,
     title: product.name,
     description: product.description.slice(0, 160),
-    openGraph: { images: product.imageUrl ? [product.imageUrl] : [] },
-  };
+    image: product.imageUrl,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/product/[slug]">) {

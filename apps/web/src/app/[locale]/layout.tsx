@@ -21,7 +21,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(siteUrl),
     title: { default: t("title"), template: "%s | Kaizen Shop" },
     description: t("description"),
-    openGraph: { siteName: "Kaizen Shop", type: "website", locale },
   };
 }
 
