@@ -7,9 +7,10 @@ import { z } from "zod";
 import { FormAlert, FormField, useZodForm } from "@/components/admin/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isStaffRole, loginErrorMessage, normalizePhone, roleLabels } from "@/lib/admin/auth";
+import { isStaffRole, loginErrorMessage, roleLabels } from "@/lib/admin/auth";
 import { callSession } from "@/lib/admin/session-client";
 import type { User } from "@/lib/api/types";
+import { normalizePhone } from "@/lib/phone";
 
 const phoneSchema = z.object({
   phone: z.string().refine((value) => normalizePhone(value) !== null, "Nömrəni +994 50 123 45 67 formatında yazın"),

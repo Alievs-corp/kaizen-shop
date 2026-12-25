@@ -30,17 +30,6 @@ export function loginUrl(from: string): string {
   return next === adminHome ? adminLogin : `${adminLogin}?next=${encodeURIComponent(next)}`;
 }
 
-export function normalizePhone(value: string): string | null {
-  const compact = value.replace(/[\s()-]/g, "");
-  const international = compact.startsWith("+");
-  const digits = international ? compact.slice(1) : compact;
-  if (!/^\d+$/.test(digits)) return null;
-  if (international) return digits.length >= 9 && digits.length <= 15 ? `+${digits}` : null;
-  if (digits.startsWith("994") && digits.length === 12) return `+${digits}`;
-  if (digits.startsWith("0") && digits.length === 10) return `+994${digits.slice(1)}`;
-  return digits.length === 9 ? `+994${digits}` : null;
-}
-
 export function loginErrorMessage(step: "phone" | "code", status: number): string {
   if (status === 429) return "Çox sayda cəhd edildi. Bir az sonra yenidən yoxlayın.";
   if (status === 403) return "Sorğu rədd edildi. Səhifəni yeniləyib yenidən cəhd edin.";
