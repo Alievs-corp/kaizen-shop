@@ -5,6 +5,7 @@ import az.kaizenshop.security.Role;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,15 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public Map<UUID, String> namesOf(Set<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return users.findAllById(ids).stream()
+                .filter(user -> user.getName() != null)
+                .collect(Collectors.toMap(User::getId, User::getName));
+    }
+
     public Map<UUID, UserContact> contactsOf(Collection<UUID> ids) {
         return users.findAllById(ids).stream().collect(Collectors.toMap(User::getId, UserContact::from));
     }

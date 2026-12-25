@@ -60,7 +60,8 @@ Public:
 |---|---|
 | `GET /categories` | `[{ id, parentId, slug, name, imageUrl, accent, productCount, sortOrder }]` active only |
 | `GET /franchises` | `[{ id, slug, name, accent, productCount }]` |
-| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `ids` (at most 100, comma separated), `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /search/suggestions?q=` | `{ products: [ProductSummary], categories: [{ id, slug, name }], franchises: [{ id, slug, name }] }`, at most 6, 3 and 3. Empty below two characters |
 | `GET /products/{slug}` | `ProductDetail` |
 | `GET /products/{slug}/similar?limit=8` | `[ProductSummary]` |
 | `GET /branches` | `[{ id, name, address, city, latitude, longitude, phone, openingHours }]` |
@@ -102,6 +103,60 @@ Auth:
 | `POST /auth/logout` | `{ refreshToken }` | none |
 | `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
 
+Favourites (signed in):
+
+| Method and path | Data |
+|---|---|
+| `GET /favourites` | `[productId]`, newest first |
+| `PUT`, `DELETE /favourites/{productId}` | the list after the change. Both are idempotent. `409` when the list already holds 100 |
+| `POST /favourites/merge` | body `{ productIds }`, data the merged list. Unknown products and those beyond 100 are skipped |
+
+Guests keep the list in the browser. The first page load after signing in merges it into the account; from then on the account is the source of truth. A sign-in screen that does not reload the page calls `syncFavourites()`.
+
+Search ignores case and Azerbaijani letters: `ejdaha` finds "Əjdaha". Suggestions match names, categories, universes and SKUs; the catalogue search also reads descriptions.
+
+Product requests, stock alerts and notifications (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /wishlist/requests` | public. Page of approved `ProductRequest`. Query: `q`, `sort` (`votes_desc` by default, `votes_asc`, `created_desc`, `created_asc`), `page`, `size` |
+| `GET /wishlist/requests/mine` | page of `ProductRequest` in every status |
+| `POST /wishlist/requests` | body `{ name, link }`, `link` optional and `http(s)` only. Asking for a name that already exists votes for that request and returns it; `409` when it was declined. 5 a day per account |
+| `PUT`, `DELETE /wishlist/requests/{id}/vote` | `{ voted, voteCount }`. Idempotent, one vote per account, `404` unless approved |
+| `GET /stock-alerts` | `[productId]` |
+| `PUT`, `DELETE /stock-alerts/{productId}` | the list after the change. Idempotent. `409` when the product is in stock |
+| `GET /notifications?unread=` | page of `{ id, kind, product, read, createdAt }`, `kind` is `BACK_IN_STOCK` or `REQUEST_FULFILLED` |
+| `POST /notifications/read` | none. Marks everything read |
+
+`ProductRequest`: `{ id, name, link, status, voteCount, voted, product, createdAt }`, `status` is `PENDING`, `APPROVED`, `REJECTED` or `FULFILLED`. `product` is a `ProductRef` or null: `{ id, slug, name, imageUrl, active }`.
+
+An alert is sent once, when a sold out product is on sale with stock again, and is then removed. Anything that changes stock or status publishes `ProductChanged` in the same transaction.
+
+Reviews (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /products/{slug}/reviews`, `GET /reviews/store` | public. Page of approved `{ id, authorName, rating, text, photos: [url], verifiedPurchase, reply: { text, createdAt }, createdAt }`. `sort`: `created` or `rating`, then `_asc` or `_desc` |
+| `GET /reviews/store/rating` | public. `{ rating, ratingCount }` |
+| `POST /products/{slug}/reviews`, `POST /reviews/store` | body `{ rating, text, photoIds }`, data `OwnReview`. One per account for each product and for the store, `409` otherwise. 10 a day |
+| `GET /reviews/mine` | page of `OwnReview` |
+| `PUT`, `DELETE /reviews/{id}` | own reviews only. A changed review returns to moderation and loses its reply |
+| `POST /reviews/photos` | multipart `file`, data `{ id, url }`, same limits as admin uploads. 20 a day, 5 per review |
+
+`OwnReview`: `{ id, product, rating, text, photos: [{ id, url }], verifiedPurchase, status, reply, createdAt }`. `authorName` is the first name and an initial, or null when the account has no name. Only approved reviews count towards `rating` and `ratingCount`. `verifiedPurchase` comes from `PurchaseHistory`, which answers no until the order module implements it.
+
+Mystery boxes:
+
+| Method and path | Data |
+|---|---|
+| `GET /mystery-boxes` | public. `[MysteryBox]`, active only |
+| `GET /mystery-boxes/{slug}` | public. `{ box: MysteryBox, description, possibleItems: [{ productId, slug, name, imageUrl }] }`. Possible items are the ones in stock now |
+| `GET /me/mystery-boxes` | signed in. Page of `{ id, box: { id, slug, name, accent, imageUrl }, price, status, items, createdAt }`. `status` is `SOLD` or `DELIVERED`; `items` is null until delivery, then `[{ productId, name, variantName, imageUrl }]` |
+
+`MysteryBox`: `{ id, slug, name, theme, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, remaining, available }`. `theme` is an anime universe `{ id, slug, name }` or null for a mixed box. `seriesLimit` and `remaining` are null for a box that is not limited.
+
+There is no endpoint that sells a box. Checkout calls `MysteryBoxSales` with its own reference for each box: `sell` locks the box, draws the contents, takes them from stock and counts towards the series; `cancel` gives both back when payment fails or times out; `markDelivered` lets the shopper see the contents. Repeating a call with the same reference changes nothing. An order with several boxes sells them in id order, so two orders never wait for each other.
+
 `AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale }`.
 
 Admin (`STAFF` or `ADMIN`):
@@ -120,6 +175,12 @@ Admin (`STAFF` or `ADMIN`):
 | `POST /admin/media/images` | multipart `file`, data `{ id, url }` |
 | `GET`, `POST /admin/franchises`, `PUT`, `DELETE /admin/franchises/{id}` | `{ id, slug, name: { az, ru, en }, accent, sortOrder, active, productCount }`. Deleting answers `409` while it has products |
 | `GET`, `POST /admin/branches`, `PUT`, `DELETE /admin/branches/{id}` | `{ id, name, address, city, latitude, longitude, phone, openingHours, sortOrder, active }` |
+| `GET /admin/product-requests` | page of `{ id, name, link, status, voteCount, authorName, product, createdAt }`, most wanted first. Query: `q`, `status`, `sort` (`votes`, `created`, `name`, `status`), `page`, `size` |
+| `PATCH /admin/product-requests/{id}/status` | body `{ status, productId }`. `FULFILLED` needs a product on sale, tells every voter and is final |
+| `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
+| `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
+| `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
+
 | `GET`, `POST /admin/activity/events`, `PUT`, `DELETE /admin/activity/events/{id}` | `{ id, slug, kind, title, summary, description, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, registeredCount, active, cancelled, updatedAt }`, texts in three languages. Capacity cannot go below the number registered. Deleting answers `409` while it has registrations |
 | `GET /admin/activity/events/{id}/registrations` | `[Participant]` |
 | `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
@@ -127,6 +188,13 @@ Admin (`STAFF` or `ADMIN`):
 | `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
 | `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
+
+| `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
+| `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 

@@ -1,4 +1,5 @@
 import {
+  Box,
   Box1,
   Building,
   Calendar,
@@ -36,12 +37,14 @@ export const navigation: NavGroup[] = [
   {
     label: "Satış",
     items: [
-      pendingModules.orders,
-      pendingModules.customers,
-      pendingModules.loyalty,
-      pendingModules.campaigns,
-      pendingModules["mystery-box"],
-    ].map(moduleItem),
+      ...[
+        pendingModules.orders,
+        pendingModules.customers,
+        pendingModules.loyalty,
+        pendingModules.campaigns,
+      ].map(moduleItem),
+      { title: "Mystery Box", href: "/admin/mystery-box", icon: Box },
+    ],
   },
   {
     label: "İcma",
