@@ -1,6 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { productRequestStatusLabels } from "@/lib/admin/product-requests";
+import { broadcastStatusLabels, type BroadcastStatus } from "@/lib/admin/broadcasts";
+import { conversationStatusLabels, type ConversationStatus } from "@/lib/admin/support";
 import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
+import { productRequestStatusLabels } from "@/lib/admin/product-requests";
 import { reviewStatusLabels } from "@/lib/admin/reviews";
 import type { ProductStatus } from "@/lib/admin/types";
 import type { ProductRequestStatus, ReviewStatus } from "@/lib/api/types";
@@ -9,6 +11,18 @@ const productVariants = { DRAFT: "warning", ACTIVE: "success", ARCHIVED: "neutra
 
 export function ProductStatusBadge({ status }: { status: ProductStatus }) {
   return <Badge variant={productVariants[status]}>{productStatusLabels[status]}</Badge>;
+}
+
+const conversationVariants = { OPEN: "warning", WAITING: "success", CLOSED: "neutral" } as const;
+
+export function ConversationStatusBadge({ status }: { status: ConversationStatus }) {
+  return <Badge variant={conversationVariants[status]}>{conversationStatusLabels[status]}</Badge>;
+}
+
+const broadcastVariants = { DRAFT: "neutral", SENDING: "warning", SENT: "success", CANCELLED: "danger" } as const;
+
+export function BroadcastStatusBadge({ status }: { status: BroadcastStatus }) {
+  return <Badge variant={broadcastVariants[status]}>{broadcastStatusLabels[status]}</Badge>;
 }
 
 export function VisibilityBadge({ active }: { active: boolean }) {

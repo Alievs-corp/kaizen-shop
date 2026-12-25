@@ -66,6 +66,12 @@ export type ProductDetail = ProductSummary & {
   variants: ProductVariant[];
 };
 
+export type SearchSuggestions = {
+  products: ProductSummary[];
+  categories: NamedRef[];
+  franchises: NamedRef[];
+};
+
 export type ProductSort = "newest" | "popular" | "price_asc" | "price_desc";
 
 export type Branch = {
@@ -165,6 +171,36 @@ export type OwnReview = {
   verifiedPurchase: boolean;
   status: ReviewStatus;
   reply: ReviewReply | null;
+  createdAt: string;
+};
+
+export type MysteryBox = {
+  id: string;
+  slug: string;
+  name: string;
+  theme: NamedRef | null;
+  accent: Accent;
+  imageUrl: string | null;
+  price: string;
+  approximateValue: string;
+  itemCount: number;
+  seriesLimit: number | null;
+  remaining: number | null;
+  available: boolean;
+};
+
+export type PossibleItem = { productId: string; slug: string; name: string; imageUrl: string | null };
+
+export type MysteryBoxDetail = { box: MysteryBox; description: string; possibleItems: PossibleItem[] };
+
+export type RevealedItem = { productId: string; name: string; variantName: string; imageUrl: string | null };
+
+export type OwnMysteryBox = {
+  id: string;
+  box: Pick<MysteryBox, "id" | "slug" | "name" | "accent" | "imageUrl">;
+  price: string;
+  status: "SOLD" | "DELIVERED";
+  items: RevealedItem[] | null;
   createdAt: string;
 };
 

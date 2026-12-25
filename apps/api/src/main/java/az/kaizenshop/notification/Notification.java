@@ -24,8 +24,11 @@ public class Notification extends BaseEntity {
     @Column(nullable = false, length = 40)
     private NotificationKind kind;
 
-    @Column(name = "product_id", nullable = false)
+    @Column(name = "product_id")
     private UUID productId;
+
+    @Column(name = "broadcast_id")
+    private UUID broadcastId;
 
     @Column(name = "read_at")
     private Instant readAt;

@@ -3,10 +3,13 @@ package az.kaizenshop.catalog;
 import az.kaizenshop.catalog.CatalogDtos.CatalogStats;
 import az.kaizenshop.catalog.CatalogDtos.CategoryResponse;
 import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
+import az.kaizenshop.catalog.CatalogDtos.NamedRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
 import az.kaizenshop.catalog.CatalogDtos.ProductRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
 import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
+import az.kaizenshop.catalog.CatalogDtos.Suggestions;
+import az.kaizenshop.catalog.CatalogDtos.VariantRef;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.PageResponse;
 import java.util.Collection;
@@ -16,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +30,10 @@ public class CatalogService {
 
     private static final int DEFAULT_SIMILAR = 8;
     private static final int MAX_SIMILAR = 24;
+    private static final int MIN_SUGGESTION_TEXT = 2;
+    private static final int MAX_SUGGESTION_TEXT = 80;
+    private static final int SUGGESTED_PRODUCTS = 6;
+    private static final int SUGGESTED_GROUPS = 3;
 
     private final CategoryRepository categories;
     private final FranchiseRepository franchises;
@@ -59,6 +67,9 @@ public class CatalogService {
     }
 
     public PageResponse<ProductSummary> search(ProductSearch search) {
+        if (search.ids() != null && search.ids().size() > PageResponse.MAX_SIZE) {
+            throw ApiException.invalid("ids", "At most " + PageResponse.MAX_SIZE + " ids are allowed");
+        }
         Set<UUID> categoryIds = null;
         if (hasText(search.category())) {
             CategoryTree tree = tree();
@@ -89,11 +100,48 @@ public class CatalogService {
                 search.maxPrice(),
                 search.inStock(),
                 search.isNew(),
+                search.ids(),
                 ProductStatus.ACTIVE);
         PageRequest pageable =
                 PageResponse.request(search.page(), search.size(), ProductSort.parse(search.sort()).sort());
         return PageResponse.of(
                 products.findAll(ProductSpecifications.matching(filter), pageable), ProductSummary::from);
+    }
+
+    public Suggestions suggestions(String text) {
+        String query = text == null ? "" : text.strip();
+        if (query.length() < MIN_SUGGESTION_TEXT) {
+            return Suggestions.none();
+        }
+        String wanted = query.substring(0, Math.min(query.length(), MAX_SUGGESTION_TEXT));
+        List<Product> found = products.findBy(
+                ProductSpecifications.suggestedFor(wanted), matches -> matches.limit(SUGGESTED_PRODUCTS).all());
+        return new Suggestions(
+                found.stream().map(ProductSummary::from).toList(),
+                tree().visible().stream()
+                        .filter(category -> ProductSpecifications.mentions(category.getName(), wanted))
+                        .limit(SUGGESTED_GROUPS)
+                        .map(NamedRef::of)
+                        .toList(),
+                franchises.findByActiveTrueOrderBySortOrderAscSlugAsc().stream()
+                        .filter(franchise -> ProductSpecifications.mentions(franchise.getName(), wanted))
+                        .limit(SUGGESTED_GROUPS)
+                        .map(NamedRef::of)
+                        .toList());
+    }
+
+    public Set<UUID> activeProductIds(Collection<UUID> ids) {
+        return ids.isEmpty() ? Set.of() : Set.copyOf(products.findIds(ids, ProductStatus.ACTIVE));
+    }
+
+    public List<ProductDetail> named(Collection<String> words, int limit) {
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        Sort order = Sort.by(Sort.Order.desc("popularity"), Sort.Order.asc("slug"));
+        return products.findAll(ProductSpecifications.named(words), PageRequest.of(0, limit, order)).stream()
+                .map(ProductDetail::from)
+                .toList();
     }
 
     public ProductDetail product(String slug) {
@@ -160,6 +208,18 @@ public class CatalogService {
                 .filter(product -> product.getStatus() == ProductStatus.ACTIVE)
                 .map(CatalogService::isInStock)
                 .orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
+    public Map<UUID, VariantRef> variantRefs(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return variants.findByIdIn(ids).stream()
+                .collect(Collectors.toMap(ProductVariant::getId, VariantRef::from));
+    }
+
+    public boolean franchiseExists(UUID id) {
+        return franchises.existsById(id);
     }
 
     public CatalogStats stats() {

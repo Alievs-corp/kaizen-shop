@@ -1,20 +1,32 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Tilt } from "@/components/motion/tilt";
+import { ImageZoom } from "@/components/store/image-zoom";
 import { StoreImage } from "@/components/store/store-image";
 import type { Accent } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export function Gallery({ images, alt, accent }: { images: string[]; alt: string; accent: Accent }) {
+  const t = useTranslations("product");
   const [index, setIndex] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const current = images[index] ?? images[0];
 
   return (
     <div className="space-y-3">
       <Tilt strength={10}>
-        <div className={cn(`tint-${accent} tint-field group relative aspect-square overflow-hidden rounded-cel border-2 border-ink shadow-cel-lg`)}>
+        <button
+          type="button"
+          disabled={!current}
+          onClick={() => setZoomOpen(true)}
+          aria-label={t("openZoom", { name: alt })}
+          className={cn(
+            `tint-${accent} tint-field group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-cel border-2 border-ink shadow-cel-lg`,
+          )}
+        >
           <span aria-hidden className="shade" />
           <span aria-hidden className="halftone absolute inset-0 h-1/2 w-1/2 text-paper opacity-40" />
           {current && (
@@ -30,7 +42,7 @@ export function Gallery({ images, alt, accent }: { images: string[]; alt: string
             />
           )}
           <span aria-hidden className="shine" />
-        </div>
+        </button>
       </Tilt>
       {images.length > 1 && (
         <div className="flex gap-3 overflow-x-auto py-1">
@@ -47,6 +59,15 @@ export function Gallery({ images, alt, accent }: { images: string[]; alt: string
             </button>
           ))}
         </div>
+      )}
+      {zoomOpen && (
+        <ImageZoom
+          images={images}
+          alt={alt}
+          index={index}
+          onIndexChange={setIndex}
+          onClose={() => setZoomOpen(false)}
+        />
       )}
     </div>
   );

@@ -10,6 +10,7 @@ import az.kaizenshop.common.Money;
 import az.kaizenshop.support.ApiTest;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -235,6 +236,57 @@ class CatalogApiTest extends ApiTest {
                 .andExpect(jsonPath("$.data.phone").value(""))
                 .andExpect(jsonPath("$.data.instagramUrl").value(""));
         mvc.perform(get("/branches")).andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    void suggestsProductsCategoriesAndUniversesByName() throws Exception {
+        JsonNode ronin = read("/search/suggestions?q=RON", "az");
+        assertThat(suggested(ronin, "products")).containsExactly("ronin-hoodie", "ronin-statue");
+        assertThat(suggested(ronin, "franchises")).containsExactly("ronin");
+        assertThat(suggested(read("/search/suggestions?q=figures ru", "az"), "categories"))
+                .containsExactly("figures", "scale-figures");
+        assertThat(suggested(read("/search/suggestions?q=draft", "az"), "products")).isEmpty();
+    }
+
+    @Test
+    void suggestsNamesThatStartWithTheTextFirst() throws Exception {
+        product("mega-ronin", figures, null, p -> {
+            p.setPopularity(100);
+            variant(p, "", "5.00", 1);
+        });
+        assertThat(suggested(read("/search/suggestions?q=ronin", "az"), "products"))
+                .containsExactly("ronin-hoodie", "ronin-statue", "mega-ronin");
+    }
+
+    @Test
+    void suggestionsIgnoreAzerbaijaniLettersAndShortOrWildcardText() throws Exception {
+        product("sword", figures, null, p -> {
+            p.setName(LocalizedText.of("Ay Qılıncı Şəkli", "", ""));
+            variant(p, "", "10.00", 1);
+        });
+        for (String text : List.of("qilinc", "QILINC", "qılınc", "sekli ay", "ŞƏKLİ")) {
+            assertThat(suggested(read("/search/suggestions?q=" + text, "az"), "products")).containsExactly("sword");
+        }
+        for (String text : List.of("", " ", "q", "%%", "__")) {
+            assertThat(suggested(read("/search/suggestions?q=" + text, "az"), "products")).isEmpty();
+        }
+    }
+
+    @Test
+    void listsActiveProductsByIds() throws Exception {
+        UUID mini = productRepository.findBySlug("blade-mini").orElseThrow().getId();
+        UUID draft = productRepository.findBySlug("hidden-draft").orElseThrow().getId();
+        assertThat(slugs("/products?ids=" + mini + "," + draft + "," + UUID.randomUUID())).containsExactly("blade-mini");
+        assertThat(slugs("/products?ids=")).isEmpty();
+        String tooMany = String.join(",", Collections.nCopies(101, mini.toString()));
+        mvc.perform(get("/products?ids=" + tooMany)).andExpect(status().isBadRequest());
+        mvc.perform(get("/products?ids=nope")).andExpect(status().isBadRequest());
+    }
+
+    private static List<String> suggested(JsonNode suggestions, String group) {
+        List<String> slugs = new ArrayList<>();
+        suggestions.get(group).forEach(node -> slugs.add(node.get("slug").asString()));
+        return slugs;
     }
 
     private List<String> slugs(String url) throws Exception {

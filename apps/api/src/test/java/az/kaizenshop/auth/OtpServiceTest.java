@@ -32,7 +32,8 @@ class OtpServiceTest {
                 new AppProperties.Otp(Duration.ofMinutes(5), 3, 3, Duration.ofMinutes(10), 6),
                 new AppProperties.Cors(List.of()),
                 new AppProperties.Admin(null, "Administrator"),
-                new AppProperties.Media(null, "us-east-1", null, null, null, null, DataSize.ofMegabytes(8), 1));
+                new AppProperties.Media(null, "us-east-1", null, null, null, null, DataSize.ofMegabytes(8), 1),
+                new AppProperties.Sms(null, null, null, Duration.ofSeconds(1)));
     }
 
     @Test

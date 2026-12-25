@@ -3,12 +3,15 @@ import "server-only";
 import { connection } from "next/server";
 
 import { ApiError, apiRequest } from "./client";
+import type { FaqEntry } from "./support";
 import type {
   ActivityEvent,
   ActivityEventDetail,
   Branch,
   Category,
   Franchise,
+  MysteryBox,
+  MysteryBoxDetail,
   Giveaway,
   GiveawayDetail,
   NewsDetail,
@@ -101,16 +104,23 @@ export async function getSitemapSource(locale: string) {
     for (let page = 1; page < first.totalPages; page++) items.push(...(await load(page)).content);
     return items;
   }
-  const [categories, franchises, products, upcoming, past, giveaways, news] = await Promise.all([
+  const [categories, franchises, boxes, products, upcoming, past, giveaways, news] = await Promise.all([
     apiRequest<Category[]>("/categories", options),
     apiRequest<Franchise[]>("/franchises", options),
+    apiRequest<MysteryBox[]>("/mystery-boxes", options),
     loadAll<ProductSummary>("/products"),
     loadAll<ActivityEvent>("/activity/events"),
     loadAll<ActivityEvent>("/activity/events", { past: true }),
     loadAll<Giveaway>("/activity/giveaways"),
     loadAll<NewsPost>("/activity/news"),
   ]);
-  return { categories, franchises, products, activity: { events: [...upcoming, ...past], giveaways, news } };
+  return {
+    categories,
+    franchises,
+    boxes,
+    products,
+    activity: { events: [...upcoming, ...past], giveaways, news },
+  };
 }
 
 async function orMissing<T>(load: () => Promise<T>): Promise<T | null> {
@@ -129,6 +139,17 @@ export function getProduct(locale: string, slug: string) {
   );
 }
 
+export async function getMysteryBoxes(locale: string) {
+  await connection();
+  return apiRequest<MysteryBox[]>("/mystery-boxes", { locale, revalidate: freshness });
+}
+
+export function getMysteryBox(locale: string, slug: string) {
+  return orMissing(() =>
+    apiRequest<MysteryBoxDetail>(`/mystery-boxes/${encodeURIComponent(slug)}`, { locale, revalidate: freshness }),
+  );
+}
+
 export function getSimilarProducts(locale: string, slug: string) {
   return orFallback(
     () =>
@@ -142,6 +163,10 @@ export function getSimilarProducts(locale: string, slug: string) {
 
 export function getBranches(locale: string) {
   return orFallback(() => apiRequest<Branch[]>("/branches", { locale, revalidate: freshness }), []);
+}
+
+export function getFaq(locale: string) {
+  return orFallback(() => apiRequest<FaqEntry[]>("/support/faq", { locale, revalidate: freshness }), []);
 }
 
 export function getSettings(locale: string) {

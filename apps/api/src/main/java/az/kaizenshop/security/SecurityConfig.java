@@ -28,11 +28,10 @@ import tools.jackson.databind.ObjectMapper;
 public class SecurityConfig {
 
     private static final String[] PUBLIC_READS = {
-        "/categories", "/franchises", "/products", "/products/**", "/branches", "/settings",
-        "/activity/events", "/activity/events/*",
-        "/activity/giveaways", "/activity/giveaways/*",
-        "/activity/news", "/activity/news/*",
-        "/wishlist/requests", "/reviews/store", "/reviews/store/rating"
+        "/categories", "/franchises", "/products", "/products/**", "/search/suggestions",
+        "/branches", "/settings", "/wishlist/requests", "/reviews/store", "/reviews/store/rating",
+        "/mystery-boxes", "/mystery-boxes/*", "/activity/events", "/activity/events/*", "/activity/giveaways",
+        "/activity/giveaways/*", "/activity/news", "/activity/news/*", "/support/faq"
     };
 
     private static final String[] PUBLIC_ANY = {
@@ -66,7 +65,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_READS)
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/cart/quote")
+                        .requestMatchers(HttpMethod.POST, "/cart/quote", "/support/assistant")
                         .permitAll()
                         .requestMatchers("/admin/**")
                         .hasAnyRole(Role.STAFF.name(), Role.ADMIN.name())

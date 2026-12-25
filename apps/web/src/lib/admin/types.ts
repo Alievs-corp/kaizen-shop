@@ -129,6 +129,54 @@ export type FranchisePayload = {
   active: boolean;
 };
 
+export type VariantRef = {
+  variantId: string;
+  productId: string;
+  slug: string;
+  name: string;
+  variantName: string;
+  imageUrl: string | null;
+  price: string;
+  stock: number;
+  onSale: boolean;
+};
+
+export type AdminMysteryBox = {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  description: LocalizedText;
+  franchiseId: string | null;
+  accent: Accent;
+  imageUrl: string | null;
+  price: string;
+  approximateValue: string;
+  itemCount: number;
+  seriesLimit: number | null;
+  soldCount: number;
+  sortOrder: number;
+  active: boolean;
+  availableItems: number;
+  pool: { variant: VariantRef; weight: number }[];
+  updatedAt: string;
+};
+
+export type MysteryBoxPayload = {
+  slug: string;
+  name: LocalizedInput;
+  description: LocalizedInput;
+  franchiseId: string | null;
+  accent: Accent;
+  imageUrl: string | null;
+  price: string;
+  approximateValue: string;
+  itemCount: number;
+  seriesLimit: number | null;
+  sortOrder: number;
+  active: boolean;
+  pool: { variantId: string; weight: number }[];
+};
+
 export type AdminBranch = {
   id: string;
   name: string;

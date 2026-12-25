@@ -36,6 +36,7 @@ Durations: feedback 160 to 240ms, hover 300 to 500ms, entrance 700ms, page trans
 | `pop` | Short scale bounce when a value changes | Cart badge, cart total |
 | `flyToCart` | The product flies into the cart and the cart bounces | Add to cart |
 | `MysteryToy` | The box shakes, the lid jumps, shapes burst out | Mystery Box section |
+| `BoxOpening` | The box waits in the middle and shakes, the lid jumps, the items fly out to their places one after another. About 1.4 seconds of suspense, can be skipped. With reduced motion the open box and its items are shown at once | Opening a delivered Mystery Box |
 
 ## 4. Page transition rules
 

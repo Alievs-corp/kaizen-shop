@@ -1,9 +1,7 @@
 import {
-  Box,
   Chart2,
   DiscountShape,
   Medal,
-  NotificationBing,
   Profile2User,
   Shop,
   ShoppingBag,
@@ -54,23 +52,11 @@ export const pendingModules = {
     icon: DiscountShape,
     manages: ["Endirim kampaniyaları", "Promo kodlar", "Hədiyyə sertifikatları", "Referal proqramı"],
   },
-  "mystery-box": {
-    slug: "mystery-box",
-    title: "Mystery Box",
-    icon: Box,
-    manages: ["Qutu növləri və qiymətləri", "Qutuların tərkibi", "Məhdud seriyalar və qalıq"],
-  },
   sellers: {
     slug: "sellers",
     title: "Satıcılar",
     icon: Shop,
     manages: ["Satıcı hesabları", "Komissiya faizləri", "Satıcılara ödənişlər", "Satıcı statistikası"],
-  },
-  notifications: {
-    slug: "notifications",
-    title: "Bildirişlər",
-    icon: NotificationBing,
-    manages: ["SMS bildirişləri", "Sayt daxilindəki bildirişlər", "Toplu göndərişlər"],
   },
   analytics: {
     slug: "analytics",

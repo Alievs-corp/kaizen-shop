@@ -1,5 +1,7 @@
 package az.kaizenshop.common;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 import java.util.Locale;
 
 public final class SearchText {
@@ -16,6 +18,10 @@ public final class SearchText {
             folded = folded.replace(ACCENTED.charAt(i), PLAIN.charAt(i));
         }
         return folded.replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
+    }
+
+    public static Expression<String> folded(CriteriaBuilder cb, Expression<String> column) {
+        return cb.function("translate", String.class, cb.lower(column), cb.literal(ACCENTED), cb.literal(PLAIN));
     }
 
     public static String contains(String text) {

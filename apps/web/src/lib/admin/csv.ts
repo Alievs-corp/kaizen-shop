@@ -4,7 +4,7 @@ export const csvSeparator = ";";
 
 const byteOrderMark = String.fromCharCode(0xfeff);
 
-const formulaStart = /^[=+\-@\t\r]/;
+const formulaStart = /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/u;
 
 export function csvCell(value: CsvValue): string {
   if (value === null || value === undefined) return '""';

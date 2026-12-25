@@ -60,7 +60,8 @@ Public:
 |---|---|
 | `GET /categories` | `[{ id, parentId, slug, name, imageUrl, accent, productCount, sortOrder }]` active only |
 | `GET /franchises` | `[{ id, slug, name, accent, productCount }]` |
-| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /products` | page of `ProductSummary`. Query: `q`, `category`, `franchise` (slugs), `minPrice`, `maxPrice`, `inStock`, `isNew`, `ids` (at most 100, comma separated), `sort` (`newest`, `popular`, `price_asc`, `price_desc`), `page`, `size` |
+| `GET /search/suggestions?q=` | `{ products: [ProductSummary], categories: [{ id, slug, name }], franchises: [{ id, slug, name }] }`, at most 6, 3 and 3. Empty below two characters |
 | `GET /products/{slug}` | `ProductDetail` |
 | `GET /products/{slug}/similar?limit=8` | `[ProductSummary]` |
 | `GET /branches` | `[{ id, name, address, city, latitude, longitude, phone, openingHours }]` |
@@ -102,6 +103,18 @@ Auth:
 | `POST /auth/logout` | `{ refreshToken }` | none |
 | `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
 
+Favourites (signed in):
+
+| Method and path | Data |
+|---|---|
+| `GET /favourites` | `[productId]`, newest first |
+| `PUT`, `DELETE /favourites/{productId}` | the list after the change. Both are idempotent. `409` when the list already holds 100 |
+| `POST /favourites/merge` | body `{ productIds }`, data the merged list. Unknown products and those beyond 100 are skipped |
+
+Guests keep the list in the browser. The first page load after signing in merges it into the account; from then on the account is the source of truth. A sign-in screen that does not reload the page calls `syncFavourites()`.
+
+Search ignores case and Azerbaijani letters: `ejdaha` finds "Əjdaha". Suggestions match names, categories, universes and SKUs; the catalogue search also reads descriptions.
+
 Product requests, stock alerts and notifications (signed in unless marked public):
 
 | Method and path | Data |
@@ -112,8 +125,9 @@ Product requests, stock alerts and notifications (signed in unless marked public
 | `PUT`, `DELETE /wishlist/requests/{id}/vote` | `{ voted, voteCount }`. Idempotent, one vote per account, `404` unless approved |
 | `GET /stock-alerts` | `[productId]` |
 | `PUT`, `DELETE /stock-alerts/{productId}` | the list after the change. Idempotent. `409` when the product is in stock |
-| `GET /notifications?unread=` | page of `{ id, kind, product, read, createdAt }`, `kind` is `BACK_IN_STOCK` or `REQUEST_FULFILLED` |
+| `GET /notifications?unread=` | page of `{ id, kind, product, title, text, read, createdAt }`, `kind` is `BACK_IN_STOCK`, `REQUEST_FULFILLED`, `NEWS` or `NEW_PRODUCT` |
 | `POST /notifications/read` | none. Marks everything read |
+| `GET`, `PUT /notifications/preferences` | `{ sms, inApp, newProducts }`. All off until the customer turns them on |
 
 `ProductRequest`: `{ id, name, link, status, voteCount, voted, product, createdAt }`, `status` is `PENDING`, `APPROVED`, `REJECTED` or `FULFILLED`. `product` is a `ProductRef` or null: `{ id, slug, name, imageUrl, active }`.
 
@@ -131,6 +145,32 @@ Reviews (signed in unless marked public):
 | `POST /reviews/photos` | multipart `file`, data `{ id, url }`, same limits as admin uploads. 20 a day, 5 per review |
 
 `OwnReview`: `{ id, product, rating, text, photos: [{ id, url }], verifiedPurchase, status, reply, createdAt }`. `authorName` is the first name and an initial, or null when the account has no name. Only approved reviews count towards `rating` and `ratingCount`. `verifiedPurchase` comes from `PurchaseHistory`, which answers no until the order module implements it.
+
+Mystery boxes:
+
+| Method and path | Data |
+|---|---|
+| `GET /mystery-boxes` | public. `[MysteryBox]`, active only |
+| `GET /mystery-boxes/{slug}` | public. `{ box: MysteryBox, description, possibleItems: [{ productId, slug, name, imageUrl }] }`. Possible items are the ones in stock now |
+| `GET /me/mystery-boxes` | signed in. Page of `{ id, box: { id, slug, name, accent, imageUrl }, price, status, items, createdAt }`. `status` is `SOLD` or `DELIVERED`; `items` is null until delivery, then `[{ productId, name, variantName, imageUrl }]` |
+
+`MysteryBox`: `{ id, slug, name, theme, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, remaining, available }`. `theme` is an anime universe `{ id, slug, name }` or null for a mixed box. `seriesLimit` and `remaining` are null for a box that is not limited.
+
+There is no endpoint that sells a box. Checkout calls `MysteryBoxSales` with its own reference for each box: `sell` locks the box, draws the contents, takes them from stock and counts towards the series; `cancel` gives both back when payment fails or times out; `markDelivered` lets the shopper see the contents. Repeating a call with the same reference changes nothing. An order with several boxes sells them in id order, so two orders never wait for each other.
+
+Support (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /support/faq` | public. `[{ id, question, answer }]`, active only |
+| `POST /support/assistant` | public. Body `{ question }`, data `{ topic, faq, products, branches, contacts, handover }`. `topic` is `FAQ`, `PRODUCTS`, `BRANCHES`, `CONTACTS` or `UNKNOWN`. 30 questions in 10 minutes for an account or an address |
+| `GET`, `POST /support/conversations` | page of own `{ id, status, lastMessage, lastMessageAuthor, lastMessageAt, unreadCount, createdAt }`. Body `{ text }`. 5 new ones a day |
+| `GET`, `POST /support/conversations/{id}/messages` | page of `{ id, author, text, createdAt }`, newest first. `author` is `CUSTOMER` or `STAFF`. 20 messages in 10 minutes. Somebody else's conversation answers `404` |
+| `POST /support/conversations/{id}/read` | body `{ messageId }`, the newest message the reader has seen |
+
+`AssistantProvider` only chooses where to look: an FAQ entry, words to search products by, branches or contacts. `AssistantService` reads the facts itself, so a price or stock always comes from the catalogue at that moment and no provider can write one. When nothing matches, the answer is `UNKNOWN` with `handover`. The built-in provider matches words and needs no outside service.
+
+A conversation is `OPEN` while the customer waits, `WAITING` after a staff reply and `CLOSED` when staff close it. A new customer message opens it again. Clients poll for new messages.
 
 `AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale }`.
 
@@ -150,12 +190,30 @@ Admin (`STAFF` or `ADMIN`):
 | `POST /admin/media/images` | multipart `file`, data `{ id, url }` |
 | `GET`, `POST /admin/franchises`, `PUT`, `DELETE /admin/franchises/{id}` | `{ id, slug, name: { az, ru, en }, accent, sortOrder, active, productCount }`. Deleting answers `409` while it has products |
 | `GET`, `POST /admin/branches`, `PUT`, `DELETE /admin/branches/{id}` | `{ id, name, address, city, latitude, longitude, phone, openingHours, sortOrder, active }` |
+| `GET /admin/product-requests` | page of `{ id, name, link, status, voteCount, authorName, product, createdAt }`, most wanted first. Query: `q`, `status`, `sort` (`votes`, `created`, `name`, `status`), `page`, `size` |
+| `PATCH /admin/product-requests/{id}/status` | body `{ status, productId }`. `FULFILLED` needs a product on sale, tells every voter and is final |
+| `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
+| `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
+| `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
+
+
 | `GET`, `POST /admin/activity/events`, `PUT`, `DELETE /admin/activity/events/{id}` | `{ id, slug, kind, title, summary, description, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, registeredCount, active, cancelled, updatedAt }`, texts in three languages. Capacity cannot go below the number registered. Deleting answers `409` while it has registrations |
 | `GET /admin/activity/events/{id}/registrations` | `[Participant]` |
 | `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
 | `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
 | `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
 | `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
+
+| `GET`, `POST /admin/faq`, `PUT`, `DELETE /admin/faq/{id}` | `{ id, question, answer, keywords, sortOrder, active, updatedAt }`, question and answer in three languages |
+| `GET /admin/support/conversations` | page of `{ id, status, customer, assignee, lastMessage, lastMessageAuthor, lastMessageAt, unreadCount, createdAt }`. Query: `q`, `status`, `assignee` (`me`, `none`), `unread`, `sort` (`updated`, `created`, `status`), `page`, `size` |
+| `GET /admin/support/conversations/{id}`, `GET`, `POST .../messages`, `POST .../read` | as for the customer, with the sender. The first reply assigns an unassigned conversation to its author |
+| `PATCH /admin/support/conversations/{id}/status`, `PUT .../assignee` | body `{ status }` or `{ assigneeId }`, null to clear |
+| `GET /admin/support/staff` | `[{ id, phone, name }]` who can be assigned |
+| `GET /admin/broadcasts` | page of `AdminBroadcast`. Query: `q`, `status`, `channel`, `sort` (`created`, `started`, `status`, `channel`, `title`), `page`, `size` |
+| `GET /admin/broadcasts/audience` | `{ sms, inApp, newProducts, smsAvailable }`, how many customers agreed to each |
+| `POST /admin/broadcasts`, `GET`, `PUT`, `DELETE /admin/broadcasts/{id}` | body `{ channel, title, text }`, `channel` is `SMS` or `IN_APP`. Only a draft can be changed or deleted. An SMS has no title and 300 characters at most |
+| `POST /admin/broadcasts/{id}/send`, `/cancel`, `/retry` | `AdminBroadcast`. Sending again changes nothing. `retry` repeats only messages that certainly were not sent |
+
 | `GET /admin/product-requests` | page of `{ id, name, link, status, voteCount, authorName, product, createdAt }`, most wanted first. Query: `q`, `status`, `sort` (`votes`, `created`, `name`, `status`), `page`, `size` |
 | `PATCH /admin/product-requests/{id}/status` | body `{ status, productId }`. `FULFILLED` needs a product on sale, tells every voter and is final |
 | `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
@@ -164,6 +222,20 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
+
+| `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
+| `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
+
+`AdminBroadcast`: `{ id, kind, channel, status, title, text, product, deliveries: { total, pending, sent, skipped, failed, unconfirmed }, createdAt, startedAt, finishedAt }`, `status` is `DRAFT`, `SENDING`, `SENT` or `CANCELLED`.
+
+Broadcast rules:
+
+- Sending writes one delivery row for each customer who agreed, unique by broadcast and customer. A background worker claims each row with one atomic update, so a retry or a second API instance cannot send it again
+- Consent and the account status are read again just before each message. Whoever opted out in between is skipped
+- An SMS without a clear answer from the provider becomes `unconfirmed` and is never repeated automatically. A message that certainly was not sent is tried up to three times
+- When a product marked as new first leaves `DRAFT` for `ACTIVE`, one in-app `NEW_PRODUCT` broadcast goes to those who asked for new products
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 
@@ -191,21 +263,30 @@ Event times are shown in Baku time through `useMoments`, which takes month and w
 
 Votes go through `createVoteStore` in `apps/web/src/lib/votes.ts`: the screen changes first, requests for one item go out one at a time, the last wish wins, and a failed request puts the last confirmed vote back.
 
+The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. It passes `X-Forwarded-For` on, so limits for guests count the visitor and not the web server. Server components call the API directly through `API_URL`.
+
 ## 7. Search engines and link previews
 
 - Page metadata comes from `pageMetadata` in `apps/web/src/lib/seo.ts`: title, description, canonical address, `hreflang` for `az`, `ru`, `en` and `x-default`, and the preview image. Every public page uses it
 - `NEXT_PUBLIC_SITE_URL` is the origin of every absolute address and is fixed at build time
+- `/sitemap.xml` lists the home page, catalogue, wishlist, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+
+- `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+
 - `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
+
+- `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches, contact and support, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- The catalogue address without search, sorting and stock is the canonical one. Search results, the cart, the account and notifications are not indexed
 - Preview images are `apps/web/public/brand/social-<locale>.webp`, 1200x630. A product uses its own picture
 
 ## 8. Integrations
 
 | Need | Plan |
 |---|---|
-| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo transactional SMS in production |
+| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo in production. `SmsSender` uses Brevo when `BREVO_API_KEY` and `BREVO_SMS_SENDER` are set; in production without them SMS broadcasts answer `503` |
 | Payments | Payriff Gateway API v3 behind `PaymentProvider`; an emulator for development, see `docs/payments.md` |
 | Media | S3-compatible bucket behind `MediaStorage`, uploaded through the API, WebP variants; `adobe/s3mock` in `compose.yaml` for development |
 | Maps | Leaflet with OpenStreetMap tiles |
-| AI chat | Provider-agnostic `AssistantProvider`, grounded in the store FAQ and catalogue |
+| AI chat | Provider-agnostic `AssistantProvider`, grounded in the store FAQ and catalogue; the built-in one matches words and needs no service |
 | Hosting | Docker images for `web` and `api`, PostgreSQL and Redis, Coolify, scheduled database backups |

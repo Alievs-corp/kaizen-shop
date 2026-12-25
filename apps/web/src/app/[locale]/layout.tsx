@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { EyecatchProvider } from "@/components/motion/eyecatch";
 import { BottomTabs } from "@/components/store/bottom-tabs";
+import { FavouritesSync } from "@/components/store/favourites-sync";
 import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
 import { routing } from "@/i18n/routing";
@@ -49,6 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             </main>
             <Footer />
             <BottomTabs />
+            <FavouritesSync />
           </EyecatchProvider>
         </NextIntlClientProvider>
       </body>

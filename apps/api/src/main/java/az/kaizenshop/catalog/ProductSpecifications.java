@@ -11,6 +11,8 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
@@ -49,11 +51,78 @@ public final class ProductSpecifications {
             if (Boolean.TRUE.equals(filter.isNew())) {
                 predicates.add(cb.isTrue(root.get("newArrival")));
             }
+            if (filter.ids() != null) {
+                predicates.add(root.get("id").in(filter.ids()));
+            }
             if (filter.query() != null && !filter.query().isBlank()) {
                 predicates.addAll(matchingText(filter.query(), root, query, cb));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    public static Specification<Product> suggestedFor(String text) {
+        return (root, query, cb) -> {
+            Join<Product, Franchise> franchise = root.join("franchise", JoinType.LEFT);
+            Join<Product, Category> category = root.join("category", JoinType.LEFT);
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
+            for (String token : tokens(text)) {
+                String pattern = "%" + escape(token) + "%";
+                List<Predicate> alternatives = new ArrayList<>();
+                for (String language : LocalizedText.LANGUAGES) {
+                    alternatives.add(like(cb, root.get("name").get(language), pattern));
+                    alternatives.add(like(cb, franchise.get("name").get(language), pattern));
+                    alternatives.add(like(cb, category.get("name").get(language), pattern));
+                }
+                alternatives.add(hasSku(pattern, root, query, cb));
+                predicates.add(cb.or(alternatives.toArray(Predicate[]::new)));
+            }
+            String start = escape(fold(text)) + "%";
+            Predicate startsWithText = cb.or(LocalizedText.LANGUAGES.stream()
+                    .map(language -> like(cb, root.get("name").get(language), start))
+                    .toArray(Predicate[]::new));
+            query.orderBy(
+                    cb.asc(cb.<Integer>selectCase().when(startsWithText, 0).otherwise(1)),
+                    cb.desc(root.get("popularity")),
+                    cb.desc(root.get("createdAt")),
+                    cb.asc(root.get("id")));
+
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+    }
+
+    public static Specification<Product> named(Collection<String> words) {
+        return (root, query, cb) -> {
+            Join<Product, Franchise> franchise = root.join("franchise", JoinType.LEFT);
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
+            for (String word : words) {
+                String pattern = "%" + escape(fold(word)) + "%";
+                List<Predicate> names = new ArrayList<>();
+                for (String language : LocalizedText.LANGUAGES) {
+                    names.add(like(cb, root.get("name").get(language), pattern));
+                    names.add(like(cb, root.get("category").get("name").get(language), pattern));
+                    names.add(like(cb, franchise.get("name").get(language), pattern));
+                }
+                predicates.add(cb.or(names.toArray(Predicate[]::new)));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+    }
+
+    static boolean mentions(LocalizedText name, String text) {
+        return LocalizedText.LANGUAGES.stream()
+                .map(name::resolve)
+                .map(ProductSpecifications::fold)
+                .anyMatch(folded -> tokens(text).stream().allMatch(folded::contains));
+    }
+
+    private static List<String> tokens(String text) {
+        return Arrays.stream(fold(text).split("\\s+"))
+                .filter(token -> !token.isEmpty())
+                .limit(MAX_TOKENS)
+                .toList();
     }
 
     public static Expression<String> folded(CriteriaBuilder cb, Expression<String> column) {
@@ -75,9 +144,8 @@ public final class ProductSpecifications {
             String text, Root<Product> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
         Join<Product, Franchise> franchise = root.join("franchise", JoinType.LEFT);
         List<Predicate> predicates = new ArrayList<>();
-        String[] tokens = fold(text).split("\\s+");
-        for (int i = 0; i < Math.min(tokens.length, MAX_TOKENS); i++) {
-            String pattern = "%" + escape(tokens[i]) + "%";
+        for (String token : tokens(text)) {
+            String pattern = "%" + escape(token) + "%";
             List<Predicate> alternatives = new ArrayList<>();
             for (String language : LocalizedText.LANGUAGES) {
                 alternatives.add(like(cb, root.get("name").get(language), pattern));

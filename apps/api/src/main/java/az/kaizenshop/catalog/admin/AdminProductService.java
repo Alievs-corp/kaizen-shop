@@ -10,6 +10,7 @@ import az.kaizenshop.catalog.Product;
 import az.kaizenshop.catalog.ProductAttribute;
 import az.kaizenshop.catalog.ProductChanged;
 import az.kaizenshop.catalog.ProductFilter;
+import az.kaizenshop.catalog.ProductPublished;
 import az.kaizenshop.catalog.ProductRepository;
 import az.kaizenshop.catalog.ProductSpecifications;
 import az.kaizenshop.catalog.ProductStatus;
@@ -83,7 +84,7 @@ public class AdminProductService {
             }
             categoryIds = new CategoryTree(categories.findAll()).withDescendants(category.getId());
         }
-        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, status);
+        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, null, status);
         Specification<Product> specification =
                 ProductSpecifications.matching(filter).and(AdminProductSort.parse(sort).ordering());
         PageRequest pageable = PageResponse.request(page, size, Sort.unsorted());
@@ -102,6 +103,7 @@ public class AdminProductService {
         apply(product, request);
         AdminProductDetail after = AdminProductDetail.from(products.saveAndFlush(product));
         audit.record("PRODUCT_CREATE", ENTITY, after.id(), null, after);
+        announce(null, after);
         return after;
     }
 
@@ -118,6 +120,7 @@ public class AdminProductService {
         AdminProductDetail after = AdminProductDetail.from(product);
         audit.record("PRODUCT_UPDATE", ENTITY, id, before, after);
         events.publishEvent(new ProductChanged(Set.of(id)));
+        announce(before, after);
         return after;
     }
 
@@ -132,7 +135,15 @@ public class AdminProductService {
         AdminProductDetail after = AdminProductDetail.from(product);
         audit.record("PRODUCT_STATUS", ENTITY, id, before, after);
         events.publishEvent(new ProductChanged(Set.of(id)));
+        announce(before, after);
         return after;
+    }
+
+    private void announce(AdminProductDetail before, AdminProductDetail after) {
+        boolean unpublished = before == null || before.status() == ProductStatus.DRAFT;
+        if (unpublished && after.status() == ProductStatus.ACTIVE && after.isNew()) {
+            events.publishEvent(new ProductPublished(after.id()));
+        }
     }
 
     private void apply(Product product, AdminProductRequest request) {

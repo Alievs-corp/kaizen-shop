@@ -1,0 +1,238 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-faq-entries
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: faq_entries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_faq_entries
+              - column:
+                  name: question_az
+                  type: varchar(300)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: question_ru
+                  type: varchar(300)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: question_en
+                  type: varchar(300)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: answer_az
+                  type: varchar(2000)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: answer_ru
+                  type: varchar(2000)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: answer_en
+                  type: varchar(2000)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: keywords
+                  type: varchar(500)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: faq_entries
+            indexName: idx_faq_entries_active_sort
+            columns:
+              - column:
+                  name: active
+              - column:
+                  name: sort_order
+      rollback:
+        - dropTable:
+            tableName: faq_entries
+  - changeSet:
+      id: 009-support-conversations
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: support_conversations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_support_conversations
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_support_conversations_user
+                    references: users(id)
+              - column:
+                  name: assignee_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_support_conversations_assignee
+                    references: users(id)
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: OPEN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_message_text
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_message_author
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_message_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: customer_read_at
+                  type: timestamp with time zone
+              - column:
+                  name: staff_read_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: support_conversations
+            indexName: idx_support_conversations_user_last
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: last_message_at
+        - createIndex:
+            tableName: support_conversations
+            indexName: idx_support_conversations_status_last
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: last_message_at
+        - createIndex:
+            tableName: support_conversations
+            indexName: idx_support_conversations_assignee
+            columns:
+              - column:
+                  name: assignee_id
+      rollback:
+        - dropTable:
+            tableName: support_conversations
+  - changeSet:
+      id: 009-support-messages
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: support_messages
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_support_messages
+              - column:
+                  name: conversation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_support_messages_conversation
+                    references: support_conversations(id)
+              - column:
+                  name: author
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: author_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_support_messages_author
+                    references: users(id)
+              - column:
+                  name: text
+                  type: varchar(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: support_messages
+            indexName: idx_support_messages_conversation_created
+            columns:
+              - column:
+                  name: conversation_id
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: support_messages
