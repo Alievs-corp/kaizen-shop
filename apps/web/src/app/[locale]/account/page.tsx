@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Ticket } from "iconsax-reactjs";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ComingSoon } from "@/components/store/coming-soon";
+import { TransitionLink } from "@/components/store/transition-link";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
   const { locale } = await params;
@@ -12,5 +14,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/account"
 export default async function AccountPage({ params }: PageProps<"/[locale]/account">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ComingSoon page="account" accent="cobalt" kana="マイページ" />;
+  const t = await getTranslations("myActivity");
+  return (
+    <ComingSoon page="account" accent="cobalt" kana="マイページ">
+      <TransitionLink href="/account/activity" className="btn btn-sun mt-8 mr-4" transitionLabel="マイページ">
+        <Ticket size={20} />
+        {t("title")}
+      </TransitionLink>
+    </ComingSoon>
+  );
 }

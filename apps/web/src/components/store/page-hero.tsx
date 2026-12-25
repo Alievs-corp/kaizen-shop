@@ -13,12 +13,14 @@ const lineTone: Record<Accent, string> = {
 
 export function PageHero({
   title,
+  titleLang,
   text,
   kana,
   accent,
   children,
 }: {
   title: string;
+  titleLang?: "en";
   text: string;
   kana: string;
   accent: Accent;
@@ -31,7 +33,11 @@ export function PageHero({
         <p aria-hidden className="rise sfx mb-3 text-lg">
           {kana}
         </p>
-        <h1 className="rise display text-6xl sm:text-8xl" style={{ ["--rise-delay" as string]: "90ms" }}>
+        <h1
+          lang={titleLang}
+          className="rise display text-6xl sm:text-8xl"
+          style={{ ["--rise-delay" as string]: "90ms" }}
+        >
           {title}
         </h1>
         <p className="rise mt-4 max-w-xl text-lg font-bold" style={{ ["--rise-delay" as string]: "180ms" }}>
