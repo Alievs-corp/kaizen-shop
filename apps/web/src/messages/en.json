@@ -159,10 +159,6 @@
   "soon": {
     "badge": "Coming soon",
     "back": "Browse the catalogue",
-    "activity": {
-      "title": "Kaizen Activity",
-      "text": "The event calendar, registration, giveaways and bonus quests will live here."
-    },
     "account": {
       "title": "Profile",
       "text": "Phone sign-in, your orders, bonus balance and rank will live here."
@@ -461,5 +457,234 @@
     },
     "saved": "Your choice is saved.",
     "saveFailed": "We could not save your choice. Try again."
+  },
+  "moments": {
+    "day": "{day} {month} {year}",
+    "moment": "{day}, {weekday}, {time}",
+    "sameDay": "{start}–{end}",
+    "manyDays": "{start} – {end}",
+    "zone": "Baku time",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "shortMonths": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "weekdays": {
+      "Mon": "Monday",
+      "Tue": "Tuesday",
+      "Wed": "Wednesday",
+      "Thu": "Thursday",
+      "Fri": "Friday",
+      "Sat": "Saturday",
+      "Sun": "Sunday"
+    }
+  },
+  "activity": {
+    "title": "Kaizen Activity",
+    "text": "Meetups, screenings, giveaways and store news. Pick one, register, come along.",
+    "description": "Events, giveaways, contests and news from the Kaizen community. Register for events online.",
+    "mine": "My activity",
+    "loadFailed": "This could not be loaded. Try again in a moment.",
+    "retry": "Try again",
+    "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+    "opensAt": "Opens: {moment}",
+    "closesAt": "Closes: {moment}",
+    "eventKind": {
+      "MEETUP": "Meetup",
+      "FESTIVAL": "Festival",
+      "SCREENING": "Screening"
+    },
+    "giveawayKind": {
+      "GIVEAWAY": "Giveaway",
+      "CONTEST": "Contest"
+    },
+    "stage": {
+      "open": "Registration open",
+      "full": "Full",
+      "closed": "Registration closed",
+      "started": "Started",
+      "past": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "phase": {
+      "UPCOMING": "Coming up",
+      "OPEN": "Open for entries",
+      "CLOSED": "Awaiting results",
+      "DRAWN": "Finished"
+    },
+    "events": {
+      "title": "Events",
+      "text": "Meetups, festivals and screenings of the Kaizen community.",
+      "all": "All events",
+      "upcoming": "Upcoming",
+      "past": "Past events",
+      "about": "About the event",
+      "empty": "No events are planned right now.",
+      "emptyPast": "There are no past events yet.",
+      "emptyPage": "There are no events on this page."
+    },
+    "giveaways": {
+      "title": "Giveaways and contests",
+      "text": "Read the rules, enter, and see your result here.",
+      "all": "See all",
+      "rules": "Rules",
+      "emptyNow": "No giveaway or contest is running right now.",
+      "empty": "There have been no giveaways or contests yet.",
+      "emptyPage": "There are no giveaways on this page."
+    },
+    "news": {
+      "title": "News",
+      "text": "What is new in the store and the community.",
+      "all": "All news",
+      "empty": "There is no news yet.",
+      "emptyPage": "There is no news on this page."
+    },
+    "facts": {
+      "when": "When",
+      "where": "Where",
+      "registerUntil": "Register by",
+      "places": "Places left",
+      "placesOf": "{remaining} / {capacity}",
+      "placesUnlimited": "No limit on places",
+      "prize": "Prize",
+      "winners": "Winners",
+      "opens": "Opens",
+      "closes": "Closes",
+      "drawn": "Winners chosen"
+    },
+    "registration": {
+      "title": "Save your place",
+      "text": "One tap and you are in. If plans change, you can cancel until the event starts.",
+      "signedOutText": "Sign in with your phone number to register. We will send a code by SMS.",
+      "register": "Register",
+      "registered": "Your place is saved",
+      "toMine": "My activity",
+      "cancel": "Cancel registration",
+      "cancelAsk": "Cancel your registration?",
+      "cancelYes": "Yes, cancel",
+      "cancelNo": "No, I am coming",
+      "cancelled": "Your registration is cancelled.",
+      "wait": "One moment",
+      "loading": "Loading",
+      "retry": "Try again",
+      "checkFailed": "We could not check your registration.",
+      "registerRefused": "Registration failed: the places ran out or registration has closed.",
+      "registerFailed": "Registration failed. Try again in a moment.",
+      "cancelRefused": "The event has started, so the registration cannot be cancelled.",
+      "cancelFailed": "Cancelling failed and your registration stands. Try again in a moment.",
+      "gone": "This event is no longer on the site.",
+      "registeredTitle": {
+        "started": "The event has started",
+        "past": "The event has ended",
+        "cancelled": "The event is cancelled"
+      },
+      "registeredText": {
+        "started": "You are registered. The event has started, so this can no longer be cancelled.",
+        "past": "You were registered for this event.",
+        "cancelled": "You were registered, but the event will not take place."
+      },
+      "closedTitle": {
+        "full": "No places left",
+        "closed": "Registration is closed",
+        "started": "The event has started",
+        "past": "The event has ended",
+        "cancelled": "The event is cancelled"
+      },
+      "closedText": {
+        "full": "If someone cancels, the place opens up here again.",
+        "closed": "This event takes no new registrations.",
+        "started": "This event takes no new registrations.",
+        "past": "Have a look at the upcoming events.",
+        "cancelled": "This event will not take place."
+      }
+    },
+    "entry": {
+      "title": "Enter",
+      "text": "You can enter once. Your result appears here after the winners are chosen.",
+      "contestText": "Write your answer. You can send it once and cannot change it later.",
+      "signedOutText": "Sign in with your phone number to enter. We will send a code by SMS.",
+      "answer": "Your answer",
+      "answerCount": "{count} / {max}",
+      "answerMissing": "Write your answer.",
+      "answerLong": "The answer is too long. Shorten it a little.",
+      "ownAnswer": "Your answer",
+      "enter": "Enter",
+      "wait": "One moment",
+      "loading": "Loading",
+      "retry": "Try again",
+      "toMine": "My activity",
+      "contact": "Contact the store",
+      "signInForResult": "Sign in to see your result",
+      "checkFailed": "We could not check your entry.",
+      "enterRefused": "The entry was not accepted: entries have closed or you have already entered.",
+      "enterFailed": "Sending failed. Try again in a moment.",
+      "gone": "This giveaway is no longer on the site.",
+      "result": {
+        "PENDING": "You are in",
+        "WON": "You won",
+        "LOST": "Not this time"
+      },
+      "resultText": {
+        "PENDING": "Your entry is in. The result appears here after the winners are chosen.",
+        "WON": "Congratulations! Your prize: {prize}.",
+        "LOST": "The winners are chosen and you are not among them."
+      },
+      "closedTitle": {
+        "UPCOMING": "Not open yet",
+        "CLOSED": "Entries are closed",
+        "DRAWN": "Winners are chosen"
+      },
+      "closedText": {
+        "UPCOMING": "Entries open: {moment}.",
+        "CLOSED": "No new entries are accepted and the winners are not chosen yet.",
+        "DRAWN": "Only the person who entered can see their own result."
+      }
+    }
+  },
+  "myActivity": {
+    "title": "My activity",
+    "text": "Events you registered for, giveaways you entered and their results.",
+    "registrations": "My registrations",
+    "registrationsEmpty": "You have not registered for any event yet.",
+    "toEvents": "See events",
+    "registered": "Place saved",
+    "entries": "My giveaways",
+    "entriesEmpty": "You have not entered any giveaway yet.",
+    "toGiveaways": "See giveaways",
+    "prize": "Prize: {prize}",
+    "result": {
+      "PENDING": "Awaiting result",
+      "WON": "You won",
+      "LOST": "Not won"
+    },
+    "signedOut": "Sign in to see your registrations.",
+    "signIn": "Sign in",
+    "loadFailed": "The list could not be loaded.",
+    "retry": "Try again",
+    "more": "Show more",
+    "loading": "Loading"
   }
 }

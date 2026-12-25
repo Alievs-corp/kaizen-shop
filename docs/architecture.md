@@ -196,6 +196,7 @@ Admin (`STAFF` or `ADMIN`):
 | `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
 | `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
 
+
 | `GET`, `POST /admin/activity/events`, `PUT`, `DELETE /admin/activity/events/{id}` | `{ id, slug, kind, title, summary, description, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, registeredCount, active, cancelled, updatedAt }`, texts in three languages. Capacity cannot go below the number registered. Deleting answers `409` while it has registrations |
 | `GET /admin/activity/events/{id}/registrations` | `[Participant]` |
 | `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
@@ -212,6 +213,12 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/broadcasts/audience` | `{ sms, inApp, newProducts, smsAvailable }`, how many customers agreed to each |
 | `POST /admin/broadcasts`, `GET`, `PUT`, `DELETE /admin/broadcasts/{id}` | body `{ channel, title, text }`, `channel` is `SMS` or `IN_APP`. Only a draft can be changed or deleted. An SMS has no title and 300 characters at most |
 | `POST /admin/broadcasts/{id}/send`, `/cancel`, `/retry` | `AdminBroadcast`. Sending again changes nothing. `retry` repeats only messages that certainly were not sent |
+
+| `GET /admin/product-requests` | page of `{ id, name, link, status, voteCount, authorName, product, createdAt }`, most wanted first. Query: `q`, `status`, `sort` (`votes`, `created`, `name`, `status`), `page`, `size` |
+| `PATCH /admin/product-requests/{id}/status` | body `{ status, productId }`. `FULFILLED` needs a product on sale, tells every voter and is final |
+| `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
+| `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
+| `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
@@ -250,6 +257,10 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 A storefront action that needs an account calls `askToSignIn(action)` from `components/store/session-store.ts`. `SignInDialog` asks for the phone and the code, and the action runs once the shopper is signed in. A page that uses it renders the dialog.
 
+What the signed-in shopper has done on a page, such as a registration or an entry, is read with `useOwnStatus`. A `401` there or in `usePages` ends the session in the store, so the page asks to sign in instead of showing an error.
+
+Event times are shown in Baku time through `useMoments`, which takes month and weekday names from the message files, because browsers do not agree on Azerbaijani ones. `eventStage` in `apps/web/src/lib/activity.ts` decides what an event page offers.
+
 Votes go through `createVoteStore` in `apps/web/src/lib/votes.ts`: the screen changes first, requests for one item go out one at a time, the last wish wins, and a failed request puts the last confirmed vote back.
 
 The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. It passes `X-Forwarded-For` on, so limits for guests count the visitor and not the web server. Server components call the API directly through `API_URL`.
@@ -261,6 +272,8 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 - `/sitemap.xml` lists the home page, catalogue, wishlist, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+
+- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches, contact and support, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy

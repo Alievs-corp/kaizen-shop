@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Box1, Heart } from "iconsax-reactjs";
+import { Box1, Heart, Ticket } from "iconsax-reactjs";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ComingSoon } from "@/components/store/coming-soon";
@@ -24,6 +24,10 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
       <TransitionLink href="/account/mystery-boxes" className="btn btn-sun mt-8 mr-4" transitionLabel="マイボックス">
         <Box1 size={20} />
         {t("mysteryBox.mine")}
+      </TransitionLink>
+      <TransitionLink href="/account/activity" className="btn btn-sun mt-8 mr-4" transitionLabel="マイページ">
+        <Ticket size={20} />
+        {t("myActivity.title")}
       </TransitionLink>
     </ComingSoon>
   );

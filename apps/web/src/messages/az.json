@@ -159,10 +159,6 @@
   "soon": {
     "badge": "Tezliklə",
     "back": "Kataloqa keç",
-    "activity": {
-      "title": "Kaizen Activity",
-      "text": "Tədbirlərin təqvimi, qeydiyyat, çəkilişlər və bonus tapşırıqları burada olacaq."
-    },
     "account": {
       "title": "Profil",
       "text": "Telefon nömrəsi ilə giriş, sifarişlər, bonus balansı və rütbən burada olacaq."
@@ -461,5 +457,234 @@
     },
     "saved": "Seçimin yadda saxlanıldı.",
     "saveFailed": "Seçimi saxlamaq alınmadı. Yenidən yoxla."
+  },
+  "moments": {
+    "day": "{day} {month} {year}",
+    "moment": "{day}, {weekday}, {time}",
+    "sameDay": "{start}–{end}",
+    "manyDays": "{start} – {end}",
+    "zone": "Bakı vaxtı ilə",
+    "months": {
+      "1": "yanvar",
+      "2": "fevral",
+      "3": "mart",
+      "4": "aprel",
+      "5": "may",
+      "6": "iyun",
+      "7": "iyul",
+      "8": "avqust",
+      "9": "sentyabr",
+      "10": "oktyabr",
+      "11": "noyabr",
+      "12": "dekabr"
+    },
+    "shortMonths": {
+      "1": "yan",
+      "2": "fev",
+      "3": "mar",
+      "4": "apr",
+      "5": "may",
+      "6": "iyn",
+      "7": "iyl",
+      "8": "avq",
+      "9": "sen",
+      "10": "okt",
+      "11": "noy",
+      "12": "dek"
+    },
+    "weekdays": {
+      "Mon": "bazar ertəsi",
+      "Tue": "çərşənbə axşamı",
+      "Wed": "çərşənbə",
+      "Thu": "cümə axşamı",
+      "Fri": "cümə",
+      "Sat": "şənbə",
+      "Sun": "bazar"
+    }
+  },
+  "activity": {
+    "title": "Kaizen Activity",
+    "text": "Görüşlər, film nümayişləri, çəkilişlər və mağazanın xəbərləri. Seç, qeydiyyatdan keç, gəl.",
+    "description": "Kaizen icmasının tədbirləri, çəkilişləri, müsabiqələri və xəbərləri. Tədbirə onlayn qeydiyyatdan keç.",
+    "mine": "Mənim iştirakım",
+    "loadFailed": "Yükləmək alınmadı. Bir az sonra yenidən yoxla.",
+    "retry": "Yenidən yoxla",
+    "placesLeft": "{count} yer qalıb",
+    "opensAt": "Başlayır: {moment}",
+    "closesAt": "Bitir: {moment}",
+    "eventKind": {
+      "MEETUP": "Görüş",
+      "FESTIVAL": "Festival",
+      "SCREENING": "Film nümayişi"
+    },
+    "giveawayKind": {
+      "GIVEAWAY": "Hədiyyə çəkilişi",
+      "CONTEST": "Müsabiqə"
+    },
+    "stage": {
+      "open": "Qeydiyyat açıqdır",
+      "full": "Yer qalmayıb",
+      "closed": "Qeydiyyat bağlıdır",
+      "started": "Başlayıb",
+      "past": "Keçib",
+      "cancelled": "Ləğv olunub"
+    },
+    "phase": {
+      "UPCOMING": "Tezliklə",
+      "OPEN": "İştirak açıqdır",
+      "CLOSED": "Nəticə gözlənilir",
+      "DRAWN": "Yekunlaşıb"
+    },
+    "events": {
+      "title": "Tədbirlər",
+      "text": "Kaizen icmasının görüşləri, festivalları və film nümayişləri.",
+      "all": "Bütün tədbirlər",
+      "upcoming": "Qarşıdan gələn",
+      "past": "Keçmiş tədbirlər",
+      "about": "Tədbir haqqında",
+      "empty": "Hazırda planlaşdırılmış tədbir yoxdur.",
+      "emptyPast": "Hələ keçmiş tədbir yoxdur.",
+      "emptyPage": "Bu səhifədə tədbir yoxdur."
+    },
+    "giveaways": {
+      "title": "Çəkilişlər və müsabiqələr",
+      "text": "Qaydaları oxu, iştirak et, nəticəni burada gör.",
+      "all": "Hamısına bax",
+      "rules": "Qaydalar",
+      "emptyNow": "Hazırda davam edən çəkiliş və ya müsabiqə yoxdur.",
+      "empty": "Hələ çəkiliş və ya müsabiqə olmayıb.",
+      "emptyPage": "Bu səhifədə çəkiliş yoxdur."
+    },
+    "news": {
+      "title": "Xəbərlər",
+      "text": "Mağazada və icmada nə yenilik var.",
+      "all": "Bütün xəbərlər",
+      "empty": "Hələ xəbər yoxdur.",
+      "emptyPage": "Bu səhifədə xəbər yoxdur."
+    },
+    "facts": {
+      "when": "Vaxt",
+      "where": "Yer",
+      "registerUntil": "Son qeydiyyat",
+      "places": "Boş yerlər",
+      "placesOf": "{remaining} / {capacity}",
+      "placesUnlimited": "Yer sayı məhdud deyil",
+      "prize": "Hədiyyə",
+      "winners": "Qalib sayı",
+      "opens": "Başlayır",
+      "closes": "Bitir",
+      "drawn": "Qalib seçilib"
+    },
+    "registration": {
+      "title": "Yerini tut",
+      "text": "Bir toxunuşla qeydiyyatdan keç. Fikrin dəyişsə, tədbir başlayana qədər ləğv edə bilərsən.",
+      "signedOutText": "Qeydiyyat üçün telefon nömrənlə daxil olmalısan. SMS ilə kod göndərəcəyik.",
+      "register": "Qeydiyyatdan keç",
+      "registered": "Yerin tutulub",
+      "toMine": "Mənim iştirakım",
+      "cancel": "Qeydiyyatı ləğv et",
+      "cancelAsk": "Qeydiyyatın ləğv olunsun?",
+      "cancelYes": "Bəli, ləğv et",
+      "cancelNo": "Xeyr, gəlirəm",
+      "cancelled": "Qeydiyyatın ləğv olundu.",
+      "wait": "Bir an",
+      "loading": "Yüklənir",
+      "retry": "Yenidən yoxla",
+      "checkFailed": "Qeydiyyatını yoxlamaq alınmadı.",
+      "registerRefused": "Qeydiyyat alınmadı: yerlər bitib və ya qeydiyyat bağlanıb.",
+      "registerFailed": "Qeydiyyat alınmadı. Bir az sonra yenidən yoxla.",
+      "cancelRefused": "Tədbir artıq başlayıb, qeydiyyatı ləğv etmək olmur.",
+      "cancelFailed": "Ləğv etmək alınmadı, qeydiyyatın qalır. Bir az sonra yenidən yoxla.",
+      "gone": "Bu tədbir artıq saytda yoxdur.",
+      "registeredTitle": {
+        "started": "Tədbir başlayıb",
+        "past": "Tədbir keçib",
+        "cancelled": "Tədbir ləğv olunub"
+      },
+      "registeredText": {
+        "started": "Qeydiyyatın var. Tədbir başladığı üçün onu ləğv etmək olmur.",
+        "past": "Bu tədbirə qeydiyyatın var idi.",
+        "cancelled": "Qeydiyyatın var idi, amma tədbir baş tutmayacaq."
+      },
+      "closedTitle": {
+        "full": "Yer qalmayıb",
+        "closed": "Qeydiyyat bağlıdır",
+        "started": "Tədbir başlayıb",
+        "past": "Tədbir keçib",
+        "cancelled": "Tədbir ləğv olunub"
+      },
+      "closedText": {
+        "full": "Kimsə qeydiyyatını ləğv etsə, yer burada yenidən açılacaq.",
+        "closed": "Bu tədbirə yeni qeydiyyat qəbul olunmur.",
+        "started": "Bu tədbirə yeni qeydiyyat qəbul olunmur.",
+        "past": "Qarşıdan gələn tədbirlərə bax.",
+        "cancelled": "Bu tədbir baş tutmayacaq."
+      }
+    },
+    "entry": {
+      "title": "İştirak et",
+      "text": "Bir dəfə iştirak edə bilərsən. Nəticə qalib seçiləndən sonra burada görünəcək.",
+      "contestText": "Cavabını yaz. Onu bir dəfə göndərmək olur, sonra dəyişmək olmur.",
+      "signedOutText": "İştirak üçün telefon nömrənlə daxil olmalısan. SMS ilə kod göndərəcəyik.",
+      "answer": "Cavabın",
+      "answerCount": "{count} / {max}",
+      "answerMissing": "Cavabını yaz.",
+      "answerLong": "Cavab çox uzundur. Bir az qısalt.",
+      "ownAnswer": "Sənin cavabın",
+      "enter": "İştirak et",
+      "wait": "Bir an",
+      "loading": "Yüklənir",
+      "retry": "Yenidən yoxla",
+      "toMine": "Mənim iştirakım",
+      "contact": "Mağaza ilə əlaqə",
+      "signInForResult": "Daxil ol, nəticənə bax",
+      "checkFailed": "İştirakını yoxlamaq alınmadı.",
+      "enterRefused": "İştirak qəbul olunmadı: vaxt bitib və ya artıq iştirak etmisən.",
+      "enterFailed": "Göndərmək alınmadı. Bir az sonra yenidən yoxla.",
+      "gone": "Bu çəkiliş artıq saytda yoxdur.",
+      "result": {
+        "PENDING": "İştirak edirsən",
+        "WON": "Qazandın",
+        "LOST": "Bu dəfə alınmadı"
+      },
+      "resultText": {
+        "PENDING": "Qeydə alındın. Nəticə qalib seçiləndən sonra burada görünəcək.",
+        "WON": "Təbriklər! Hədiyyən: {prize}.",
+        "LOST": "Qaliblər seçilib, sən onların arasında deyilsən."
+      },
+      "closedTitle": {
+        "UPCOMING": "Hələ başlamayıb",
+        "CLOSED": "Qəbul bağlanıb",
+        "DRAWN": "Qaliblər seçilib"
+      },
+      "closedText": {
+        "UPCOMING": "İştirak bu vaxt açılacaq: {moment}.",
+        "CLOSED": "Yeni iştirak qəbul olunmur, qaliblər hələ seçilməyib.",
+        "DRAWN": "Nəticəni yalnız iştirak edən özü görür."
+      }
+    }
+  },
+  "myActivity": {
+    "title": "Mənim iştirakım",
+    "text": "Qeydiyyatdan keçdiyin tədbirlər, iştirak etdiyin çəkilişlər və nəticələri.",
+    "registrations": "Qeydiyyatlarım",
+    "registrationsEmpty": "Hələ heç bir tədbirə qeydiyyatdan keçməmisən.",
+    "toEvents": "Tədbirlərə bax",
+    "registered": "Yerin tutulub",
+    "entries": "Çəkilişlərim",
+    "entriesEmpty": "Hələ heç bir çəkilişdə iştirak etməmisən.",
+    "toGiveaways": "Çəkilişlərə bax",
+    "prize": "Hədiyyə: {prize}",
+    "result": {
+      "PENDING": "Nəticə gözlənilir",
+      "WON": "Qazandın",
+      "LOST": "Qazanmadın"
+    },
+    "signedOut": "Qeydiyyatlarını görmək üçün daxil ol.",
+    "signIn": "Daxil ol",
+    "loadFailed": "Siyahını yükləmək alınmadı.",
+    "retry": "Yenidən yoxla",
+    "more": "Daha çox",
+    "loading": "Yüklənir"
   }
 }

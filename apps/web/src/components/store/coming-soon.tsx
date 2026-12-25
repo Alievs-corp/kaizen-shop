@@ -21,7 +21,7 @@ export function ComingSoon({
   kana,
   children,
 }: {
-  page: "activity" | "account";
+  page: "account";
   accent: Accent;
   kana: string;
   children?: ReactNode;

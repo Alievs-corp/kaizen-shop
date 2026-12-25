@@ -3,8 +3,9 @@
 import { useLocale } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
+import { endSession } from "@/components/store/session-store";
 import type { Page } from "@/lib/api/types";
-import { request } from "@/lib/backend";
+import { request, statusOf } from "@/lib/backend";
 
 type Loaded<Item> = { items: Item[]; next: number | null };
 
@@ -38,8 +39,10 @@ export function usePages<Item extends { id: string }>(path: string, size: number
         setLoaded(join([], page));
         setFailed(false);
       },
-      () => {
-        if (active) setFailed(true);
+      (error: unknown) => {
+        if (!active) return;
+        setFailed(true);
+        if (statusOf(error) === 401) endSession();
       },
     );
     return () => {
@@ -56,8 +59,9 @@ export function usePages<Item extends { id: string }>(path: string, size: number
       const page = await load(loaded.next);
       setLoaded((current) => join(current?.items ?? [], page));
       setFailed(false);
-    } catch {
+    } catch (error) {
       setFailed(true);
+      if (statusOf(error) === 401) endSession();
     } finally {
       setBusy(false);
     }
