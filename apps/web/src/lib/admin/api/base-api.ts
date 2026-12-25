@@ -43,6 +43,8 @@ export const adminApi = createApi({
     "Giveaway",
     "GiveawayEntries",
     "News",
+    "ProductRequest",
+    "Review",
   ],
   endpoints: () => ({}),
 });

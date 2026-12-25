@@ -8,6 +8,7 @@ import { FavouriteButton } from "@/components/store/favourite-button";
 import { Gallery } from "@/components/store/gallery";
 import { JsonLd } from "@/components/store/json-ld";
 import { accentFor, ProductCard } from "@/components/store/product-card";
+import { ProductReviews } from "@/components/store/product-reviews";
 import { SectionHead } from "@/components/store/section-head";
 import { ShareButton } from "@/components/store/share-button";
 import { TransitionLink } from "@/components/store/transition-link";
@@ -111,6 +112,8 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
           )}
         </div>
       </div>
+
+      <ProductReviews slug={product.slug} />
 
       {similar.length > 0 && (
         <section className="bg-mist py-14">

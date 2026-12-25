@@ -125,3 +125,51 @@ export type AuthResponse = {
   expiresIn: number;
   user: User;
 };
+
+export type ProductRef = { id: string; slug: string; name: string; imageUrl: string | null; active: boolean };
+
+export type ProductRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "FULFILLED";
+
+export type ProductRequest = {
+  id: string;
+  name: string;
+  link: string | null;
+  status: ProductRequestStatus;
+  voteCount: number;
+  voted: boolean;
+  product: ProductRef | null;
+  createdAt: string;
+};
+
+export type ProductRequestSort = "votes_desc" | "created_desc";
+
+export type Vote = { voted: boolean; voteCount: number };
+
+export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type ReviewReply = { text: string; createdAt: string };
+
+export type ReviewPhoto = { id: string; url: string };
+
+export type Review = {
+  id: string;
+  authorName: string | null;
+  rating: number;
+  text: string;
+  photos: string[];
+  verifiedPurchase: boolean;
+  reply: ReviewReply | null;
+  createdAt: string;
+};
+
+export type OwnReview = {
+  id: string;
+  product: ProductRef | null;
+  rating: number;
+  text: string;
+  photos: ReviewPhoto[];
+  verifiedPurchase: boolean;
+  status: ReviewStatus;
+  reply: ReviewReply | null;
+  createdAt: string;
+};
