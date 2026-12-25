@@ -43,6 +43,9 @@ public abstract class ApiTest {
             "support_conversations",
             "faq_entries",
             "notifications",
+            "broadcast_deliveries",
+            "broadcasts",
+            "notification_preferences",
             "stock_alerts",
             "product_request_votes",
             "product_requests",
@@ -75,6 +78,9 @@ public abstract class ApiTest {
     protected RecordingOtpSender otpSender;
 
     @Autowired
+    protected RecordingSmsSender smsSender;
+
+    @Autowired
     protected RecordingMediaStorage mediaStorage;
 
     @Autowired
@@ -95,6 +101,7 @@ public abstract class ApiTest {
         TABLES.forEach(table -> jdbc.update("delete from " + table));
         cache.clear();
         otpSender.clear();
+        smsSender.clear();
         mediaStorage.clear();
     }
 

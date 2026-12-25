@@ -93,8 +93,9 @@ Product requests, stock alerts and notifications (signed in unless marked public
 | `PUT`, `DELETE /wishlist/requests/{id}/vote` | `{ voted, voteCount }`. Idempotent, one vote per account, `404` unless approved |
 | `GET /stock-alerts` | `[productId]` |
 | `PUT`, `DELETE /stock-alerts/{productId}` | the list after the change. Idempotent. `409` when the product is in stock |
-| `GET /notifications?unread=` | page of `{ id, kind, product, read, createdAt }`, `kind` is `BACK_IN_STOCK` or `REQUEST_FULFILLED` |
+| `GET /notifications?unread=` | page of `{ id, kind, product, title, text, read, createdAt }`, `kind` is `BACK_IN_STOCK`, `REQUEST_FULFILLED`, `NEWS` or `NEW_PRODUCT` |
 | `POST /notifications/read` | none. Marks everything read |
+| `GET`, `PUT /notifications/preferences` | `{ sms, inApp, newProducts }`. All off until the customer turns them on |
 
 `ProductRequest`: `{ id, name, link, status, voteCount, voted, product, createdAt }`, `status` is `PENDING`, `APPROVED`, `REJECTED` or `FULFILLED`. `product` is a `ProductRef` or null: `{ id, slug, name, imageUrl, active }`.
 
@@ -155,9 +156,22 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/support/conversations/{id}`, `GET`, `POST .../messages`, `POST .../read` | as for the customer, with the sender. The first reply assigns an unassigned conversation to its author |
 | `PATCH /admin/support/conversations/{id}/status`, `PUT .../assignee` | body `{ status }` or `{ assigneeId }`, null to clear |
 | `GET /admin/support/staff` | `[{ id, phone, name }]` who can be assigned |
+| `GET /admin/broadcasts` | page of `AdminBroadcast`. Query: `q`, `status`, `channel`, `sort` (`created`, `started`, `status`, `channel`, `title`), `page`, `size` |
+| `GET /admin/broadcasts/audience` | `{ sms, inApp, newProducts, smsAvailable }`, how many customers agreed to each |
+| `POST /admin/broadcasts`, `GET`, `PUT`, `DELETE /admin/broadcasts/{id}` | body `{ channel, title, text }`, `channel` is `SMS` or `IN_APP`. Only a draft can be changed or deleted. An SMS has no title and 300 characters at most |
+| `POST /admin/broadcasts/{id}/send`, `/cancel`, `/retry` | `AdminBroadcast`. Sending again changes nothing. `retry` repeats only messages that certainly were not sent |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
+
+`AdminBroadcast`: `{ id, kind, channel, status, title, text, product, deliveries: { total, pending, sent, skipped, failed, unconfirmed }, createdAt, startedAt, finishedAt }`, `status` is `DRAFT`, `SENDING`, `SENT` or `CANCELLED`.
+
+Broadcast rules:
+
+- Sending writes one delivery row for each customer who agreed, unique by broadcast and customer. A background worker claims each row with one atomic update, so a retry or a second API instance cannot send it again
+- Consent and the account status are read again just before each message. Whoever opted out in between is skipped
+- An SMS without a clear answer from the provider becomes `unconfirmed` and is never repeated automatically. A message that certainly was not sent is tried up to three times
+- When a product marked as new first leaves `DRAFT` for `ACTIVE`, one in-app `NEW_PRODUCT` broadcast goes to those who asked for new products
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 
@@ -185,9 +199,9 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 | Need | Plan |
 |---|---|
-| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo transactional SMS in production |
+| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo in production. `SmsSender` uses Brevo when `BREVO_API_KEY` and `BREVO_SMS_SENDER` are set; in production without them SMS broadcasts answer `503` |
 | Payments | Payriff Gateway API v3 behind `PaymentProvider`; an emulator for development, see `docs/payments.md` |
 | Media | S3-compatible bucket behind `MediaStorage`, uploaded through the API, WebP variants; `adobe/s3mock` in `compose.yaml` for development |
 | Maps | Leaflet with OpenStreetMap tiles |
-| AI chat | Provider-agnostic `AssistantProvider`, grounded in the store FAQ and catalogue |
+| AI chat | Provider-agnostic `AssistantProvider`, grounded in the store FAQ and catalogue; the built-in one matches words and needs no service |
 | Hosting | Docker images for `web` and `api`, PostgreSQL and Redis, Coolify, scheduled database backups |

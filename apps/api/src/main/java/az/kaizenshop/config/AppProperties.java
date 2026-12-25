@@ -12,7 +12,8 @@ public record AppProperties(
         @DefaultValue Otp otp,
         @DefaultValue Cors cors,
         @DefaultValue Admin admin,
-        @DefaultValue Media media) {
+        @DefaultValue Media media,
+        @DefaultValue Sms sms) {
 
     public record Jwt(
             String secret,
@@ -47,9 +48,20 @@ public record AppProperties(
         public boolean configured() {
             return hasText(bucket) && hasText(publicUrl) && hasText(accessKey) && hasText(secretKey);
         }
+    }
 
-        private static boolean hasText(String value) {
-            return value != null && !value.isBlank();
+    public record Sms(
+            @DefaultValue("https://api.brevo.com") String baseUrl,
+            String apiKey,
+            String sender,
+            @DefaultValue("15s") Duration timeout) {
+
+        public boolean configured() {
+            return hasText(apiKey) && hasText(sender);
         }
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

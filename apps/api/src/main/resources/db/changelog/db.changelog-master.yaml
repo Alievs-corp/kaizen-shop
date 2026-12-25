@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/changes/006-wishlist-reviews.yaml
   - include:
       file: db/changelog/changes/009-support.yaml
+  - include:
+      file: db/changelog/changes/010-broadcasts.yaml

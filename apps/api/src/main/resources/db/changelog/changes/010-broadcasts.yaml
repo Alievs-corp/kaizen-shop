@@ -1,0 +1,271 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-notification-preferences
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: notification_preferences
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_notification_preferences
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_notification_preferences_user
+                    foreignKeyName: fk_notification_preferences_user
+                    references: users(id)
+              - column:
+                  name: sms_consent_at
+                  type: timestamp with time zone
+              - column:
+                  name: in_app_consent_at
+                  type: timestamp with time zone
+              - column:
+                  name: new_products_consent_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: notification_preferences
+  - changeSet:
+      id: 010-broadcasts
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: broadcasts
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_broadcasts
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_az
+                  type: varchar(120)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_ru
+                  type: varchar(120)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_en
+                  type: varchar(120)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text_az
+                  type: varchar(1000)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text_ru
+                  type: varchar(1000)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text_en
+                  type: varchar(1000)
+                  defaultValue: ""
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_broadcasts_product
+                    references: products(id)
+              - column:
+                  name: announced_product_id
+                  type: uuid
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uq_broadcasts_announced_product
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: DRAFT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+              - column:
+                  name: finished_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: broadcasts
+            indexName: idx_broadcasts_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: broadcasts
+            indexName: idx_broadcasts_created
+            columns:
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: broadcasts
+  - changeSet:
+      id: 010-broadcast-deliveries
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: broadcast_deliveries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_broadcast_deliveries
+              - column:
+                  name: broadcast_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_broadcast_deliveries_broadcast
+                    references: broadcasts(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_broadcast_deliveries_user
+                    references: users(id)
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempts
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_attempt_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: claimed_at
+                  type: timestamp with time zone
+              - column:
+                  name: reference
+                  type: varchar(100)
+              - column:
+                  name: detail
+                  type: varchar(200)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: broadcast_deliveries
+            constraintName: uq_broadcast_deliveries_broadcast_user
+            columnNames: broadcast_id, user_id
+        - createIndex:
+            tableName: broadcast_deliveries
+            indexName: idx_broadcast_deliveries_status_next
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: next_attempt_at
+        - createIndex:
+            tableName: broadcast_deliveries
+            indexName: idx_broadcast_deliveries_user
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: broadcast_deliveries
+  - changeSet:
+      id: 010-notification-broadcasts
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: broadcast_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_notifications_broadcast
+                    references: broadcasts(id)
+        - dropNotNullConstraint:
+            tableName: notifications
+            columnName: product_id
+            columnDataType: uuid
+      rollback:
+        - delete:
+            tableName: notifications
+            where: broadcast_id is not null
+        - addNotNullConstraint:
+            tableName: notifications
+            columnName: product_id
+            columnDataType: uuid
+        - dropForeignKeyConstraint:
+            baseTableName: notifications
+            constraintName: fk_notifications_broadcast
+        - dropColumn:
+            tableName: notifications
+            columnName: broadcast_id
