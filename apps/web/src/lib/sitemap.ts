@@ -9,16 +9,19 @@ export function sitemapPaths(
   categories: readonly Listed[],
   franchises: readonly Listed[],
   products: readonly { slug: string }[],
+  boxes: readonly { slug: string }[],
 ): string[] {
   const filled = (entry: Listed) => entry.productCount > 0;
   return [
     "/",
     "/catalog",
+    "/mystery-box",
     "/branches",
     "/contact",
     ...categories.filter(filled).map(({ slug }) => `/catalog?category=${slug}`),
     ...franchises.filter(filled).map(({ slug }) => `/catalog?franchise=${slug}`),
     ...products.map(({ slug }) => `/product/${slug}`),
+    ...boxes.map(({ slug }) => `/mystery-box/${slug}`),
   ];
 }
 

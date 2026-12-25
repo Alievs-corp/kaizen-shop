@@ -119,3 +119,33 @@ export type AuthResponse = {
   expiresIn: number;
   user: User;
 };
+
+export type MysteryBox = {
+  id: string;
+  slug: string;
+  name: string;
+  theme: NamedRef | null;
+  accent: Accent;
+  imageUrl: string | null;
+  price: string;
+  approximateValue: string;
+  itemCount: number;
+  seriesLimit: number | null;
+  remaining: number | null;
+  available: boolean;
+};
+
+export type PossibleItem = { productId: string; slug: string; name: string; imageUrl: string | null };
+
+export type MysteryBoxDetail = { box: MysteryBox; description: string; possibleItems: PossibleItem[] };
+
+export type RevealedItem = { productId: string; name: string; variantName: string; imageUrl: string | null };
+
+export type OwnMysteryBox = {
+  id: string;
+  box: Pick<MysteryBox, "id" | "slug" | "name" | "accent" | "imageUrl">;
+  price: string;
+  status: "SOLD" | "DELIVERED";
+  items: RevealedItem[] | null;
+  createdAt: string;
+};

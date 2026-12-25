@@ -136,7 +136,7 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 - Page metadata comes from `pageMetadata` in `apps/web/src/lib/seo.ts`: title, description, canonical address, `hreflang` for `az`, `ru`, `en` and `x-default`, and the preview image. Every public page uses it
 - `NEXT_PUBLIC_SITE_URL` is the origin of every absolute address and is fixed at build time
-- `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
 - Preview images are `apps/web/public/brand/social-<locale>.webp`, 1200x630. A product uses its own picture
 
