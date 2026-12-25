@@ -205,6 +205,18 @@ public final class CatalogDtos {
         }
     }
 
+    public record ProductRef(UUID id, String slug, String name, String imageUrl, boolean active) {
+
+        static ProductRef from(Product product) {
+            return new ProductRef(
+                    product.getId(),
+                    product.getSlug(),
+                    product.getName().current(),
+                    product.primaryImage(),
+                    product.getStatus() == ProductStatus.ACTIVE);
+        }
+    }
+
     public record CatalogStats(
             long productCount,
             long activeProductCount,

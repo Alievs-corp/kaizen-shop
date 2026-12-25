@@ -2,8 +2,11 @@ package az.kaizenshop.user;
 
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.security.Role;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +36,16 @@ public class UserService {
     @Transactional(readOnly = true)
     public User get(UUID id) {
         return users.findById(id).orElseThrow(() -> ApiException.notFound("User not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> namesOf(Set<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return users.findAllById(ids).stream()
+                .filter(user -> user.getName() != null)
+                .collect(Collectors.toMap(User::getId, User::getName));
     }
 
     @Transactional
