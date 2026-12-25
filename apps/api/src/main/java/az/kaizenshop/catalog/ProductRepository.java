@@ -1,5 +1,7 @@
 package az.kaizenshop.catalog;
 
+import jakarta.persistence.LockModeType;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -9,6 +11,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -20,6 +24,15 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     @EntityGraph(attributePaths = {"category", "franchise"})
     Optional<Product> findBySlugAndStatus(String slug, ProductStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.id = :id")
+    Optional<Product> lockById(@Param("id") UUID id);
+
+    @Modifying
+    @Query("update Product p set p.rating = :rating, p.ratingCount = :ratingCount where p.id = :id")
+    void updateRating(
+            @Param("id") UUID id, @Param("rating") BigDecimal rating, @Param("ratingCount") int ratingCount);
 
     boolean existsByCategoryId(UUID categoryId);
 

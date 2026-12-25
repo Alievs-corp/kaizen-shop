@@ -83,6 +83,36 @@ Auth:
 | `POST /auth/logout` | `{ refreshToken }` | none |
 | `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
 
+Product requests, stock alerts and notifications (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /wishlist/requests` | public. Page of approved `ProductRequest`. Query: `q`, `sort` (`votes_desc` by default, `votes_asc`, `created_desc`, `created_asc`), `page`, `size` |
+| `GET /wishlist/requests/mine` | page of `ProductRequest` in every status |
+| `POST /wishlist/requests` | body `{ name, link }`, `link` optional and `http(s)` only. Asking for a name that already exists votes for that request and returns it; `409` when it was declined. 5 a day per account |
+| `PUT`, `DELETE /wishlist/requests/{id}/vote` | `{ voted, voteCount }`. Idempotent, one vote per account, `404` unless approved |
+| `GET /stock-alerts` | `[productId]` |
+| `PUT`, `DELETE /stock-alerts/{productId}` | the list after the change. Idempotent. `409` when the product is in stock |
+| `GET /notifications?unread=` | page of `{ id, kind, product, read, createdAt }`, `kind` is `BACK_IN_STOCK` or `REQUEST_FULFILLED` |
+| `POST /notifications/read` | none. Marks everything read |
+
+`ProductRequest`: `{ id, name, link, status, voteCount, voted, product, createdAt }`, `status` is `PENDING`, `APPROVED`, `REJECTED` or `FULFILLED`. `product` is a `ProductRef` or null: `{ id, slug, name, imageUrl, active }`.
+
+An alert is sent once, when a sold out product is on sale with stock again, and is then removed. Anything that changes stock or status publishes `ProductChanged` in the same transaction.
+
+Reviews (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /products/{slug}/reviews`, `GET /reviews/store` | public. Page of approved `{ id, authorName, rating, text, photos: [url], verifiedPurchase, reply: { text, createdAt }, createdAt }`. `sort`: `created` or `rating`, then `_asc` or `_desc` |
+| `GET /reviews/store/rating` | public. `{ rating, ratingCount }` |
+| `POST /products/{slug}/reviews`, `POST /reviews/store` | body `{ rating, text, photoIds }`, data `OwnReview`. One per account for each product and for the store, `409` otherwise. 10 a day |
+| `GET /reviews/mine` | page of `OwnReview` |
+| `PUT`, `DELETE /reviews/{id}` | own reviews only. A changed review returns to moderation and loses its reply |
+| `POST /reviews/photos` | multipart `file`, data `{ id, url }`, same limits as admin uploads. 20 a day, 5 per review |
+
+`OwnReview`: `{ id, product, rating, text, photos: [{ id, url }], verifiedPurchase, status, reply, createdAt }`. `authorName` is the first name and an initial, or null when the account has no name. Only approved reviews count towards `rating` and `ratingCount`. `verifiedPurchase` comes from `PurchaseHistory`, which answers no until the order module implements it.
+
 `AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale }`.
 
 Admin (`STAFF` or `ADMIN`):
@@ -101,7 +131,14 @@ Admin (`STAFF` or `ADMIN`):
 | `POST /admin/media/images` | multipart `file`, data `{ id, url }` |
 | `GET`, `POST /admin/franchises`, `PUT`, `DELETE /admin/franchises/{id}` | `{ id, slug, name: { az, ru, en }, accent, sortOrder, active, productCount }`. Deleting answers `409` while it has products |
 | `GET`, `POST /admin/branches`, `PUT`, `DELETE /admin/branches/{id}` | `{ id, name, address, city, latitude, longitude, phone, openingHours, sortOrder, active }` |
+| `GET /admin/product-requests` | page of `{ id, name, link, status, voteCount, authorName, product, createdAt }`, most wanted first. Query: `q`, `status`, `sort` (`votes`, `created`, `name`, `status`), `page`, `size` |
+| `PATCH /admin/product-requests/{id}/status` | body `{ status, productId }`. `FULFILLED` needs a product on sale, tells every voter and is final |
+| `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
+| `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
+| `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 

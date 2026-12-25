@@ -4,6 +4,7 @@ import az.kaizenshop.catalog.CatalogDtos.CatalogStats;
 import az.kaizenshop.catalog.CatalogDtos.CategoryResponse;
 import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
 import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
+import az.kaizenshop.catalog.CatalogDtos.ProductRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
 import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
 import az.kaizenshop.common.ApiException;
@@ -13,8 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -122,6 +125,43 @@ public class CatalogService {
                 .toList();
     }
 
+    public UUID activeProductId(String slug) {
+        return activeProduct(slug).getId();
+    }
+
+    public boolean isActive(UUID productId) {
+        return products.findById(productId)
+                .filter(product -> product.getStatus() == ProductStatus.ACTIVE)
+                .isPresent();
+    }
+
+    public Map<UUID, ProductRef> productRefs(Set<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        return products.findAllById(ids).stream()
+                .collect(Collectors.toMap(Product::getId, ProductRef::from));
+    }
+
+    public Set<UUID> inStock(Set<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Set.of();
+        }
+        return products.findAllById(ids).stream()
+                .filter(CatalogService::isInStock)
+                .map(Product::getId)
+                .collect(Collectors.toSet());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean lockedInStock(UUID productId) {
+        variants.lockByProductIds(List.of(productId));
+        return products.findById(productId)
+                .filter(product -> product.getStatus() == ProductStatus.ACTIVE)
+                .map(CatalogService::isInStock)
+                .orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
     public CatalogStats stats() {
         return new CatalogStats(
                 products.count(),
@@ -139,6 +179,10 @@ public class CatalogService {
     private Product activeProduct(String slug) {
         return products.findBySlugAndStatus(slug, ProductStatus.ACTIVE)
                 .orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
+    private static boolean isInStock(Product product) {
+        return product.getStatus() == ProductStatus.ACTIVE && product.totalStock() > 0;
     }
 
     private static boolean hasText(String value) {
