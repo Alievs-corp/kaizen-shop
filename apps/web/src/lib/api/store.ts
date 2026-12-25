@@ -3,6 +3,7 @@ import "server-only";
 import { connection } from "next/server";
 
 import { ApiError, apiRequest } from "./client";
+import type { FaqEntry } from "./support";
 import type {
   Branch,
   Category,
@@ -116,6 +117,10 @@ export function getSimilarProducts(locale: string, slug: string) {
 
 export function getBranches(locale: string) {
   return orFallback(() => apiRequest<Branch[]>("/branches", { locale, revalidate: freshness }), []);
+}
+
+export function getFaq(locale: string) {
+  return orFallback(() => apiRequest<FaqEntry[]>("/support/faq", { locale, revalidate: freshness }), []);
 }
 
 export function getSettings(locale: string) {

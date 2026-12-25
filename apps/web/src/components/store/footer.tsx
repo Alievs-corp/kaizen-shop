@@ -1,4 +1,4 @@
-import { Call, Location, MessageQuestion, Sms } from "iconsax-reactjs";
+import { Call, Location, MessageQuestion, Messages1, NotificationBing, Sms } from "iconsax-reactjs";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/store/logo";
@@ -85,6 +85,18 @@ export async function Footer() {
               <TransitionLink href="/contact" className="flex items-center gap-3 hover:text-sun">
                 <MessageQuestion size={20} />
                 {nav("contact")}
+              </TransitionLink>
+            </li>
+            <li>
+              <TransitionLink href="/support" className="flex items-center gap-3 hover:text-sun">
+                <Messages1 size={20} />
+                {nav("support")}
+              </TransitionLink>
+            </li>
+            <li>
+              <TransitionLink href="/notifications" className="flex items-center gap-3 hover:text-sun">
+                <NotificationBing size={20} />
+                {nav("notifications")}
               </TransitionLink>
             </li>
           </ul>

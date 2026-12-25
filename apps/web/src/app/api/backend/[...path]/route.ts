@@ -13,6 +13,8 @@ async function forward(request: Request, path: string[], token: string | undefin
   if (language) headers.set("Accept-Language", language);
   const idempotency = request.headers.get("idempotency-key");
   if (idempotency) headers.set("Idempotency-Key", idempotency);
+  const visitor = request.headers.get("x-forwarded-for");
+  if (visitor) headers.set("X-Forwarded-For", visitor);
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const search = new URL(request.url).search;

@@ -64,6 +64,7 @@ describe("sitemap", () => {
       "/catalog",
       "/branches",
       "/contact",
+      "/support",
       "/catalog?category=geyim",
       "/catalog?franchise=ronin",
       "/product/ronin-hoodie",
