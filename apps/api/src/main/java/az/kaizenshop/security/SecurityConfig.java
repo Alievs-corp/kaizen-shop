@@ -29,7 +29,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_READS = {
         "/categories", "/franchises", "/products", "/products/**", "/branches", "/settings",
-        "/wishlist/requests", "/reviews/store", "/reviews/store/rating"
+        "/wishlist/requests", "/reviews/store", "/reviews/store/rating", "/support/faq"
     };
 
     private static final String[] PUBLIC_ANY = {
@@ -63,7 +63,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_READS)
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/cart/quote")
+                        .requestMatchers(HttpMethod.POST, "/cart/quote", "/support/assistant")
                         .permitAll()
                         .requestMatchers("/admin/**")
                         .hasAnyRole(Role.STAFF.name(), Role.ADMIN.name())

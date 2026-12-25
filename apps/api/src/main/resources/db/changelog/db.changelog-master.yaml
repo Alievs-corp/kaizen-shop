@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-branches-settings.yaml
   - include:
       file: db/changelog/changes/006-wishlist-reviews.yaml
+  - include:
+      file: db/changelog/changes/009-support.yaml

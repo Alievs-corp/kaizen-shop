@@ -113,6 +113,20 @@ Reviews (signed in unless marked public):
 
 `OwnReview`: `{ id, product, rating, text, photos: [{ id, url }], verifiedPurchase, status, reply, createdAt }`. `authorName` is the first name and an initial, or null when the account has no name. Only approved reviews count towards `rating` and `ratingCount`. `verifiedPurchase` comes from `PurchaseHistory`, which answers no until the order module implements it.
 
+Support (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /support/faq` | public. `[{ id, question, answer }]`, active only |
+| `POST /support/assistant` | public. Body `{ question }`, data `{ topic, faq, products, branches, contacts, handover }`. `topic` is `FAQ`, `PRODUCTS`, `BRANCHES`, `CONTACTS` or `UNKNOWN`. 30 questions in 10 minutes for an account or an address |
+| `GET`, `POST /support/conversations` | page of own `{ id, status, lastMessage, lastMessageAuthor, lastMessageAt, unreadCount, createdAt }`. Body `{ text }`. 5 new ones a day |
+| `GET`, `POST /support/conversations/{id}/messages` | page of `{ id, author, text, createdAt }`, newest first. `author` is `CUSTOMER` or `STAFF`. 20 messages in 10 minutes. Somebody else's conversation answers `404` |
+| `POST /support/conversations/{id}/read` | body `{ messageId }`, the newest message the reader has seen |
+
+`AssistantProvider` only chooses where to look: an FAQ entry, words to search products by, branches or contacts. `AssistantService` reads the facts itself, so a price or stock always comes from the catalogue at that moment and no provider can write one. When nothing matches, the answer is `UNKNOWN` with `handover`. The built-in provider matches words and needs no outside service.
+
+A conversation is `OPEN` while the customer waits, `WAITING` after a staff reply and `CLOSED` when staff close it. A new customer message opens it again. Clients poll for new messages.
+
 `AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale }`.
 
 Admin (`STAFF` or `ADMIN`):
@@ -136,6 +150,11 @@ Admin (`STAFF` or `ADMIN`):
 | `GET /admin/reviews` | page of `AdminReview`. Query: `q`, `status`, `target` (`PRODUCT`, `STORE`), `rating`, `sort` (`created`, `rating`, `status`), `page`, `size` |
 | `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
 | `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
+| `GET`, `POST /admin/faq`, `PUT`, `DELETE /admin/faq/{id}` | `{ id, question, answer, keywords, sortOrder, active, updatedAt }`, question and answer in three languages |
+| `GET /admin/support/conversations` | page of `{ id, status, customer, assignee, lastMessage, lastMessageAuthor, lastMessageAt, unreadCount, createdAt }`. Query: `q`, `status`, `assignee` (`me`, `none`), `unread`, `sort` (`updated`, `created`, `status`), `page`, `size` |
+| `GET /admin/support/conversations/{id}`, `GET`, `POST .../messages`, `POST .../read` | as for the customer, with the sender. The first reply assigns an unassigned conversation to its author |
+| `PATCH /admin/support/conversations/{id}/status`, `PUT .../assignee` | body `{ status }` or `{ assigneeId }`, null to clear |
+| `GET /admin/support/staff` | `[{ id, phone, name }]` who can be assigned |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
