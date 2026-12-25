@@ -39,6 +39,9 @@ public abstract class ApiTest {
 
     private static final List<String> TABLES = List.of(
             "audit_logs",
+            "support_messages",
+            "support_conversations",
+            "faq_entries",
             "event_registrations",
             "activity_events",
             "giveaway_draws",
@@ -50,6 +53,9 @@ public abstract class ApiTest {
             "mystery_box_pool",
             "mystery_boxes",
             "notifications",
+            "broadcast_deliveries",
+            "broadcasts",
+            "notification_preferences",
             "stock_alerts",
             "product_request_votes",
             "product_requests",
@@ -83,6 +89,9 @@ public abstract class ApiTest {
     protected RecordingOtpSender otpSender;
 
     @Autowired
+    protected RecordingSmsSender smsSender;
+
+    @Autowired
     protected RecordingMediaStorage mediaStorage;
 
     @Autowired
@@ -103,6 +112,7 @@ public abstract class ApiTest {
         TABLES.forEach(table -> jdbc.update("delete from " + table));
         cache.clear();
         otpSender.clear();
+        smsSender.clear();
         mediaStorage.clear();
     }
 

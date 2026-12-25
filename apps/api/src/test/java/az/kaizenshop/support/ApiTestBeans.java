@@ -25,4 +25,10 @@ public class ApiTestBeans {
     public RecordingOtpSender recordingOtpSender() {
         return new RecordingOtpSender();
     }
+
+    @Bean
+    @Primary
+    public RecordingSmsSender recordingSmsSender() {
+        return new RecordingSmsSender();
+    }
 }

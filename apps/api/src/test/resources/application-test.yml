@@ -9,3 +9,8 @@ app:
     secret: test-only-secret-test-only-secret-0123456789
   admin:
     phone:
+  sms:
+    api-key:
+    sender:
+  broadcasts:
+    worker: false

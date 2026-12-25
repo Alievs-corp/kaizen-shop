@@ -12,6 +12,7 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
@@ -86,6 +87,26 @@ public final class ProductSpecifications {
                     cb.desc(root.get("popularity")),
                     cb.desc(root.get("createdAt")),
                     cb.asc(root.get("id")));
+
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+    }
+
+    public static Specification<Product> named(Collection<String> words) {
+        return (root, query, cb) -> {
+            Join<Product, Franchise> franchise = root.join("franchise", JoinType.LEFT);
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
+            for (String word : words) {
+                String pattern = "%" + escape(fold(word)) + "%";
+                List<Predicate> names = new ArrayList<>();
+                for (String language : LocalizedText.LANGUAGES) {
+                    names.add(like(cb, root.get("name").get(language), pattern));
+                    names.add(like(cb, root.get("category").get("name").get(language), pattern));
+                    names.add(like(cb, franchise.get("name").get(language), pattern));
+                }
+                predicates.add(cb.or(names.toArray(Predicate[]::new)));
+            }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
     }

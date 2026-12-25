@@ -45,6 +45,10 @@ export const adminApi = createApi({
     "News",
     "ProductRequest",
     "Review",
+    "Conversation",
+    "ConversationMessage",
+    "Faq",
+    "Broadcast",
   ],
   endpoints: () => ({}),
 });

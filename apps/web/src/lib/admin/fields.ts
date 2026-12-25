@@ -68,6 +68,8 @@ const serverMessages: Record<string, string> = {
   "Choose the winners": "Qalibləri seçin",
   "Too many winners": "Mükafat sayından çox qalib seçilib",
   "Entry not found": "İştirakçı tapılmadı",
+  "Write a title": "Başlığı yazın",
+  "An SMS can have 300 characters at most": "SMS ən çox 300 simvol ola bilər",
 };
 
 const rangeMessage = /^(Price|Stock) out of range for (.+)$/;

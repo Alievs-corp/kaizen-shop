@@ -67,6 +67,7 @@ describe("sitemap", () => {
       "/mystery-box",
       "/branches",
       "/contact",
+      "/support",
       "/catalog?category=geyim",
       "/catalog?franchise=ronin",
       "/product/ronin-hoodie",

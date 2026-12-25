@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -131,6 +132,16 @@ public class CatalogService {
 
     public Set<UUID> activeProductIds(Collection<UUID> ids) {
         return ids.isEmpty() ? Set.of() : Set.copyOf(products.findIds(ids, ProductStatus.ACTIVE));
+    }
+
+    public List<ProductDetail> named(Collection<String> words, int limit) {
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        Sort order = Sort.by(Sort.Order.desc("popularity"), Sort.Order.asc("slug"));
+        return products.findAll(ProductSpecifications.named(words), PageRequest.of(0, limit, order)).stream()
+                .map(ProductDetail::from)
+                .toList();
     }
 
     public ProductDetail product(String slug) {

@@ -8,7 +8,10 @@ import {
   Gift,
   Heart,
   MagicStar,
+  MessageQuestion,
+  Messages1,
   Note,
+  NotificationBing,
   Setting2,
   Star1,
   type Icon,
@@ -56,7 +59,14 @@ export const navigation: NavGroup[] = [
       { title: "Tədbirlər", href: "/admin/events", icon: Calendar },
       { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift },
       { title: "Xəbərlər", href: "/admin/news", icon: Note },
-      moduleItem(pendingModules.notifications),
+      { title: "Bildirişlər", href: "/admin/notifications", icon: NotificationBing },
+    ],
+  },
+  {
+    label: "Dəstək",
+    items: [
+      { title: "Yazışmalar", href: "/admin/support", icon: Messages1 },
+      { title: "Suallar", href: "/admin/faq", icon: MessageQuestion },
     ],
   },
   {
@@ -88,12 +98,17 @@ export function findNavItem(pathname: string): { item: NavItem; group: string | 
   return null;
 }
 
+const detailLabels: Record<string, string> = {
+  "/admin/support": "Yazışma",
+  "/admin/notifications": "Bildiriş",
+};
+
 export function crumbsFor(pathname: string): Crumb[] {
   const match = findNavItem(pathname);
   if (!match) return [{ label: "İdarə paneli", href: "/admin" }, { label: "Tapılmadı" }];
   const crumbs: Crumb[] = match.group ? [{ label: match.group }] : [];
   crumbs.push({ label: match.item.title, href: match.item.href });
   const rest = pathname.slice(match.item.href.length).split("/").filter(Boolean);
-  if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : "Redaktə" });
+  if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : (detailLabels[match.item.href] ?? "Redaktə") });
   return crumbs;
 }

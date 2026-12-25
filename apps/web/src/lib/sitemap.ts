@@ -19,6 +19,7 @@ export function sitemapPaths(
     "/mystery-box",
     "/branches",
     "/contact",
+    "/support",
     ...categories.filter(filled).map(({ slug }) => `/catalog?category=${slug}`),
     ...franchises.filter(filled).map(({ slug }) => `/catalog?franchise=${slug}`),
     ...products.map(({ slug }) => `/product/${slug}`),
