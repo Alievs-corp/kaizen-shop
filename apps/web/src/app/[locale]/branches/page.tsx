@@ -1,48 +1,46 @@
 import type { Metadata } from "next";
-import { Call, Clock, Location } from "iconsax-reactjs";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { ComingSoon } from "@/components/store/coming-soon";
-import { getBranches } from "@/lib/api/store";
+import { BranchFinder } from "@/components/store/branch-finder";
+import { JsonLd } from "@/components/store/json-ld";
+import { PageHero } from "@/components/store/page-hero";
+import { TransitionLink } from "@/components/store/transition-link";
+import { getBranches, getSettings } from "@/lib/api/store";
+import { pageMetadata } from "@/lib/seo";
+import { branchesJsonLd } from "@/lib/store-data";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/branches">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "soon.branches" });
-  return { title: t("title") };
+  const t = await getTranslations({ locale, namespace: "branches" });
+  return pageMetadata({ locale, path: "/branches", title: t("title"), description: t("description") });
 }
 
 export default async function BranchesPage({ params }: PageProps<"/[locale]/branches">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const branches = await getBranches(locale);
+  const [t, branches, settings] = await Promise.all([
+    getTranslations("branches"),
+    getBranches(locale),
+    getSettings(locale),
+  ]);
 
   return (
     <>
-      <ComingSoon page="branches" accent="mint" kana="ショップ" />
-      {branches.length > 0 && (
-        <ul className="wrap grid gap-4 py-12 md:grid-cols-2">
-          {branches.map((branch, index) => (
-            <li key={branch.id} className="reveal cel bg-paper p-5" style={{ ["--i" as string]: index }}>
-              <h2 className="display text-3xl">{branch.name}</h2>
-              <p className="mt-3 flex items-center gap-2 font-medium">
-                <Location size={18} />
-                {[branch.address, branch.city].filter(Boolean).join(", ")}
-              </p>
-              {branch.openingHours && (
-                <p className="mt-1 flex items-center gap-2 font-medium">
-                  <Clock size={18} />
-                  {branch.openingHours}
-                </p>
-              )}
-              {branch.phone && (
-                <a href={`tel:${branch.phone}`} className="mt-1 flex items-center gap-2 font-extrabold">
-                  <Call size={18} />
-                  {branch.phone}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
+      <PageHero title={t("title")} text={t("text")} kana="ショップ" accent="mint" />
+      {branches.length > 0 ? (
+        <>
+          <JsonLd data={branchesJsonLd(branches, settings, locale)} />
+          <BranchFinder branches={branches} />
+        </>
+      ) : (
+        <section className="wrap flex flex-col items-center gap-6 py-14 text-center">
+          <Image src="/brand/mascot.webp" alt="" width={320} height={650} className="h-64 w-auto object-contain" />
+          <p className="max-w-md text-lg font-bold">{t("empty")}</p>
+          <TransitionLink href="/contact" className="btn btn-sun">
+            {t("toContact")}
+          </TransitionLink>
+        </section>
       )}
     </>
   );

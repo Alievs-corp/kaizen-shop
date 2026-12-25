@@ -9,6 +9,7 @@
     "mysteryBox": "Mystery Box",
     "wishlist": "Wishlist",
     "branches": "Branches",
+    "contact": "Contact",
     "cart": "Cart",
     "account": "Profile",
     "home": "Home",
@@ -22,7 +23,14 @@
     "subtitle": "Figures, apparel, manga and accessories. Shop, collect bonuses and join Kaizen community meetups.",
     "shop": "Browse the catalogue",
     "box": "See the Mystery Box",
-    "ribbon": ["New arrivals", "Mystery Box", "Bonus points", "Movie nights", "Giveaways", "Meetups"],
+    "ribbon": [
+      "New arrivals",
+      "Mystery Box",
+      "Bonus points",
+      "Movie nights",
+      "Giveaways",
+      "Meetups"
+    ],
     "categories": "What are you after?",
     "newArrivals": "New arrivals",
     "popular": "Most picked",
@@ -59,6 +67,8 @@
   },
   "catalog": {
     "title": "Catalogue",
+    "description": "Figures, apparel, manga, posters and accessories. Browse by category and anime.",
+    "descriptionFor": "{name}: products, prices and stock in the Kaizen Shop catalogue.",
     "searchPlaceholder": "Figure, hoodie, manga",
     "searchButton": "Search",
     "all": "All",
@@ -128,11 +138,39 @@
     "account": {
       "title": "Profile",
       "text": "Phone sign-in, your orders, bonus balance and rank will live here."
-    },
-    "branches": {
-      "title": "Branches",
-      "text": "An interactive map is coming soon."
     }
+  },
+  "branches": {
+    "title": "Branches",
+    "text": "Find the branch near you, check its hours and get directions.",
+    "description": "Kaizen Shop branches on a map: address, opening hours, phone and directions.",
+    "show": "Show on map",
+    "showNamed": "Show on map: {name}",
+    "directions": "Directions",
+    "directionsNamed": "Directions: {name} (opens a new window)",
+    "mapLabel": "Map of branches",
+    "mapHelp": "With a keyboard: arrow keys move the map, + and − zoom, Tab goes through the branches, Enter selects one.",
+    "mapLoading": "Loading the map",
+    "mapFailed": "The map did not open. The addresses are in the list; reload the page to try again.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "selected": "Selected: {name}, {address}",
+    "empty": "The list of branches is not available right now. Write to us and we will help.",
+    "toContact": "Go to contact"
+  },
+  "contact": {
+    "title": "Contact",
+    "text": "Got a question? Write or call, whichever suits you.",
+    "description": "Contact Kaizen Shop: phone, email, address and social media.",
+    "direct": "Talk to us",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "socials": "Follow us",
+    "empty": "Contact details have not been added yet.",
+    "visit": "Visit a branch",
+    "visitText": "Addresses, opening hours and the map are on the branches page.",
+    "toBranches": "See branches"
   },
   "footer": {
     "tagline": "A store and a community for anime fans.",
