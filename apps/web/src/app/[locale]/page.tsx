@@ -1,17 +1,21 @@
+import type { Metadata } from "next";
 import { ArrowRight, Calendar, Cup, Gift, Location, TaskSquare, VideoPlay, type Icon } from "iconsax-reactjs";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Marquee } from "@/components/motion/marquee";
 import { Layer, PointerParallax } from "@/components/motion/parallax";
+import { JsonLd } from "@/components/store/json-ld";
 import { MysteryToy } from "@/components/store/mystery-toy";
 import { accentFor, ProductCard } from "@/components/store/product-card";
 import { SectionHead } from "@/components/store/section-head";
 import { SpeedLines } from "@/components/store/speed-lines";
 import { StoreImage } from "@/components/store/store-image";
 import { TransitionLink } from "@/components/store/transition-link";
-import { getBranches, getCategories, getFranchises, getProducts } from "@/lib/api/store";
+import { getBranches, getCategories, getFranchises, getProducts, getSettings } from "@/lib/api/store";
 import type { ProductSummary } from "@/lib/api/types";
+import { pageMetadata } from "@/lib/seo";
+import { siteJsonLd } from "@/lib/store-data";
 import { cn, latinNameLang } from "@/lib/utils";
 
 const ranks = [
@@ -50,16 +54,24 @@ function Ribbon({ words, tone }: { words: string[]; tone: string }) {
   );
 }
 
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  const metadata = pageMetadata({ locale, path: "/", title: t("title"), description: t("description") });
+  return { ...metadata, title: { absolute: t("title") } };
+}
+
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, categories, franchises, fresh, popular, branches] = await Promise.all([
+  const [t, categories, franchises, fresh, popular, branches, settings] = await Promise.all([
     getTranslations("home"),
     getCategories(locale),
     getFranchises(locale),
     getProducts(locale, { sort: "newest", size: 24 }),
     getProducts(locale, { sort: "popular", size: 8 }),
     getBranches(locale),
+    getSettings(locale),
   ]);
 
   const everything: ProductSummary[] = [...popular.content, ...fresh.content];
@@ -73,6 +85,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <JsonLd data={siteJsonLd(settings, locale)} />
       <section className="tint-cobalt tint-field relative overflow-hidden border-b-2 border-ink">
         <SpeedLines className="absolute inset-0 h-full w-full text-cobalt-deep" />
         <PointerParallax className="wrap relative grid items-center gap-6 pt-10 pb-0 lg:min-h-[min(44rem,calc(100vh-5rem))] lg:grid-cols-[1.15fr_1fr] lg:pt-6">
@@ -120,6 +133,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 alt=""
                 fill
                 priority
+                fetchPriority="high"
                 sizes="(min-width: 1024px) 32rem, 90vw"
                 className="rise object-contain object-bottom"
               />

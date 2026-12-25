@@ -104,6 +104,13 @@ public final class CatalogDtos {
         }
     }
 
+    public record Suggestions(List<ProductSummary> products, List<NamedRef> categories, List<NamedRef> franchises) {
+
+        static Suggestions none() {
+            return new Suggestions(List.of(), List.of(), List.of());
+        }
+    }
+
     public record AttributeResponse(String name, String value) {
 
         static AttributeResponse from(ProductAttribute attribute) {
@@ -195,6 +202,18 @@ public final class CatalogDtos {
                     product.primaryImage(),
                     Money.of(variant.getPrice()),
                     variant.getStock());
+        }
+    }
+
+    public record ProductRef(UUID id, String slug, String name, String imageUrl, boolean active) {
+
+        static ProductRef from(Product product) {
+            return new ProductRef(
+                    product.getId(),
+                    product.getSlug(),
+                    product.getName().current(),
+                    product.primaryImage(),
+                    product.getStatus() == ProductStatus.ACTIVE);
         }
     }
 

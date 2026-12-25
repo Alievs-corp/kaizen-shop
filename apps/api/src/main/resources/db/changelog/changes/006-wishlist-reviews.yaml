@@ -1,0 +1,399 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-product-requests
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: product_requests
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_product_requests
+              - column:
+                  name: author_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_product_requests_author
+                    references: users(id)
+              - column:
+                  name: name
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_key
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_product_requests_name_key
+              - column:
+                  name: link
+                  type: varchar(500)
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_product_requests_product
+                    references: products(id)
+              - column:
+                  name: vote_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: product_requests
+            indexName: idx_product_requests_status_votes
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: vote_count
+        - createIndex:
+            tableName: product_requests
+            indexName: idx_product_requests_author
+            columns:
+              - column:
+                  name: author_id
+      rollback:
+        - dropTable:
+            tableName: product_requests
+  - changeSet:
+      id: 006-product-request-votes
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: product_request_votes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_product_request_votes
+              - column:
+                  name: request_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_product_request_votes_request
+                    references: product_requests(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_product_request_votes_user
+                    references: users(id)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: product_request_votes
+            constraintName: uq_product_request_votes_request_user
+            columnNames: request_id, user_id
+        - createIndex:
+            tableName: product_request_votes
+            indexName: idx_product_request_votes_user
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: product_request_votes
+  - changeSet:
+      id: 006-stock-alerts
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: stock_alerts
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_stock_alerts
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_stock_alerts_user
+                    references: users(id)
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_stock_alerts_product
+                    references: products(id)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: stock_alerts
+            constraintName: uq_stock_alerts_user_product
+            columnNames: user_id, product_id
+        - createIndex:
+            tableName: stock_alerts
+            indexName: idx_stock_alerts_product
+            columns:
+              - column:
+                  name: product_id
+      rollback:
+        - dropTable:
+            tableName: stock_alerts
+  - changeSet:
+      id: 006-notifications
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: notifications
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_notifications
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_notifications_user
+                    references: users(id)
+              - column:
+                  name: kind
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_notifications_product
+                    references: products(id)
+              - column:
+                  name: read_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: notifications
+            indexName: idx_notifications_user_created
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: notifications
+  - changeSet:
+      id: 006-reviews
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: reviews
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_reviews
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_reviews_user
+                    references: users(id)
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_reviews_product
+                    references: products(id)
+              - column:
+                  name: target_key
+                  type: varchar(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text
+                  type: varchar(2000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: verified_purchase
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revision
+                  type: int
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reply_text
+                  type: varchar(2000)
+              - column:
+                  name: replied_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: reviews
+            constraintName: uq_reviews_user_target
+            columnNames: user_id, target_key
+        - createIndex:
+            tableName: reviews
+            indexName: idx_reviews_target_status_created
+            columns:
+              - column:
+                  name: target_key
+              - column:
+                  name: status
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: reviews
+            indexName: idx_reviews_status_created
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: reviews
+  - changeSet:
+      id: 006-review-photos
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: review_photos
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_review_photos
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_review_photos_user
+                    references: users(id)
+              - column:
+                  name: review_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_review_photos_review
+                    references: reviews(id)
+              - column:
+                  name: position
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: review_photos
+            indexName: idx_review_photos_review
+            columns:
+              - column:
+                  name: review_id
+      rollback:
+        - dropTable:
+            tableName: review_photos

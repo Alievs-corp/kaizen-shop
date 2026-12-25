@@ -15,6 +15,7 @@ import type {
 } from "./types";
 
 const freshness = 60;
+const sitemapFreshness = 3600;
 
 export type ProductQuery = {
   q?: string;
@@ -74,6 +75,19 @@ export function getProducts(locale: string, query: ProductQuery = {}) {
     () => apiRequest<Page<ProductSummary>>(`/products${toSearch(query)}`, { locale, revalidate: freshness }),
     emptyPage,
   );
+}
+
+export async function getSitemapSource(locale: string) {
+  const load = (page: number) =>
+    apiRequest<Page<ProductSummary>>(`/products${toSearch({ page, size: 100 })}`, { locale, revalidate: sitemapFreshness });
+  const [categories, franchises, first] = await Promise.all([
+    apiRequest<Category[]>("/categories", { locale, revalidate: sitemapFreshness }),
+    apiRequest<Franchise[]>("/franchises", { locale, revalidate: sitemapFreshness }),
+    load(0),
+  ]);
+  const products = [...first.content];
+  for (let page = 1; page < first.totalPages; page++) products.push(...(await load(page)).content);
+  return { categories, franchises, products };
 }
 
 export async function getProduct(locale: string, slug: string): Promise<ProductDetail | null> {

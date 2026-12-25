@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { ArrowLeft2, ArrowRight2, SearchNormal1 } from "iconsax-reactjs";
+import { ArrowLeft2, ArrowRight2 } from "iconsax-reactjs";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { PriceFilter } from "@/components/store/price-filter";
 import { ProductCard } from "@/components/store/product-card";
+import { SearchBox } from "@/components/store/search-box";
 import { Link } from "@/i18n/navigation";
 import { getCategories, getFranchises, getProducts } from "@/lib/api/store";
 import type { ProductSort } from "@/lib/api/types";
 import { catalogHref, readCatalogFilters } from "@/lib/catalog-filters";
+import { catalogCanonicalPath, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const sorts: { value: ProductSort; key: "newest" | "popular" | "priceAsc" | "priceDesc" }[] = [
@@ -17,10 +20,28 @@ const sorts: { value: ProductSort; key: "newest" | "popular" | "priceAsc" | "pri
   { value: "price_desc", key: "priceDesc" },
 ];
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/catalog">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/catalog">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "catalog" });
-  return { title: t("title") };
+  const filters = readCatalogFilters(await searchParams);
+  const [t, categories, franchises] = await Promise.all([
+    getTranslations({ locale, namespace: "catalog" }),
+    getCategories(locale),
+    getFranchises(locale),
+  ]);
+  const names = [
+    categories.find((category) => category.slug === filters.category)?.name,
+    franchises.find((franchise) => franchise.slug === filters.franchise)?.name,
+  ].filter((name) => name !== undefined);
+  const metadata = pageMetadata({
+    locale,
+    path: catalogCanonicalPath(filters),
+    title: names.length > 0 ? names.join(", ") : t("title"),
+    description: names.length > 0 ? t("descriptionFor", { name: names.join(", ") }) : t("description"),
+  });
+  return filters.q ? { ...metadata, robots: { index: false } } : metadata;
 }
 
 export default async function CatalogPage({ params, searchParams }: PageProps<"/[locale]/catalog">) {
@@ -43,36 +64,16 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <section className={cn(`tint-${tint} tint-field relative overflow-hidden border-b-2 border-ink`)}>
-        <span aria-hidden className="shade" />
-        <div aria-hidden className="halftone absolute inset-y-0 right-0 w-2/5 opacity-30" />
+      <section className={cn(`tint-${tint} tint-field relative z-10 border-b-2 border-ink`)}>
+        <div aria-hidden className="absolute inset-0 overflow-hidden">
+          <span className="shade" />
+          <div className="halftone absolute inset-y-0 right-0 w-2/5 opacity-30" />
+        </div>
         <div className="wrap relative py-10 sm:py-14">
           <h1 key={active?.slug ?? "all"} className="rise display text-6xl sm:text-8xl">
             {active?.name ?? t("title")}
           </h1>
-          <form action="" className="mt-6 flex max-w-xl gap-3" role="search">
-            {filters.category && <input type="hidden" name="category" value={filters.category} />}
-            {filters.franchise && <input type="hidden" name="franchise" value={filters.franchise} />}
-            {filters.sort !== "newest" && <input type="hidden" name="sort" value={filters.sort} />}
-            {filters.inStock && <input type="hidden" name="inStock" value="true" />}
-            <label className="sr-only" htmlFor="catalog-search">
-              {t("searchPlaceholder")}
-            </label>
-            <input
-              id="catalog-search"
-              name="q"
-              type="search"
-              defaultValue={filters.q}
-              key={filters.q}
-              placeholder={t("searchPlaceholder")}
-              autoFocus={query.focus === "search"}
-              className="field text-ink"
-            />
-            <button type="submit" className="btn btn-sun shrink-0 px-5" aria-label={t("searchButton")}>
-              <SearchNormal1 size={20} />
-              <span className="max-sm:hidden">{t("searchButton")}</span>
-            </button>
-          </form>
+          <SearchBox key={`${filters.q}-${query.focus}`} filters={filters} autoFocus={query.focus === "search"} />
         </div>
       </section>
 
@@ -104,6 +105,10 @@ export default async function CatalogPage({ params, searchParams }: PageProps<"/
               </div>
             </div>
           ))}
+          <div className="flex items-center gap-3">
+            <span className="w-20 shrink-0 text-xs font-extrabold text-ink-soft uppercase">{t("price")}</span>
+            <PriceFilter filters={filters} />
+          </div>
           <div className="flex items-center gap-3">
             <span className="w-20 shrink-0 text-xs font-extrabold text-ink-soft uppercase">{t("sort")}</span>
             <div className="flex gap-2 overflow-x-auto py-1">

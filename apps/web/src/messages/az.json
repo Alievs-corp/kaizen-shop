@@ -9,12 +9,14 @@
     "mysteryBox": "Mystery Box",
     "wishlist": "İstək siyahısı",
     "branches": "Filiallar",
+    "contact": "Əlaqə",
     "cart": "Səbət",
     "account": "Profil",
     "home": "Ana",
     "search": "Axtarış",
     "language": "Dil",
-    "skip": "Əsas məzmuna keç"
+    "skip": "Əsas məzmuna keç",
+    "favourites": "Seçilmişlər"
   },
   "home": {
     "eyebrow": "Anime mağazası",
@@ -22,7 +24,14 @@
     "subtitle": "Fiqurlar, geyim, manqa və aksesuarlar. Alış-veriş et, bonus topla, Kaizen icmasının görüşlərinə qoşul.",
     "shop": "Kataloqa keç",
     "box": "Mystery Box-a bax",
-    "ribbon": ["Yeni gələnlər", "Mystery Box", "Bonus xalları", "Film gecələri", "Çəkilişlər", "Görüşlər"],
+    "ribbon": [
+      "Yeni gələnlər",
+      "Mystery Box",
+      "Bonus xalları",
+      "Film gecələri",
+      "Çəkilişlər",
+      "Görüşlər"
+    ],
     "categories": "Nə axtarırsan?",
     "newArrivals": "Yeni gələnlər",
     "popular": "Ən çox seçilənlər",
@@ -59,6 +68,8 @@
   },
   "catalog": {
     "title": "Kataloq",
+    "description": "Fiqurlar, geyim, manqa, poster və aksesuarlar. Kateqoriya və anime üzrə seç.",
+    "descriptionFor": "{name}: Kaizen Shop kataloqundakı məhsullar, qiymətlər və stok.",
     "searchPlaceholder": "Fiqur, hudi, manqa axtar",
     "searchButton": "Axtar",
     "all": "Hamısı",
@@ -75,7 +86,16 @@
     "reset": "Filtrləri sıfırla",
     "previous": "Əvvəlki",
     "next": "Növbəti",
-    "page": "Səhifə {page} / {total}"
+    "page": "Səhifə {page} / {total}",
+    "suggestions": "Axtarış təklifləri",
+    "price": "Qiymət",
+    "priceFrom": "Min ₼",
+    "priceTo": "Maks ₼",
+    "priceFromLabel": "Minimum qiymət, manat",
+    "priceToLabel": "Maksimum qiymət, manat",
+    "priceHint": "Rəqəm yaz, məsələn 49.90",
+    "priceApply": "Tətbiq et",
+    "priceClear": "Qiymət filtrini sil"
   },
   "product": {
     "new": "Yeni",
@@ -94,7 +114,15 @@
     "details": "Xüsusiyyətlər",
     "similar": "Bunlara da bax",
     "sku": "Kod",
-    "openCart": "Səbətə keç"
+    "openCart": "Səbətə keç",
+    "share": "Paylaş",
+    "linkCopied": "Link kopyalandı",
+    "linkFailed": "Linki ünvan sətrindən kopyala",
+    "openZoom": "Şəkli böyüt: {name}",
+    "zoom": "Yaxınlaşdır",
+    "close": "Bağla",
+    "previousImage": "Əvvəlki şəkil",
+    "nextImage": "Növbəti şəkil"
   },
   "cart": {
     "title": "Səbətin",
@@ -109,6 +137,22 @@
     "error": "Səbəti hesablamaq alınmadı. Bir az sonra yenidən yoxla.",
     "retry": "Yenidən yoxla",
     "capped": "Stokda yalnız bu qədər var"
+  },
+  "favourites": {
+    "title": "Seçilmişlər",
+    "save": "Bəyən",
+    "open": "Seçilmişlərə keç",
+    "empty": "Hələ heç nə seçməmisən",
+    "emptyText": "Məhsul səhifəsində ürəyə toxun, burada saxlanacaq.",
+    "toCatalog": "Kataloqa keç",
+    "remove": "Sil",
+    "removeNamed": "Seçilmişlərdən sil: {name}",
+    "error": "Seçilmişləri yükləmək alınmadı. Bir az sonra yenidən yoxla.",
+    "retry": "Yenidən yoxla",
+    "missing": "Satışda olmayan məhsul: {count}",
+    "clearMissing": "Siyahıdan sil",
+    "failed": "Yadda saxlamaq alınmadı. Yenidən yoxla.",
+    "full": "Siyahıda ən çox 100 məhsul ola bilər. Əvvəl birini sil."
   },
   "soon": {
     "badge": "Tezliklə",
@@ -128,11 +172,39 @@
     "account": {
       "title": "Profil",
       "text": "Telefon nömrəsi ilə giriş, sifarişlər, bonus balansı və rütbən burada olacaq."
-    },
-    "branches": {
-      "title": "Filiallar",
-      "text": "İnteraktiv xəritə tezliklə əlavə olunacaq."
     }
+  },
+  "branches": {
+    "title": "Filiallar",
+    "text": "Sənə yaxın filialı tap, iş saatlarına bax və yol tarifi al.",
+    "description": "Kaizen Shop filialları xəritədə: ünvan, iş saatları, telefon və yol tarifi.",
+    "show": "Xəritədə göstər",
+    "showNamed": "Xəritədə göstər: {name}",
+    "directions": "Yol tarifi",
+    "directionsNamed": "Yol tarifi: {name} (yeni pəncərədə)",
+    "mapLabel": "Filialların xəritəsi",
+    "mapHelp": "Klaviatura ilə: ox düymələri xəritəni hərəkət etdirir, + və − yaxınlaşdırıb uzaqlaşdırır, Tab filialları gəzir, Enter seçir.",
+    "mapLoading": "Xəritə yüklənir",
+    "mapFailed": "Xəritə açılmadı. Ünvanlar siyahıdadır, səhifəni yeniləyib yenidən yoxla.",
+    "zoomIn": "Yaxınlaşdır",
+    "zoomOut": "Uzaqlaşdır",
+    "selected": "Seçildi: {name}, {address}",
+    "empty": "Filialların siyahısı hazırda görünmür. Bizə yaz, kömək edək.",
+    "toContact": "Əlaqə səhifəsinə keç"
+  },
+  "contact": {
+    "title": "Əlaqə",
+    "text": "Sualın var? Sənə rahat olan yolla yaz və ya zəng et.",
+    "description": "Kaizen Shop ilə əlaqə: telefon, e-poçt, ünvan və sosial şəbəkələr.",
+    "direct": "Bizimlə danış",
+    "phone": "Telefon",
+    "email": "E-poçt",
+    "address": "Ünvan",
+    "socials": "Bizi izlə",
+    "empty": "Əlaqə məlumatları hələ əlavə olunmayıb.",
+    "visit": "Filiala gəl",
+    "visitText": "Ünvanlar, iş saatları və xəritə filiallar səhifəsindədir.",
+    "toBranches": "Filiallara bax"
   },
   "footer": {
     "tagline": "Anime sevənlər üçün mağaza və icma.",

@@ -2,6 +2,7 @@ package az.kaizenshop.catalog.admin;
 
 import az.kaizenshop.audit.AuditService;
 import az.kaizenshop.catalog.Product;
+import az.kaizenshop.catalog.ProductChanged;
 import az.kaizenshop.catalog.ProductRepository;
 import az.kaizenshop.catalog.ProductVariant;
 import az.kaizenshop.catalog.ProductVariantRepository;
@@ -16,9 +17,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,13 +35,19 @@ public class AdminProductBulkService {
     private final ProductRepository products;
     private final ProductVariantRepository variants;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public AdminProductBulkService(
-            ProductRepository products, ProductVariantRepository variants, AuditService audit, Clock clock) {
+            ProductRepository products,
+            ProductVariantRepository variants,
+            AuditService audit,
+            ApplicationEventPublisher events,
+            Clock clock) {
         this.products = products;
         this.variants = variants;
         this.audit = audit;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -75,6 +84,7 @@ public class AdminProductBulkService {
                     before.get(product.getId()),
                     AdminProductDetail.from(product));
         }
+        events.publishEvent(new ProductChanged(Set.copyOf(before.keySet())));
         return new AdminProductBulkResult(selected.size(), locked.size());
     }
 

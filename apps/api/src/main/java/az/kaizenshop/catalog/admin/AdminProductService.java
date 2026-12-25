@@ -8,6 +8,7 @@ import az.kaizenshop.catalog.Franchise;
 import az.kaizenshop.catalog.FranchiseRepository;
 import az.kaizenshop.catalog.Product;
 import az.kaizenshop.catalog.ProductAttribute;
+import az.kaizenshop.catalog.ProductChanged;
 import az.kaizenshop.catalog.ProductFilter;
 import az.kaizenshop.catalog.ProductRepository;
 import az.kaizenshop.catalog.ProductSpecifications;
@@ -32,6 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -50,6 +52,7 @@ public class AdminProductService {
     private final ProductRepository products;
     private final ProductVariantRepository variants;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public AdminProductService(
@@ -58,12 +61,14 @@ public class AdminProductService {
             ProductRepository products,
             ProductVariantRepository variants,
             AuditService audit,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.categories = categories;
         this.franchises = franchises;
         this.products = products;
         this.variants = variants;
         this.audit = audit;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -78,7 +83,7 @@ public class AdminProductService {
             }
             categoryIds = new CategoryTree(categories.findAll()).withDescendants(category.getId());
         }
-        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, status);
+        ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, null, status);
         Specification<Product> specification =
                 ProductSpecifications.matching(filter).and(AdminProductSort.parse(sort).ordering());
         PageRequest pageable = PageResponse.request(page, size, Sort.unsorted());
@@ -112,11 +117,13 @@ public class AdminProductService {
         products.flush();
         AdminProductDetail after = AdminProductDetail.from(product);
         audit.record("PRODUCT_UPDATE", ENTITY, id, before, after);
+        events.publishEvent(new ProductChanged(Set.of(id)));
         return after;
     }
 
     @Transactional
     public AdminProductDetail changeStatus(UUID id, ProductStatus status) {
+        variants.lockByProductIds(List.of(id));
         Product product = find(id);
         AdminProductDetail before = AdminProductDetail.from(product);
         product.setStatus(status);
@@ -124,6 +131,7 @@ public class AdminProductService {
         products.flush();
         AdminProductDetail after = AdminProductDetail.from(product);
         audit.record("PRODUCT_STATUS", ENTITY, id, before, after);
+        events.publishEvent(new ProductChanged(Set.of(id)));
         return after;
     }
 

@@ -1,8 +1,9 @@
-import { Call, Instagram, Location, Music, Send2, Sms, Whatsapp, Youtube } from "iconsax-reactjs";
+import { Call, Location, MessageQuestion, Sms } from "iconsax-reactjs";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/store/logo";
 import { primaryNav } from "@/components/store/nav";
+import { socialLinks } from "@/components/store/socials";
 import { TransitionLink } from "@/components/store/transition-link";
 import { getSettings } from "@/lib/api/store";
 
@@ -13,13 +14,7 @@ export async function Footer() {
     getLocale(),
   ]);
   const settings = await getSettings(locale);
-  const socials = [
-    { href: settings.instagramUrl, label: "Instagram", icon: Instagram },
-    { href: settings.tiktokUrl, label: "TikTok", icon: Music },
-    { href: settings.youtubeUrl, label: "YouTube", icon: Youtube },
-    { href: settings.telegramUrl, label: "Telegram", icon: Send2 },
-    { href: settings.whatsappUrl, label: "WhatsApp", icon: Whatsapp },
-  ].filter((social) => social.href);
+  const socials = socialLinks(settings);
 
   return (
     <footer className="relative overflow-hidden bg-ink pb-24 text-paper lg:pb-0">
@@ -53,6 +48,11 @@ export async function Footer() {
                 </TransitionLink>
               </li>
             ))}
+            <li>
+              <TransitionLink href="/favourites" className="font-bold hover:text-sun">
+                {nav("favourites")}
+              </TransitionLink>
+            </li>
           </ul>
         </div>
         <div>
@@ -84,6 +84,12 @@ export async function Footer() {
               <TransitionLink href="/branches" className="flex items-center gap-3 hover:text-sun">
                 <Location size={20} />
                 {nav("branches")}
+              </TransitionLink>
+            </li>
+            <li>
+              <TransitionLink href="/contact" className="flex items-center gap-3 hover:text-sun">
+                <MessageQuestion size={20} />
+                {nav("contact")}
               </TransitionLink>
             </li>
           </ul>
