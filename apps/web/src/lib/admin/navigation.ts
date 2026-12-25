@@ -5,9 +5,11 @@ import {
   Category2,
   Element4,
   Gift,
+  Heart,
   MagicStar,
   Note,
   Setting2,
+  Star1,
   type Icon,
 } from "iconsax-reactjs";
 
@@ -46,7 +48,8 @@ export const navigation: NavGroup[] = [
   {
     label: "İcma",
     items: [
-      ...[pendingModules.wishlist, pendingModules.reviews].map(moduleItem),
+      { title: "İstək siyahısı", href: "/admin/wishlist", icon: Heart },
+      { title: "Rəylər", href: "/admin/reviews", icon: Star1 },
       { title: "Tədbirlər", href: "/admin/events", icon: Calendar },
       { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift },
       { title: "Xəbərlər", href: "/admin/news", icon: Note },

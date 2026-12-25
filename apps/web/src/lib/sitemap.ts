@@ -14,6 +14,7 @@ export function sitemapPaths(
   return [
     "/",
     "/catalog",
+    "/wishlist",
     "/branches",
     "/contact",
     ...categories.filter(filled).map(({ slug }) => `/catalog?category=${slug}`),

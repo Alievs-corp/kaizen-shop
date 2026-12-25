@@ -19,7 +19,7 @@ import {
   RowVertical,
   SearchNormal1,
 } from "iconsax-reactjs";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -110,6 +110,13 @@ export function DataTable<Row extends RowData>({
   });
 
   const { pageIndex, pageSize } = list.pagination;
+  const { setPagination } = list;
+  const beyondEnd = !loading && !fetching && rows.length === 0 && rowCount > 0 && pageIndex > 0;
+
+  useEffect(() => {
+    if (beyondEnd) setPagination((previous) => ({ ...previous, pageIndex: Math.ceil(rowCount / pageSize) - 1 }));
+  }, [beyondEnd, setPagination, rowCount, pageSize]);
+
   const pageCount = Math.max(1, Math.ceil(rowCount / pageSize));
   const from = rowCount === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(rowCount, (pageIndex + 1) * pageSize);

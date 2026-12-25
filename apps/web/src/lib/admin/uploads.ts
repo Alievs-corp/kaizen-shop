@@ -1,8 +1,8 @@
+import { imageTypes, maxImageBytes } from "@/lib/media";
+
 import { isAdminApiError } from "./api/errors";
 
-export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
-
-export const maxImageBytes = 8 * 1024 * 1024;
+export { imageTypes, maxImageBytes };
 
 export function rejectImage(file: { name: string; type: string; size: number }): string | null {
   if (!imageTypes.includes(file.type)) return `${file.name}: yalnız JPEG, PNG və WebP qəbul olunur.`;
