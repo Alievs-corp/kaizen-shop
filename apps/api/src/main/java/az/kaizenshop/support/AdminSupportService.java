@@ -201,7 +201,7 @@ public class AdminSupportService {
                         .select(cb.literal(1))
                         .where(
                                 cb.equal(message.get("conversationId"), root.get("id")),
-                                cb.like(SearchText.folded(cb, message.get("text")), SearchText.contains(query)));
+                                SearchText.matches(cb, message.get("text"), query));
                 Predicate text = cb.exists(mentioned);
                 predicates.add(customers.isEmpty() ? text : cb.or(text, root.get("userId").in(customers)));
             }

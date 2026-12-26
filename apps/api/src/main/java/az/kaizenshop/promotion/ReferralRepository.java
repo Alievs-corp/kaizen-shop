@@ -14,16 +14,17 @@ public interface ReferralRepository extends JpaRepository<Referral, UUID> {
 
     long countByReferrerId(UUID referrerId);
 
-    long countByReferrerIdAndRewardedAtIsNotNull(UUID referrerId);
+    long countByReferrerIdAndRewardedAtIsNotNullAndReversedAtIsNull(UUID referrerId);
 
     @Modifying
     @Query(
-            value = "insert into referrals (id, referrer_id, referee_id, created_at, updated_at) "
-                    + "values (:id, :referrerId, :refereeId, :at, :at) on conflict do nothing",
+            value = "insert into referrals (id, referrer_id, referee_id, pair, created_at, updated_at) "
+                    + "values (:id, :referrerId, :refereeId, :pair, :at, :at) on conflict do nothing",
             nativeQuery = true)
     int insertIfAbsent(
             @Param("id") UUID id,
             @Param("referrerId") UUID referrerId,
             @Param("refereeId") UUID refereeId,
+            @Param("pair") String pair,
             @Param("at") Instant at);
 }

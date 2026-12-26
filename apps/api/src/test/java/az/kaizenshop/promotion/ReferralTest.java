@@ -76,6 +76,23 @@ class ReferralTest extends PromotionTest {
 
         assertThat(balance(referrer)).isEqualTo("0.00");
         assertThat(balance(referee)).isEqualTo("0.00");
+        mvc.perform(by(referrer, get("/me/referral")))
+                .andExpect(jsonPath("$.data.invited").value(1))
+                .andExpect(jsonPath("$.data.rewarded").value(0));
+    }
+
+    @Test
+    void twoCustomersCannotInviteEachOtherAtTheSameMoment() throws Exception {
+        User first = customer(1);
+        User second = customer(2);
+        String firstCode = codeOf(first);
+        String secondCode = codeOf(second);
+
+        List<Integer> results =
+                together(List.of(() -> accept(first, secondCode), () -> accept(second, firstCode)));
+
+        assertThat(results).containsExactlyInAnyOrder(200, 409);
+        assertThat(count("referrals")).isEqualTo(1);
     }
 
     @Test
