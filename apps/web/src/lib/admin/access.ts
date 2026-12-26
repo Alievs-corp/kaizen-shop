@@ -11,7 +11,7 @@ export const permissionLabels: Record<Permission, { label: string; hint: string 
   ACTIVITY: { label: "Tədbirlər", hint: "Tədbirlər, çəkilişlər, bonus tapşırıqlarının cavabları və xəbərlər" },
   BROADCASTS: { label: "Bildirişlər", hint: "SMS və sayt bildirişlərinin göndərilməsi" },
   SUPPORT: { label: "Dəstək", hint: "Müştərilərlə yazışma və hazır suallar" },
-  LOYALTY: { label: "Bonus və kampaniyalar", hint: "Bonus balanslarına, kampaniyalara, promo kodlara və sertifikatlara baxmaq" },
+  LOYALTY: { label: "Bonus və kampaniyalar", hint: "Bonus qaydalarına, balanslara, kampaniyalara, promo kodlara və sertifikatlara baxmaq" },
   BRANCHES: { label: "Filiallar", hint: "Filialların ünvanı, əlaqəsi və iş saatları" },
 };
 

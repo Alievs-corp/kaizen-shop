@@ -44,3 +44,15 @@ export const visibilityOptions: { value: Visibility; label: string }[] = [
   { value: "active", label: "Aktiv" },
   { value: "hidden", label: "Gizli" },
 ];
+
+export type PagedQuery = { q: string; sort: { id: string; desc: boolean } | null; page: number; size: number };
+
+export function pagedParams({ q, sort, page, size }: PagedQuery, columns: Record<string, string>) {
+  const column = sort && Object.hasOwn(columns, sort.id) ? columns[sort.id] : undefined;
+  return {
+    page,
+    size,
+    ...(q ? { q } : {}),
+    ...(column ? { sort: `${column}_${sort?.desc ? "desc" : "asc"}` } : {}),
+  };
+}

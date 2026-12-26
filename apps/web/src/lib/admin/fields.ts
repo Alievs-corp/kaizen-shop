@@ -56,7 +56,7 @@ const serverMessages: Record<string, string> = {
   "Must not be negative": "Mənfi ola bilməz",
   "Must not be below the number sold": "Limit artıq satılan qutuların sayından az ola bilməz",
   "The same item is listed twice": "Eyni məhsul iki dəfə əlavə olunub",
-  "Item not found": "Məhsullardan biri artıq mövcud deyil, onu siyahıdan silin",
+  "Item not found": "Seçilənlərdən biri artıq mövcud deyil, onu siyahıdan silin",
   "The pool is smaller than the item count": "Aktiv qutunun hovuzunda ən azı qutudakı məhsul sayı qədər məhsul olmalıdır",
   "Must be after the start": "Bitmə vaxtı başlama vaxtından sonra olmalıdır",
   "Must not be after the start": "Qeydiyyat tədbir başlayandan gec bağlana bilməz",
@@ -77,6 +77,17 @@ const serverMessages: Record<string, string> = {
   "The bonus programme is switched off": "Bonus proqramı söndürülüb, təsdiq etmək üçün əvvəlcə onu işə salın",
   "Write the reason": "Səbəbi yazın",
   "Write a title": "Başlığı yazın",
+  "Each rank needs a higher threshold than the one before": "Hər rütbənin həddi əvvəlkindən böyük olmalıdır",
+  "The same rank is listed twice": "Eyni rütbə iki dəfə göndərilib. Səhifəni yeniləyin.",
+  "Must not be zero": "0 ola bilməz",
+  "The customer has fewer bonuses": "Müştərinin balansında bu qədər bonus yoxdur",
+  "A percentage cannot be above 100": "Faiz 100-dən çox ola bilməz",
+  "Choose what the campaign covers": "Kampaniyanın nəyə aid olduğunu seçin",
+  "This code is already in use": "Bu kod artıq var, başqa kod yazın",
+  "Customer not found": "Müştəri tapılmadı",
+  "Must be in the future": "Gələcək vaxt seçin",
+  "This certificate was already issued":
+    "Bu sertifikat artıq yaradılıb, amma kodu bu səhifəyə çatmayıb. Siyahıda onu söndürün və yenisini yaradın.",
   "An SMS can have 300 characters at most": "SMS ən çox 300 simvol ola bilər",
 };
 

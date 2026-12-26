@@ -1,7 +1,5 @@
 import {
   Chart2,
-  DiscountShape,
-  Medal,
   Shop,
   ShoppingBag,
   type Icon,
@@ -25,23 +23,6 @@ export const pendingModules = {
       "Çatdırılma və filialdan götürmə",
       "Ödəniş vəziyyəti və geri qaytarmalar",
     ],
-  },
-  loyalty: {
-    slug: "loyalty",
-    title: "Bonus sistemi",
-    icon: Medal,
-    manages: [
-      "Bonus qazanma qaydaları",
-      "Səviyyələr və üstünlükləri",
-      "Bonus hərəkətləri jurnalı",
-      "Fərdi təkliflər",
-    ],
-  },
-  campaigns: {
-    slug: "campaigns",
-    title: "Kampaniyalar",
-    icon: DiscountShape,
-    manages: ["Endirim kampaniyaları", "Promo kodlar", "Hədiyyə sertifikatları", "Referal proqramı"],
   },
   sellers: {
     slug: "sellers",
