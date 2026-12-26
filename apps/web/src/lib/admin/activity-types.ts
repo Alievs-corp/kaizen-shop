@@ -62,10 +62,11 @@ export type AdminQuest = QuestFacts & {
   description: LocalizedText;
   approvedCount: number;
   pendingCount: number;
+  revision: number;
   updatedAt: string;
 };
 
-export type QuestPayload = QuestFacts & { title: LocalizedInput; description: LocalizedInput };
+export type QuestPayload = QuestFacts & { title: LocalizedInput; description: LocalizedInput; revision?: number };
 
 export type AdminSubmission = {
   id: string;

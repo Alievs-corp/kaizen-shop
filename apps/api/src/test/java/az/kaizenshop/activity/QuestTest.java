@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import az.kaizenshop.loyalty.LoyaltyService;
 import az.kaizenshop.security.Role;
 import az.kaizenshop.user.User;
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -160,7 +161,7 @@ class QuestTest extends ActivityTest {
         UUID quest = id(create(QUESTS, quest("5", null)));
         User user = customer(1);
         submit(user, "Done");
-        data(as(Role.ADMIN, body(put(QUESTS + "/" + quest), quest("1", null))), 200);
+        data(as(Role.ADMIN, body(put(QUESTS + "/" + quest), changed("1", null, 0))), 200);
 
         data(decision(quest, only(quest), "APPROVED", null), 200);
 
@@ -208,6 +209,10 @@ class QuestTest extends ActivityTest {
         assertThat(statusOf(as(Role.STAFF, delete(QUESTS + "/" + quest)))).isEqualTo(403);
         assertThat(statusOf(as(Role.STAFF, body(patch(path(quest, only(quest))), choice(only(quest), "APPROVED", null)))))
                 .isEqualTo(200);
+        assertThat(statusOf(
+                        as(Role.STAFF, body(patch(path(quest, only(quest))), choice(only(quest), "REJECTED", "Copied")))))
+                .isEqualTo(200);
+        assertThat(count("bonus_entries")).isEqualTo(2);
     }
 
     @Test
@@ -240,7 +245,7 @@ class QuestTest extends ActivityTest {
         for (JsonNode row : submissions(quest).get("content")) {
             data(decision(quest, row, "APPROVED", null), 200);
         }
-        assertThat(statusOf(as(Role.ADMIN, body(put(QUESTS + "/" + quest), quest("5", 1))))).isEqualTo(400);
+        assertThat(statusOf(as(Role.ADMIN, body(put(QUESTS + "/" + quest), changed("5", 1, 0))))).isEqualTo(400);
         assertThat(statusOf(as(Role.ADMIN, delete(QUESTS + "/" + quest)))).isEqualTo(409);
     }
 
@@ -248,14 +253,112 @@ class QuestTest extends ActivityTest {
     void answersAreSearchedFilteredAndCounted() throws Exception {
         UUID quest = id(create(QUESTS, quest("5", null)));
         submit(customer(1), "Naruto şəkli");
-        submit(customer(2), "Another");
+        submit(customer(2), "https://example.com/photo_1");
 
+        assertThat(found(quest, "q", "https://example.com/photo_1")).isEqualTo(1);
+        assertThat(found(quest, "q", "photoX1")).isZero();
+        assertThat(found(quest, "q", "?")).isZero();
         assertThat(found(quest, "q", "sekli")).isEqualTo(1);
         assertThat(found(quest, "q", "0000002")).isEqualTo(1);
         assertThat(found(quest, "status", "APPROVED")).isZero();
         mvc.perform(as(Role.STAFF, get(QUESTS))).andExpect(jsonPath("$.data[0].pendingCount").value(2));
         mvc.perform(as(Role.STAFF, get(QUESTS + "/" + UUID.randomUUID() + "/submissions")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anOldFormDoesNotRestoreAnOldReward() throws Exception {
+        UUID quest = id(create(QUESTS, quest("5", null)));
+        submit(customer(1), "Done");
+        data(decision(quest, only(quest), "APPROVED", null), 200);
+
+        assertThat(data(as(Role.ADMIN, body(put(QUESTS + "/" + quest), changed("1", null, 0))), 200)
+                        .get("revision")
+                        .asInt())
+                .isEqualTo(1);
+
+        assertThat(statusOf(as(Role.ADMIN, body(put(QUESTS + "/" + quest), changed("5", null, 0))))).isEqualTo(409);
+        assertThat(statusOf(as(Role.ADMIN, body(put(QUESTS + "/" + quest), quest("5", null))))).isEqualTo(400);
+        mvc.perform(get("/activity/quests/cosplay")).andExpect(jsonPath("$.data.quest.reward").value("1.00"));
+    }
+
+    @Test
+    void aHiddenQuestKeepsTheCustomersOwnAnswer() throws Exception {
+        UUID quest = id(create(QUESTS, quest("5", null)));
+        User user = customer(1);
+        submit(user, "Done");
+        data(decision(quest, only(quest), "REJECTED", "Too dark"), 200);
+        jdbc.update("update quests set active = false");
+
+        mvc.perform(by(user, get("/me/quest-submissions")))
+                .andExpect(jsonPath("$.data.content[0].available").value(false))
+                .andExpect(jsonPath("$.data.content[0].submission.reason").value("Too dark"));
+        assertThat(submit(user, "Again")).isEqualTo(404);
+    }
+
+    @Test
+    void openQuestsThatEndSoonestComeFirst() throws Exception {
+        for (Object[] row : new Object[][] {
+            {"ended", -9, -5, null}, {"later", -9, 9, null}, {"upcoming", 1, 3, null}, {"soon", -9, 2, null}, {"full", -9, 1, 1}
+        }) {
+            Map<String, Object> quest = quest("5", (Integer) row[3]);
+            quest.put("slug", row[0]);
+            quest.put("opensAt", in((Integer) row[1]).toString());
+            quest.put("closesAt", in((Integer) row[2]).toString());
+            create(QUESTS, quest);
+        }
+        jdbc.update("update quests set approved_count = 1 where slug = 'full'");
+
+        List<String> slugs = data(get("/activity/quests"), 200).get("content").valueStream()
+                .map(quest -> quest.get("slug").asString())
+                .toList();
+
+        assertThat(slugs).containsExactly("soon", "later", "upcoming", "full", "ended");
+        assertThat(data(get("/activity/quests").param("size", "2").param("page", "1"), 200)
+                        .get("content")
+                        .get(0)
+                        .get("slug")
+                        .asString())
+                .isEqualTo("upcoming");
+    }
+
+    @Test
+    void aSpentBonusIsTakenBackOnceByReviewersAtTheSameMoment() throws Exception {
+        UUID quest = id(create(QUESTS, quest("5", null)));
+        User user = customer(1);
+        submit(user, "Done");
+        data(decision(quest, only(quest), "APPROVED", null), 200);
+        programme(true, "100");
+        loyalty.spend(user.getId(), UUID.randomUUID(), new BigDecimal("4"), new BigDecimal("4"));
+        JsonNode approved = only(quest);
+
+        List<Integer> results = together(Collections.nCopies(
+                6, () -> statusOf(decision(quest, approved, "REJECTED", "Copied"))));
+
+        assertThat(Collections.frequency(results, 200)).isEqualTo(1);
+        assertThat(Collections.frequency(results, 409)).isEqualTo(5);
+        assertThat(balance(user)).isEqualTo("-4.00");
+        assertThat(approvedCount()).isZero();
+    }
+
+    @Test
+    void everyChangeIsInTheAuditLog() throws Exception {
+        UUID quest = id(create(QUESTS, quest("5", null)));
+        data(as(Role.ADMIN, body(put(QUESTS + "/" + quest), changed("6", null, 0))), 200);
+        submit(customer(1), "Done");
+        data(decision(quest, only(quest), "REJECTED", "Too dark"), 200);
+        jdbc.update("delete from quest_submissions");
+        assertThat(statusOf(as(Role.ADMIN, delete(QUESTS + "/" + quest)))).isEqualTo(200);
+
+        assertThat(jdbc.queryForList(
+                        "select action from audit_logs where action like 'QUEST%' order by created_at", String.class))
+                .containsExactly("QUEST_CREATE", "QUEST_UPDATE", "QUEST_SUBMISSION_STATUS", "QUEST_DELETE");
+    }
+
+    private static Map<String, Object> changed(String reward, Integer maxWinners, int revision) {
+        Map<String, Object> quest = quest(reward, maxWinners);
+        quest.put("revision", revision);
+        return quest;
     }
 
     private static Map<String, Object> quest(String reward, Integer maxWinners) {
@@ -273,6 +376,10 @@ class QuestTest extends ActivityTest {
     }
 
     private void programme(boolean active) throws Exception {
+        programme(active, "0");
+    }
+
+    private void programme(boolean active, String maxSpendPercent) throws Exception {
         data(
                 as(
                         Role.ADMIN,
@@ -281,7 +388,7 @@ class QuestTest extends ActivityTest {
                                 Map.of(
                                         "active", active,
                                         "earnPercent", "0",
-                                        "maxSpendPercent", "0",
+                                        "maxSpendPercent", maxSpendPercent,
                                         "minSpendTotal", "0",
                                         "referrerBonus", "0",
                                         "refereeBonus", "0",

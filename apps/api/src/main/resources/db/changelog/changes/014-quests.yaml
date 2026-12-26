@@ -82,6 +82,11 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
+                  name: revision
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
                   name: active
                   type: boolean
                   defaultValueBoolean: false

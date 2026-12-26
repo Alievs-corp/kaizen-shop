@@ -136,8 +136,7 @@ public class AdminSubmissionService {
                 predicates.add(cb.equal(root.get("status"), status));
             }
             if (query != null && !query.isBlank()) {
-                Predicate answer =
-                        cb.like(SearchText.folded(cb, root.get("answer")), SearchText.contains(query));
+                Predicate answer = SearchText.matches(cb, root.get("answer"), query);
                 predicates.add(customers.isEmpty() ? answer : cb.or(answer, root.get("userId").in(customers)));
             }
             return cb.and(predicates.toArray(Predicate[]::new));

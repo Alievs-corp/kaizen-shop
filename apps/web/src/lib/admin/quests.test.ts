@@ -18,6 +18,7 @@ const quest: AdminQuest = {
   maxWinners: 2,
   approvedCount: 1,
   pendingCount: 0,
+  revision: 3,
   active: true,
   updatedAt: "2026-12-20T00:00:00Z",
 };

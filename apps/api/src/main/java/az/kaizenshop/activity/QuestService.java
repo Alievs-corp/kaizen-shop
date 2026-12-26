@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class QuestService {
 
-    private static final Sort LATEST = Sort.by(Sort.Order.desc("closesAt"), Sort.Order.asc("id"));
     private static final Sort NEWEST = Sort.by(Sort.Order.desc("submittedAt"), Sort.Order.asc("id"));
 
     private final QuestRepository quests;
@@ -37,7 +36,7 @@ public class QuestService {
     public PageResponse<QuestCard> list(Integer page, Integer size) {
         Instant now = clock.instant();
         return PageResponse.of(
-                quests.findByActiveTrue(PageResponse.request(page, size, LATEST)), quest -> QuestCard.from(quest, now));
+                quests.findVisible(now, PageResponse.request(page, size, Sort.unsorted())), quest -> QuestCard.from(quest, now));
     }
 
     @Transactional(readOnly = true)
@@ -88,10 +87,11 @@ public class QuestService {
     public PageResponse<OwnSubmission> own(UUID userId, Integer page, Integer size) {
         Instant now = clock.instant();
         return PageResponse.of(
-                submissions.findByUserIdAndQuestActiveTrue(userId, PageResponse.request(page, size, NEWEST)),
+                submissions.findByUserId(userId, PageResponse.request(page, size, NEWEST)),
                 submission -> new OwnSubmission(
                         submission.getId(),
                         QuestCard.from(submission.getQuest(), now),
+                        submission.getQuest().isActive(),
                         SubmissionView.from(submission)));
     }
 
