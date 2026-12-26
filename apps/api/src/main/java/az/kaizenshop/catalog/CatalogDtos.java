@@ -3,6 +3,7 @@ package az.kaizenshop.catalog;
 import az.kaizenshop.common.Money;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public final class CatalogDtos {
@@ -189,9 +190,11 @@ public final class CatalogDtos {
             String variantName,
             String imageUrl,
             BigDecimal unitPrice,
-            int stock) {
+            int stock,
+            Set<UUID> categoryIds,
+            UUID franchiseId) {
 
-        static PurchasableVariant from(ProductVariant variant) {
+        static PurchasableVariant from(ProductVariant variant, Set<UUID> categoryIds) {
             Product product = variant.getProduct();
             return new PurchasableVariant(
                     variant.getId(),
@@ -201,7 +204,9 @@ public final class CatalogDtos {
                     variant.getName().current(),
                     product.primaryImage(),
                     Money.of(variant.getPrice()),
-                    variant.getStock());
+                    variant.getStock(),
+                    categoryIds,
+                    product.getFranchise() == null ? null : product.getFranchise().getId());
         }
     }
 

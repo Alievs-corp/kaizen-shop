@@ -35,6 +35,15 @@ public final class CategoryTree {
         return ids;
     }
 
+    public Set<UUID> withAncestors(Category category) {
+        Set<UUID> ids = new HashSet<>();
+        Category current = category;
+        while (current != null && ids.add(current.getId())) {
+            current = current.getParent();
+        }
+        return ids;
+    }
+
     public long total(UUID rootId, Map<UUID, Long> directCounts) {
         return withDescendants(rootId).stream()
                 .mapToLong(id -> directCounts.getOrDefault(id, 0L))

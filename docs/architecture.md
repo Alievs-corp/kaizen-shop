@@ -66,7 +66,8 @@ Public:
 | `GET /products/{slug}/similar?limit=8` | `[ProductSummary]` |
 | `GET /branches` | `[{ id, name, address, city, latitude, longitude, phone, openingHours }]` |
 | `GET /settings` | `{ phone, email, address, instagramUrl, tiktokUrl, youtubeUrl, telegramUrl, whatsappUrl }` |
-| `POST /cart/quote` | body `{ items: [{ variantId, quantity }] }`, data `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, availableQuantity, stockStatus }], subtotal, total, currency }`. Unknown or inactive variants are dropped, quantities are capped at stock |
+| `POST /cart/quote` | body `{ items: [{ variantId, quantity }], promoCode, bonuses, certificateCode }`, the last three optional. Data `Quote`. Unknown or inactive variants are dropped, quantities are capped at stock |
+| `GET /loyalty` | `{ active, earnPercent, maxSpendPercent, minSpendTotal, referrerBonus, refereeBonus, ranks: [{ rank, threshold, extraPercent }] }`. A null `threshold` means the rank cannot be reached yet |
 
 Activity. Reads are public and texts come in the requested language; everything about one customer needs a signed-in user:
 
@@ -86,6 +87,39 @@ Activity. Reads are public and texts come in the requested language; everything 
 `Event`: `{ id, slug, kind, title, summary, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, remaining, registration }`. `kind` is `MEETUP`, `FESTIVAL` or `SCREENING`; `capacity` and `remaining` are null without a limit; `registration` is `OPEN`, `FULL`, `CLOSED` or `CANCELLED`.
 
 `Giveaway`: `{ id, slug, kind, title, prize, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, phase }`. `kind` is `GIVEAWAY` or `CONTEST`; `phase` is `UPCOMING`, `OPEN`, `CLOSED` or `DRAWN`.
+
+`Quote`: `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, discount, campaign, availableQuantity, stockStatus }], subtotal, campaignDiscount, promo: { code, discount, problem }, bonuses: { balance, available, used }, certificate: { ending, balance, used, problem }, total, earns, currency }`. `lineTotal` and `subtotal` are before discounts, `total` is what is left to pay, `earns` is the bonus for the order. `promo` and `certificate` are null when no code was sent, `bonuses` is null for a guest. A refused code does not fail the quote: `problem` is `UNKNOWN`, `NOT_STARTED`, `EXPIRED`, `USED_UP`, `ALREADY_USED`, `BELOW_MINIMUM`, `NOTHING_TO_DISCOUNT` or `EMPTY`. Requests with a code are rate limited.
+
+Bonuses and offers (signed in):
+
+| Method and path | Data |
+|---|---|
+| `GET /me/bonuses` | `{ active, balance, spentTotal, rank, earnPercent, nextRank, toNextRank }`, `rank` is `KOHAI`, `SENPAI`, `SENSEI` or `SHOGUN` |
+| `GET /me/bonuses/entries` | page of `{ id, kind, amount, balanceAfter, reference, createdAt }`, newest first. `kind` is `PURCHASE`, `PURCHASE_REFUND`, `SPEND`, `SPEND_RETURN`, `REFERRAL`, `REFERRAL_RETURN` or `ADJUSTMENT` |
+| `GET /me/offers` | `[{ code, discountType, discountValue, maxDiscount, minTotal, withCampaigns, endsAt }]`, promo codes made for this customer that still work |
+| `GET`, `POST /me/referral` | `{ code, invited, rewarded, invitedBySomeone, referrerBonus, refereeBonus }`. `POST` takes `{ code }` of the friend who invited the customer. `409` after the first purchase or a second code |
+
+Discount rules:
+
+- Offers apply in one order: campaign, promo code, bonuses, gift certificate. Each works on what the one before left
+- Campaigns do not add up. Every line gets the running campaign that is best for it
+- A promo code with `withCampaigns: false` works only on lines without a campaign discount
+- Bonuses are earned on the amount left after discounts and spent bonuses. A gift certificate is a payment, so it does not reduce them. The rank before the purchase sets the rate
+- One bonus is worth 1 AZN. Amounts are rounded half up to two digits, the share payable with bonuses is rounded down
+- The programme earns and spends nothing until an admin switches it on. No percentage or threshold is written in code
+
+The bonus ledger `bonus_entries` and `gift_certificate_entries` are append only: a correction is a new entry. `bonus_accounts.balance` always equals the sum of the entries and changes only under a row lock together with one of them. A refund takes back the bonuses earned on it even when they are spent already, so a balance can fall below zero; the next purchases pay it off.
+
+A refund is split in the proportion in which the order was paid: spent bonuses return to the balance, the certificate share returns to the certificate, the rest is money, and earned bonuses are taken back in the same proportion. Parts always add up to the whole order. An order is either completed or released, never both: `order_outcomes` keeps the first answer and the other call gets `409`. Money that returns to a certificate, after a refund or a failed order, can be spent for at least 30 days: an earlier expiry date is moved.
+
+The checkout calls these with the order id as the key, and every call can be repeated safely:
+
+| When | Call |
+|---|---|
+| The order is placed | `OfferSettlement.commit` with the quote. It takes the promo code, the bonuses and the certificate, or none of them |
+| Payment fails, times out or the order is cancelled | `OfferSettlement.release` |
+| The purchase is complete | `LoyaltyService.purchaseCompleted` with `quote.paid()`. The first one paid with more than 0.00 also rewards a referral; a certificate counts as payment |
+| Goods are refunded | `OfferSettlement.refund` with the refund id and the value of the goods after discounts. It answers `{ bonuses, certificate, money }`; only `money` goes back to the card |
 
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
 
@@ -225,6 +259,14 @@ Admin (`STAFF` or `ADMIN`):
 
 | `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+| `GET`, `PUT /admin/loyalty/rules` | same shape as `GET /loyalty`. `PUT` is for `ADMIN` only |
+| `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
+| `GET /admin/loyalty/accounts/{userId}/entries` | page of ledger entries with `purchaseAmount`, `note` and `actorName` |
+| `POST /admin/loyalty/accounts/{userId}/adjustments` | `ADMIN` only. Body `{ requestId, amount, note }`, a negative amount takes bonuses away. The same `requestId` counts once |
+| `GET`, `POST /admin/campaigns`, `PUT`, `DELETE /admin/campaigns/{id}` | `{ id, name, discountType, discountValue, scope, targetIds, startsAt, endsAt, active }`. `discountType` is `PERCENT` or `AMOUNT` for each item, `scope` is `ALL`, `CATEGORY` with its subcategories, `FRANCHISE` or `PRODUCT`. Changes are for `ADMIN` only |
+| `GET`, `POST /admin/promo-codes`, `PUT`, `DELETE /admin/promo-codes/{id}` | page of `{ id, code, note, userId, customer, discountType, discountValue, maxDiscount, minTotal, withCampaigns, startsAt, endsAt, maxUses, maxUsesPerUser, usedCount, active, createdAt }`. `userId` makes it a personal discount. Query: `q`, `active`, `personal`, `sort` (`created`, `code`, `used`, `ends`), `page`, `size`. Changes are for `ADMIN` only. Deleting a used code answers `409` |
+| `GET`, `POST /admin/certificates` | page of `{ id, ending, amount, balance, expiresAt, active, note, createdAt }`. `POST` is for `ADMIN` only, takes `{ requestId, amount, expiresAt, note }` and answers `{ code, certificate }`. The code is shown this once; only its hash is stored |
+| `GET /admin/certificates/{id}/entries`, `PATCH .../status` | what was paid with it and returned; body `{ active }`, `ADMIN` only |
 
 `AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
 

@@ -175,6 +175,23 @@ class AdminPermissionTest extends ApiTest {
                 body(put("/admin/settings"), Map.of()),
                 body(post("/admin/categories"), payload),
                 body(put("/admin/categories/" + categoryId), payload),
+                get("/admin/loyalty/rules"),
+                body(put("/admin/loyalty/rules"), payload),
+                get("/admin/loyalty/accounts"),
+                get("/admin/loyalty/accounts/" + categoryId + "/entries"),
+                body(post("/admin/loyalty/accounts/" + categoryId + "/adjustments"), payload),
+                get("/admin/campaigns"),
+                body(post("/admin/campaigns"), payload),
+                body(put("/admin/campaigns/" + categoryId), payload),
+                delete("/admin/campaigns/" + categoryId),
+                get("/admin/promo-codes"),
+                body(post("/admin/promo-codes"), payload),
+                body(put("/admin/promo-codes/" + categoryId), payload),
+                delete("/admin/promo-codes/" + categoryId),
+                get("/admin/certificates"),
+                get("/admin/certificates/" + categoryId + "/entries"),
+                body(post("/admin/certificates"), payload),
+                body(patch("/admin/certificates/" + categoryId + "/status"), Map.of("active", false)),
                 delete("/admin/categories/" + categoryId));
     }
 }
