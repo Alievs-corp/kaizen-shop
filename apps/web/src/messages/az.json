@@ -702,7 +702,8 @@
       },
       "statusText": {
         "PENDING": "Komanda cavabını yoxlayır. Təsdiqlənsə, {amount} bonus alacaqsan. Nəticə burada görünəcək.",
-        "APPROVED": "Cavabın təsdiqləndi. Hesabına {amount} bonus yazıldı."
+        "APPROVED": "Cavabın təsdiqləndi. Hesabına {amount} bonus yazıldı.",
+        "PENDING_FULL": "Bu tapşırığın bütün bonusları verilib. Bonus yalnız yer boşalsa, verilə bilər."
       },
       "closedTitle": {
         "UPCOMING": "Hələ başlamayıb",
@@ -713,7 +714,9 @@
         "UPCOMING": "Cavab qəbulu bu vaxt açılacaq: {moment}.",
         "FULL": "Bu tapşırığın bütün bonusları verilib, yeni cavab qəbul olunmur.",
         "CLOSED": "Yeni cavab qəbul olunmur."
-      }
+      },
+      "limited": "Bonusların sayı məhduddur, ilk təsdiqlənən cavablara verilir.",
+      "alreadySent": "Yeni cavab göndərilmədi: bu tapşırığa artıq cavab vermisən. Aşağıda əvvəlki cavabındır."
     }
   },
   "myActivity": {

@@ -702,7 +702,8 @@
       },
       "statusText": {
         "PENDING": "The team is checking your answer. If it is approved, you get a bonus of {amount}. The result appears here.",
-        "APPROVED": "Your answer was approved. A bonus of {amount} was added to your account."
+        "APPROVED": "Your answer was approved. A bonus of {amount} was added to your account.",
+        "PENDING_FULL": "Every reward for this quest has been given. You can get the bonus only if a place becomes free."
       },
       "closedTitle": {
         "UPCOMING": "Not open yet",
@@ -713,7 +714,9 @@
         "UPCOMING": "Answers open: {moment}.",
         "FULL": "Every reward for this quest has been given, so no new answers are accepted.",
         "CLOSED": "No new answers are accepted."
-      }
+      },
+      "limited": "The number of rewards is limited. They go to the first approved answers.",
+      "alreadySent": "Your new answer was not sent: you have already answered this quest. Your earlier answer is below."
     }
   },
   "myActivity": {

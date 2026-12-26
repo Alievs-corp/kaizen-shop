@@ -287,7 +287,7 @@ export type QuestSubmission = {
   submittedAt: string | null;
 };
 
-export type OwnSubmission = { id: string; quest: Quest; submission: QuestSubmission };
+export type OwnSubmission = { id: string; quest: Quest; available: boolean; submission: QuestSubmission };
 
 export type NewsPost = {
   id: string;

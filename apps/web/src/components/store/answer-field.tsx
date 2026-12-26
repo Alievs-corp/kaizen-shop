@@ -37,7 +37,7 @@ export function AnswerField({
       <p id={`${id}-count`} className="text-sm font-medium text-ink-soft">
         {t("answerCount", { count: String(value.length), max: String(maxAnswer) })}
       </p>
-      <p id={`${id}-problem`} role="alert" className="text-sm font-bold text-danger empty:hidden">
+      <p id={`${id}-problem`} role="alert" className="w-fit rounded-cel bg-paper px-3 py-1 text-sm font-bold text-danger empty:hidden">
         {problem && t(problem)}
       </p>
     </div>

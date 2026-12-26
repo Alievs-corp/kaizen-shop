@@ -22,12 +22,22 @@ function Row({
   badge,
   children,
 }: {
-  href: string;
+  href: string | null;
   label: string;
   title: string;
   badge: ReactNode;
   children: ReactNode;
 }) {
+  const content = (
+    <>
+      <span className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <span className="min-w-0 text-lg leading-snug font-extrabold break-words">{title}</span>
+        {badge}
+      </span>
+      <span className="mt-2 block text-sm font-bold break-words text-ink-soft">{children}</span>
+    </>
+  );
+  if (!href) return <li className="rounded-cel border-2 border-ink bg-paper p-4">{content}</li>;
   return (
     <li>
       <TransitionLink
@@ -35,11 +45,7 @@ function Row({
         transitionLabel={label}
         className="block rounded-cel border-2 border-ink bg-paper p-4 transition-[box-shadow,transform] duration-200 ease-pop hover:-translate-y-0.5 hover:shadow-cel"
       >
-        <span className="flex items-start justify-between gap-3">
-          <span className="min-w-0 text-lg leading-snug font-extrabold break-words">{title}</span>
-          {badge}
-        </span>
-        <span className="mt-2 block text-sm font-bold break-words text-ink-soft">{children}</span>
+        {content}
       </TransitionLink>
     </li>
   );
@@ -162,12 +168,12 @@ function OwnLists() {
             {t("toQuests")}
           </TransitionLink>
         }
-        render={({ id, quest, submission }) => {
+        render={({ id, quest, available, submission }) => {
           const status = submission.status ?? "PENDING";
           return (
             <Row
               key={id}
-              href={`/activity/quests/${quest.slug}`}
+              href={available ? `/activity/quests/${quest.slug}` : null}
               label="クエスト"
               title={quest.title}
               badge={<ActivityBadge tone={submissionTone[status]}>{t(`submission.${status}`)}</ActivityBadge>}

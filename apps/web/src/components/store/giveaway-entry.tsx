@@ -99,6 +99,7 @@ export function GiveawayEntry({ giveaway }: { giveaway: Giveaway }) {
         }
         title={t(`result.${result}`)}
       >
+        <PanelAlert>{problem && t(problem)}</PanelAlert>
         <p className="font-bold break-words">{t(`resultText.${result}`, { prize: giveaway.prize })}</p>
         {status.answer && <OwnAnswer>{status.answer}</OwnAnswer>}
         <div className="flex flex-wrap gap-2">
