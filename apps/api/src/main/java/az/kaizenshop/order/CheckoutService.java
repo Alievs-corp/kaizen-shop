@@ -94,8 +94,8 @@ public class CheckoutService {
         order.setUserId(userId);
         order.setRequestId(request.requestId());
         order.setFulfilment(request.fulfilment());
-        order.setContactName(PlainText.clean(request.contactName()));
-        order.setContactPhone(PhoneNumbers.normalize(request.contactPhone()));
+        order.setContactName(required("contactName", request.contactName()));
+        order.setContactPhone(phone(request.contactPhone()));
         order.setReservedUntil(Instant.now(clock).plus(settings.reservation()));
         price(order, quote);
         address(order, request);
@@ -167,10 +167,27 @@ public class CheckoutService {
         DeliveryOption option = delivery.option(target.zoneId(), order.goodsTotal());
         order.setZoneId(option.zoneId());
         order.setZoneName(option.name());
-        order.setDeliveryCity(PlainText.clean(target.city()));
-        order.setDeliveryLine(PlainText.clean(target.line()));
-        order.setDeliveryNote(target.note() == null || target.note().isBlank() ? null : PlainText.clean(target.note()));
+        order.setDeliveryCity(required("delivery.city", target.city()));
+        order.setDeliveryLine(required("delivery.line", target.line()));
+        String note = target.note() == null ? "" : PlainText.clean(target.note());
+        order.setDeliveryNote(note.isEmpty() ? null : note);
         order.setDeliveryFee(option.fee());
+    }
+
+    private static String required(String field, String raw) {
+        String text = PlainText.clean(raw);
+        if (text.isEmpty()) {
+            throw ApiException.invalid(field, "must not be blank");
+        }
+        return text;
+    }
+
+    private static String phone(String raw) {
+        try {
+            return PhoneNumbers.normalize(raw);
+        } catch (ApiException e) {
+            throw ApiException.invalid("contactPhone", e.getMessage());
+        }
     }
 
     private static void lines(Order order, Quote quote, Map<UUID, StockedVariant> locked) {

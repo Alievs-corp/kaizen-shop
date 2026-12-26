@@ -93,6 +93,12 @@ class CheckoutTest extends OrderTest {
         rejected(nowhere, 400, "delivery");
         mvc.perform(body(post(ORDERS), pickup(branch, "10.00", Map.of(figure, 1))))
                 .andExpect(status().isUnauthorized());
+        Map<String, Object> unreadable = pickup(branch, "10.00", Map.of(figure, 1));
+        unreadable.put("contactName", "\u200B");
+        rejected(unreadable, 400, "contactName");
+        unreadable.put("contactName", "Aysel");
+        unreadable.put("contactPhone", "12");
+        rejected(unreadable, 400, "contactPhone");
         assertThat(stock(figure)).isEqualTo(2);
     }
 

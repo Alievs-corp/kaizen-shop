@@ -49,8 +49,8 @@ public class OfferSettlement {
 
     @Transactional
     public void release(UUID orderId) {
-        loyalty.returnSpent(orderId);
         promoCodes.release(orderId);
+        loyalty.returnSpent(orderId);
         certificates.release(orderId);
     }
 }

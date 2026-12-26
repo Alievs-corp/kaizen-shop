@@ -359,7 +359,7 @@ Quest rules: staff decide whether an answer completes the quest. Approving write
 
 A giveaway draw is random and can be repeated by anyone who has the record: for every entry take the SHA-256 of `seed:entryId` in hexadecimal, sort ascending, and the first `winnerCount` entries win. `entriesDigest` is the SHA-256 of all entry ids, sorted and joined with line feeds, so a missing or added entry shows. The seed is created at the moment of the draw. In a contest staff choose the winners and there is no seed. Both are drawn once, stored in `giveaway_draws` and written to the audit log.
 
-Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `price`; SKUs are unique and generated from the slug when empty; when there are several variants each has an `az` name; an `ACTIVE` product has at least one active variant. Errors name the field, for example `variants[1].sku`.
+Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `price`; SKUs are unique and generated from the slug when empty; when there are several variants each has an `az` name; an `ACTIVE` product has at least one active variant. Errors name the field, for example `variants[1].sku`. A `PUT` that changes the stock of a variant also sends `previousStock`, the number the form was opened with. When orders have changed it meanwhile the answer is `400` for `variants[1].stock`; stock that the form did not touch is left alone.
 
 `sort` on `GET /admin/products` is a column and a direction: `name`, `category`, `franchise`, `price`, `stock`, `status` or `updated`, then `_asc` or `_desc`. Anything else means newest first.
 

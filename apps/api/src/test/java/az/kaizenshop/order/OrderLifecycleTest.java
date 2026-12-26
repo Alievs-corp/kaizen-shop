@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import az.kaizenshop.review.PurchaseHistory;
 import az.kaizenshop.security.Role;
 import az.kaizenshop.user.User;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import tools.jackson.databind.JsonNode;
 
 class OrderLifecycleTest extends OrderTest {
@@ -91,6 +93,29 @@ class OrderLifecycleTest extends OrderTest {
             assertThat(stock(figure)).isEqualTo(paid ? 4 : 5);
             jdbc.update("update product_variants set stock = 5 where id = ?", figure);
         }
+    }
+
+    @Test
+    void cancellingTwiceOrTogetherGivesTheStockBackOnce() throws Exception {
+        UUID id = id(place(aysel, pickup(branch, "40.00", Map.of(figure, 2))));
+        String token = "Bearer " + accessToken(aysel.getId(), Role.CUSTOMER);
+        List<Integer> answers = together(Collections.nCopies(4, () -> mvc.perform(
+                        post(MINE + "/" + id + "/cancel").header(HttpHeaders.AUTHORIZATION, token))
+                .andReturn()
+                .getResponse()
+                .getStatus()));
+
+        assertThat(answers).containsOnly(200);
+        assertThat(stock(figure)).isEqualTo(5);
+        assertThat(order(aysel, id).get("history")).hasSize(2);
+    }
+
+    @Test
+    void staffCanCancelAnUnpaidOrder() throws Exception {
+        UUID id = id(place(aysel, pickup(branch, "20.00", Map.of(figure, 1))));
+        move(id, "CANCELLED", 200);
+        assertThat(order(aysel, id).get("status").asString()).isEqualTo("CANCELLED");
+        assertThat(stock(figure)).isEqualTo(5);
     }
 
     @Test
