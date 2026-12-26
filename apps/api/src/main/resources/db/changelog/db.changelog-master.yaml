@@ -21,3 +21,9 @@ databaseChangeLog:
       file: db/changelog/changes/010-broadcasts.yaml
   - include:
       file: db/changelog/changes/011-accounts.yaml
+  - include:
+      file: db/changelog/changes/012-loyalty.yaml
+  - include:
+      file: db/changelog/changes/013-promotions.yaml
+  - include:
+      file: db/changelog/changes/014-quests.yaml

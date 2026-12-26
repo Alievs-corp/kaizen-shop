@@ -168,8 +168,10 @@ public class CatalogService {
         if (ids.isEmpty()) {
             return List.of();
         }
+        CategoryTree tree = tree();
         return variants.findByIdInAndActiveTrueAndProductStatus(ids, ProductStatus.ACTIVE).stream()
-                .map(PurchasableVariant::from)
+                .map(variant -> PurchasableVariant.from(
+                        variant, tree.withAncestors(variant.getProduct().getCategory())))
                 .toList();
     }
 
@@ -216,6 +218,10 @@ public class CatalogService {
         }
         return variants.findByIdIn(ids).stream()
                 .collect(Collectors.toMap(ProductVariant::getId, VariantRef::from));
+    }
+
+    public boolean categoryExists(UUID id) {
+        return categories.existsById(id);
     }
 
     public boolean franchiseExists(UUID id) {

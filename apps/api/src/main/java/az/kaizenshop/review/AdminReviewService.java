@@ -3,7 +3,6 @@ package az.kaizenshop.review;
 import az.kaizenshop.audit.AuditService;
 import az.kaizenshop.catalog.CatalogDtos.ProductRef;
 import az.kaizenshop.catalog.CatalogService;
-import az.kaizenshop.catalog.ProductSpecifications;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.ColumnSort;
 import az.kaizenshop.common.PageResponse;
@@ -158,8 +157,7 @@ public class AdminReviewService {
                 predicates.add(cb.equal(root.get("rating"), rating));
             }
             if (query != null && !query.isBlank()) {
-                predicates.add(cb.like(
-                        ProductSpecifications.folded(cb, root.get("text")), SearchText.contains(query)));
+                predicates.add(SearchText.matches(cb, root.get("text"), query));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };

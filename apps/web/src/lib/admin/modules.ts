@@ -35,7 +35,6 @@ export const pendingModules = {
       "Səviyyələr və üstünlükləri",
       "Bonus hərəkətləri jurnalı",
       "Fərdi təkliflər",
-      "Bonus tapşırıqları",
     ],
   },
   campaigns: {

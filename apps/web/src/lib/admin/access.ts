@@ -8,9 +8,10 @@ export const permissionLabels: Record<Permission, { label: string; hint: string 
   MYSTERY_BOXES: { label: "Mystery Box", hint: "Qutular, onların tərkibi və şəkilləri" },
   WISHLIST: { label: "İstək siyahısı", hint: "Müştərilərin istədiyi məhsullar" },
   REVIEWS: { label: "Rəylər", hint: "Rəylərin yoxlanması və cavablar" },
-  ACTIVITY: { label: "Tədbirlər", hint: "Tədbirlər, çəkilişlər və xəbərlər" },
+  ACTIVITY: { label: "Tədbirlər", hint: "Tədbirlər, çəkilişlər, bonus tapşırıqlarının cavabları və xəbərlər" },
   BROADCASTS: { label: "Bildirişlər", hint: "SMS və sayt bildirişlərinin göndərilməsi" },
   SUPPORT: { label: "Dəstək", hint: "Müştərilərlə yazışma və hazır suallar" },
+  LOYALTY: { label: "Bonus və kampaniyalar", hint: "Bonus balanslarına, kampaniyalara, promo kodlara və sertifikatlara baxmaq" },
   BRANCHES: { label: "Filiallar", hint: "Filialların ünvanı, əlaqəsi və iş saatları" },
 };
 

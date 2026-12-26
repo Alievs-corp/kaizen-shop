@@ -4,7 +4,9 @@ import { broadcastStatusLabels, type BroadcastStatus } from "@/lib/admin/broadca
 import { conversationStatusLabels, type ConversationStatus } from "@/lib/admin/support";
 import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
 import { productRequestStatusLabels } from "@/lib/admin/product-requests";
+import { submissionStatusLabels } from "@/lib/admin/quests";
 import { reviewStatusLabels } from "@/lib/admin/reviews";
+import type { SubmissionStatus } from "@/lib/admin/activity-types";
 import type { ProductStatus } from "@/lib/admin/types";
 import type { ProductRequestStatus, ReviewStatus } from "@/lib/api/types";
 
@@ -47,6 +49,10 @@ export function ProductRequestStatusBadge({ status }: { status: ProductRequestSt
 }
 
 const reviewVariants = { PENDING: "warning", APPROVED: "success", REJECTED: "danger" } as const;
+
+export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) {
+  return <Badge variant={reviewVariants[status]}>{submissionStatusLabels[status]}</Badge>;
+}
 
 export function ReviewStatusBadge({ status }: { status: ReviewStatus }) {
   return <Badge variant={reviewVariants[status]}>{reviewStatusLabels[status]}</Badge>;

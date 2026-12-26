@@ -1,0 +1,225 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-loyalty-rules
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: loyalty_rules
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_loyalty_rules
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: earn_percent
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_spend_percent
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: min_spend_total
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: referrer_bonus
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: referee_bonus
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: loyalty_rules
+  - changeSet:
+      id: 012-loyalty-rank-rules
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: loyalty_rank_rules
+            columns:
+              - column:
+                  name: rules_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_loyalty_rank_rules
+                    foreignKeyName: fk_loyalty_rank_rules_rules
+                    references: loyalty_rules(id)
+              - column:
+                  name: rank_code
+                  type: varchar(20)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_loyalty_rank_rules
+              - column:
+                  name: threshold
+                  type: decimal(12,2)
+              - column:
+                  name: extra_percent
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: loyalty_rank_rules
+  - changeSet:
+      id: 012-bonus-accounts
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: bonus_accounts
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_bonus_accounts
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_bonus_accounts_user_id
+                    foreignKeyName: fk_bonus_accounts_user
+                    references: users(id)
+              - column:
+                  name: balance
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: spent_total
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: bonus_accounts
+  - changeSet:
+      id: 012-bonus-entries
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: bonus_entries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_bonus_entries
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_bonus_entries_user
+                    references: users(id)
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance_after
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: purchase_amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reference
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entry_key
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_bonus_entries_entry_key
+              - column:
+                  name: note
+                  type: varchar(300)
+              - column:
+                  name: actor_id
+                  type: uuid
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: bonus_entries
+            indexName: idx_bonus_entries_user_id_created_at
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: bonus_entries
+            indexName: idx_bonus_entries_reference
+            columns:
+              - column:
+                  name: reference
+      rollback:
+        - dropTable:
+            tableName: bonus_entries

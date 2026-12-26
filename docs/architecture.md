@@ -66,7 +66,8 @@ Public:
 | `GET /products/{slug}/similar?limit=8` | `[ProductSummary]` |
 | `GET /branches` | `[{ id, name, address, city, latitude, longitude, phone, openingHours }]` |
 | `GET /settings` | `{ phone, email, address, instagramUrl, tiktokUrl, youtubeUrl, telegramUrl, whatsappUrl }` |
-| `POST /cart/quote` | body `{ items: [{ variantId, quantity }] }`, data `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, availableQuantity, stockStatus }], subtotal, total, currency }`. Unknown or inactive variants are dropped, quantities are capped at stock |
+| `POST /cart/quote` | body `{ items: [{ variantId, quantity }], promoCode, bonuses, certificateCode }`, the last three optional. Data `Quote`. Unknown or inactive variants are dropped, quantities are capped at stock |
+| `GET /loyalty` | `{ active, earnPercent, maxSpendPercent, minSpendTotal, referrerBonus, refereeBonus, ranks: [{ rank, threshold, extraPercent }] }`. A null `threshold` means the rank cannot be reached yet |
 
 Activity. Reads are public and texts come in the requested language; everything about one customer needs a signed-in user:
 
@@ -81,11 +82,50 @@ Activity. Reads are public and texts come in the requested language; everything 
 | `GET /activity/giveaways/{slug}/entry` | signed in. `{ entered, answer, result }`, `result` is `PENDING`, `WON` or `LOST`, null without an entry |
 | `POST /activity/giveaways/{slug}/entry` | signed in. Body `{ answer }`, required for a contest. `409` for a second entry or when entries are closed |
 | `GET /me/giveaway-entries` | signed in. Page of `{ id, giveaway: Giveaway, answer, result, createdAt }` |
+| `GET /activity/quests` | page of `Quest`: open ones that end soonest first, then upcoming, full and closed ones |
+| `GET /activity/quests/{slug}` | `{ quest: Quest, description }` |
+| `GET`, `POST /activity/quests/{slug}/submission` | signed in. `{ status, answer, reward, reason, submittedAt }`, all null before the first answer. `POST` takes `{ answer }`. `status` is `PENDING`, `APPROVED` or `REJECTED`; only a rejected answer can be sent again. `409` when the quest is not `OPEN` |
+| `GET /me/quest-submissions` | signed in. Page of `{ id, quest: Quest, available, submission }`, newest first. `available` is false when the team has hidden the quest, so it has no page |
 | `GET /activity/news`, `GET /activity/news/{slug}` | page of `{ id, slug, title, summary, accent, imageUrl, publishedAt }`, newest first; one post is `{ post, body }` |
 
 `Event`: `{ id, slug, kind, title, summary, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, remaining, registration }`. `kind` is `MEETUP`, `FESTIVAL` or `SCREENING`; `capacity` and `remaining` are null without a limit; `registration` is `OPEN`, `FULL`, `CLOSED` or `CANCELLED`.
 
 `Giveaway`: `{ id, slug, kind, title, prize, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, phase }`. `kind` is `GIVEAWAY` or `CONTEST`; `phase` is `UPCOMING`, `OPEN`, `CLOSED` or `DRAWN`.
+
+`Quest`: `{ id, slug, title, reward, accent, imageUrl, opensAt, closesAt, maxWinners, remaining, phase }`. `maxWinners` and `remaining` are null without a limit; `phase` is `UPCOMING`, `OPEN`, `FULL` or `CLOSED`.
+
+`Quote`: `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, discount, campaign, availableQuantity, stockStatus }], subtotal, campaignDiscount, promo: { code, discount, problem }, bonuses: { balance, available, used }, certificate: { ending, balance, used, problem }, total, earns, currency }`. `lineTotal` and `subtotal` are before discounts, `total` is what is left to pay, `earns` is the bonus for the order. `promo` and `certificate` are null when no code was sent, `bonuses` is null for a guest. A refused code does not fail the quote: `problem` is `UNKNOWN`, `NOT_STARTED`, `EXPIRED`, `USED_UP`, `ALREADY_USED`, `BELOW_MINIMUM`, `NOTHING_TO_DISCOUNT` or `EMPTY`. Requests with a code are rate limited.
+
+Bonuses and offers (signed in):
+
+| Method and path | Data |
+|---|---|
+| `GET /me/bonuses` | `{ active, balance, spentTotal, rank, earnPercent, nextRank, toNextRank }`, `rank` is `KOHAI`, `SENPAI`, `SENSEI` or `SHOGUN` |
+| `GET /me/bonuses/entries` | page of `{ id, kind, amount, balanceAfter, reference, createdAt }`, newest first. `kind` is `PURCHASE`, `PURCHASE_REFUND`, `SPEND`, `SPEND_RETURN`, `REFERRAL`, `REFERRAL_RETURN`, `QUEST`, `QUEST_RETURN` or `ADJUSTMENT` |
+| `GET /me/offers` | `[{ code, discountType, discountValue, maxDiscount, minTotal, withCampaigns, endsAt }]`, promo codes made for this customer that still work |
+| `GET`, `POST /me/referral` | `{ code, invited, rewarded, invitedBySomeone, referrerBonus, refereeBonus }`. `POST` takes `{ code }` of the friend who invited the customer. `409` after the first purchase or a second code |
+
+Discount rules:
+
+- Offers apply in one order: campaign, promo code, bonuses, gift certificate. Each works on what the one before left
+- Campaigns do not add up. Every line gets the running campaign that is best for it
+- A promo code with `withCampaigns: false` works only on lines without a campaign discount
+- Bonuses are earned on the amount left after discounts and spent bonuses. A gift certificate is a payment, so it does not reduce them. The rank before the purchase sets the rate
+- One bonus is worth 1 AZN. Amounts are rounded half up to two digits, the share payable with bonuses is rounded down
+- The programme earns and spends nothing until an admin switches it on. No percentage or threshold is written in code
+
+The bonus ledger `bonus_entries` and `gift_certificate_entries` are append only: a correction is a new entry. `bonus_accounts.balance` always equals the sum of the entries and changes only under a row lock together with one of them. A refund takes back the bonuses earned on it even when they are spent already, so a balance can fall below zero; the next purchases pay it off.
+
+A refund is split in the proportion in which the order was paid: spent bonuses return to the balance, the certificate share returns to the certificate, the rest is money, and earned bonuses are taken back in the same proportion. Parts always add up to the whole order. An order is either completed or released, never both: `order_outcomes` keeps the first answer and the other call gets `409`. Money that returns to a certificate, after a refund or a failed order, can be spent for at least 30 days: an earlier expiry date is moved.
+
+The checkout calls these with the order id as the key, and every call can be repeated safely:
+
+| When | Call |
+|---|---|
+| The order is placed | `OfferSettlement.commit` with the quote. It takes the promo code, the bonuses and the certificate, or none of them |
+| Payment fails, times out or the order is cancelled | `OfferSettlement.release` |
+| The purchase is complete | `LoyaltyService.purchaseCompleted` with `quote.paid()`. The first one paid with more than 0.00 also rewards a referral; a certificate counts as payment |
+| Goods are refunded | `OfferSettlement.refund` with the refund id and the value of the goods after discounts. It answers `{ bonuses, certificate, money }`; only `money` goes back to the card |
 
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
 
@@ -194,13 +234,14 @@ Admin (`ADMIN`, or `STAFF` with the permission):
 | `MYSTERY_BOXES` | Mystery Boxes, image uploads, reading products and universes |
 | `WISHLIST` | product requests, the product list |
 | `REVIEWS` | reviews and replies |
-| `ACTIVITY` | events, giveaways, news, image uploads |
+| `ACTIVITY` | events, giveaways, news, quest answers, image uploads |
 | `SUPPORT` | conversations, FAQ, being assigned a conversation |
 | `BROADCASTS` | broadcasts |
 | `BRANCHES` | branches |
+| `LOYALTY` | reading bonus rules, balances and entries, campaigns, promo codes and certificates |
 | `CUSTOMERS` | reading customer profiles and addresses |
 
-The dashboard and reading the settings are open to all staff. Changing the settings and managing staff are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
+The dashboard and reading the settings are open to all staff. Changing the settings, quests, bonus rules, balances, campaigns, promo codes and certificates, and managing staff, are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
 
 | Method and path | Data |
 |---|---|
@@ -233,6 +274,9 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 | `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
 | `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
 | `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
+| `GET`, `POST /admin/activity/quests`, `PUT`, `DELETE /admin/activity/quests/{id}` | `{ id, slug, title, description, accent, imageUrl, reward, opensAt, closesAt, maxWinners, approvedCount, pendingCount, active, revision, updatedAt }`. Changes are for `ADMIN` only. `PUT` needs the `revision` that was read and answers `409` when somebody has saved the quest since. Deleting answers `409` once there are answers |
+| `GET /admin/activity/quests/{id}/submissions` | page of `{ id, name, phone, answer, reward, status, revision, reason, reviewerName, reviewedAt, submittedAt }`, oldest first. Query: `q`, `status`, `sort` (`submitted`, `status`, `reward`), `page`, `size` |
+| `PATCH /admin/activity/quests/{id}/submissions/{submissionId}/status` | body `{ status, revision, reason }`, a reason is required for `REJECTED`. `409` when the answer has changed since it was read, the rewards are taken, the programme is off or the answer is the reviewer's own |
 | `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
 
 | `GET`, `POST /admin/faq`, `PUT`, `DELETE /admin/faq/{id}` | `{ id, question, answer, keywords, sortOrder, active, updatedAt }`, question and answer in three languages |
@@ -258,6 +302,14 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 
 | `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+| `GET`, `PUT /admin/loyalty/rules` | same shape as `GET /loyalty`. `PUT` is for `ADMIN` only |
+| `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
+| `GET /admin/loyalty/accounts/{userId}/entries` | page of ledger entries with `purchaseAmount`, `note` and `actorName` |
+| `POST /admin/loyalty/accounts/{userId}/adjustments` | `ADMIN` only. Body `{ requestId, amount, note }`, a negative amount takes bonuses away. The same `requestId` counts once |
+| `GET`, `POST /admin/campaigns`, `PUT`, `DELETE /admin/campaigns/{id}` | `{ id, name, discountType, discountValue, scope, targetIds, startsAt, endsAt, active }`. `discountType` is `PERCENT` or `AMOUNT` for each item, `scope` is `ALL`, `CATEGORY` with its subcategories, `FRANCHISE` or `PRODUCT`. Changes are for `ADMIN` only |
+| `GET`, `POST /admin/promo-codes`, `PUT`, `DELETE /admin/promo-codes/{id}` | page of `{ id, code, note, userId, customer, discountType, discountValue, maxDiscount, minTotal, withCampaigns, startsAt, endsAt, maxUses, maxUsesPerUser, usedCount, active, createdAt }`. `userId` makes it a personal discount. Query: `q`, `active`, `personal`, `sort` (`created`, `code`, `used`, `ends`), `page`, `size`. Changes are for `ADMIN` only. Deleting a used code answers `409` |
+| `GET`, `POST /admin/certificates` | page of `{ id, ending, amount, balance, expiresAt, active, note, createdAt }`. `POST` is for `ADMIN` only, takes `{ requestId, amount, expiresAt, note }` and answers `{ code, certificate }`. The code is shown this once; only its hash is stored |
+| `GET /admin/certificates/{id}/entries`, `PATCH .../status` | what was paid with it and returned; body `{ active }`, `ADMIN` only |
 
 `AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
 
@@ -273,6 +325,8 @@ Broadcast rules:
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 
 `Participant`: `{ id, name, phone, answer, won, createdAt }`.
+
+Quest rules: staff decide whether an answer completes the quest. Approving writes one `QUEST` entry to the bonus ledger, with the reward the quest had when the answer was sent. Rejecting an approved answer takes the bonus back with a `QUEST_RETURN` entry, even when it is spent already, and frees its place in the limit. Every decision and every new answer raises `revision`, so two reviewers cannot act on the same version. All decisions go to the audit log.
 
 A giveaway draw is random and can be repeated by anyone who has the record: for every entry take the SHA-256 of `seed:entryId` in hexadecimal, sort ascending, and the first `winnerCount` entries win. `entriesDigest` is the SHA-256 of all entry ids, sorted and joined with line feeds, so a missing or added entry shows. The seed is created at the moment of the draw. In a contest staff choose the winners and there is no seed. Both are drawn once, stored in `giveaway_draws` and written to the audit log.
 
@@ -306,7 +360,7 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 
-- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways, quests and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches, contact and support, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy

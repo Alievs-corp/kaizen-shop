@@ -190,6 +190,9 @@
       "notifications": "Bildirişlər",
       "notificationsText": "Xəbərlər və seçimlərin"
     },
+    "bonusBalance": "{amount} bonus",
+    "nextRank": "{rank} rütbəsinə çatmaq üçün daha {amount} xərclə.",
+    "bonusFailed": "Bonus balansını yükləmək alınmadı.",
     "soon": "Tezliklə",
     "upcoming": {
       "bonus": "Bonus və rütbə",
@@ -584,8 +587,8 @@
   },
   "activity": {
     "title": "Kaizen Activity",
-    "text": "Görüşlər, film nümayişləri, çəkilişlər və mağazanın xəbərləri. Seç, qeydiyyatdan keç, gəl.",
-    "description": "Kaizen icmasının tədbirləri, çəkilişləri, müsabiqələri və xəbərləri. Tədbirə onlayn qeydiyyatdan keç.",
+    "text": "Görüşlər, film nümayişləri, çəkilişlər, bonus tapşırıqları və mağazanın xəbərləri. Seç, qeydiyyatdan keç, gəl.",
+    "description": "Kaizen icmasının tədbirləri, çəkilişləri, müsabiqələri, bonus tapşırıqları və xəbərləri. Tədbirə onlayn qeydiyyatdan keç.",
     "mine": "Mənim iştirakım",
     "loadFailed": "Yükləmək alınmadı. Bir az sonra yenidən yoxla.",
     "retry": "Yenidən yoxla",
@@ -653,7 +656,10 @@
       "winners": "Qalib sayı",
       "opens": "Başlayır",
       "closes": "Bitir",
-      "drawn": "Qalib seçilib"
+      "drawn": "Qalib seçilib",
+      "reward": "Bonus",
+      "rewardValue": "1 bonus 1 manatdır",
+      "rewardsLeft": "Qalan mükafatlar"
     },
     "registration": {
       "title": "Yerini tut",
@@ -742,11 +748,63 @@
         "CLOSED": "Yeni iştirak qəbul olunmur, qaliblər hələ seçilməyib.",
         "DRAWN": "Nəticəni yalnız iştirak edən özü görür."
       }
+    },
+    "questPhase": {
+      "UPCOMING": "Tezliklə",
+      "OPEN": "Açıqdır",
+      "FULL": "Bonuslar bitib",
+      "CLOSED": "Bitib"
+    },
+    "quests": {
+      "title": "Bonus tapşırıqları",
+      "text": "Tapşırığı yerinə yetir, cavabını göndər, təsdiqlənəndə bonus qazan.",
+      "all": "Bütün tapşırıqlar",
+      "kind": "Bonus tapşırığı",
+      "task": "Nə etmək lazımdır",
+      "reward": "{amount} bonus",
+      "emptyNow": "Hazırda davam edən tapşırıq yoxdur.",
+      "empty": "Hələ bonus tapşırığı olmayıb.",
+      "emptyPage": "Bu səhifədə tapşırıq yoxdur."
+    },
+    "submission": {
+      "title": "Cavab göndər",
+      "text": "Cavabını və ya linki yaz. Komanda yoxlayıb təsdiqləyəndə bonus hesabına yazılacaq.",
+      "againText": "Cavabını düzəldib yenidən göndərə bilərsən.",
+      "signedOutText": "Cavab göndərmək üçün telefon nömrənlə daxil olmalısan. SMS ilə kod göndərəcəyik.",
+      "send": "Göndər",
+      "sendAgain": "Yenidən göndər",
+      "reason": "Səbəb",
+      "checkFailed": "Cavabını yoxlamaq alınmadı.",
+      "refused": "Cavab qəbul olunmadı: tapşırıq bağlanıb və ya artıq cavab göndərmisən.",
+      "failed": "Göndərmək alınmadı. Bir az sonra yenidən yoxla.",
+      "gone": "Bu tapşırıq artıq saytda yoxdur.",
+      "status": {
+        "PENDING": "Cavabın yoxlanılır",
+        "APPROVED": "Bonus qazandın",
+        "REJECTED": "Cavab təsdiqlənmədi"
+      },
+      "statusText": {
+        "PENDING": "Komanda cavabını yoxlayır. Təsdiqlənsə, {amount} bonus alacaqsan. Nəticə burada görünəcək.",
+        "APPROVED": "Cavabın təsdiqləndi. Hesabına {amount} bonus yazıldı.",
+        "PENDING_FULL": "Bu tapşırığın bütün bonusları verilib. Bonus yalnız yer boşalsa, verilə bilər."
+      },
+      "closedTitle": {
+        "UPCOMING": "Hələ başlamayıb",
+        "FULL": "Bonuslar bitib",
+        "CLOSED": "Tapşırıq bitib"
+      },
+      "closedText": {
+        "UPCOMING": "Cavab qəbulu bu vaxt açılacaq: {moment}.",
+        "FULL": "Bu tapşırığın bütün bonusları verilib, yeni cavab qəbul olunmur.",
+        "CLOSED": "Yeni cavab qəbul olunmur."
+      },
+      "limited": "Bonusların sayı məhduddur, ilk təsdiqlənən cavablara verilir.",
+      "alreadySent": "Yeni cavab göndərilmədi: bu tapşırığa artıq cavab vermisən. Aşağıda əvvəlki cavabındır."
     }
   },
   "myActivity": {
     "title": "Mənim iştirakım",
-    "text": "Qeydiyyatdan keçdiyin tədbirlər, iştirak etdiyin çəkilişlər və nəticələri.",
+    "text": "Qeydiyyatdan keçdiyin tədbirlər, iştirak etdiyin çəkilişlər, bonus tapşırıqları və nəticələri.",
     "registrations": "Qeydiyyatlarım",
     "registrationsEmpty": "Hələ heç bir tədbirə qeydiyyatdan keçməmisən.",
     "toEvents": "Tədbirlərə bax",
@@ -765,6 +823,15 @@
     "loadFailed": "Siyahını yükləmək alınmadı.",
     "retry": "Yenidən yoxla",
     "more": "Daha çox",
-    "loading": "Yüklənir"
+    "loading": "Yüklənir",
+    "quests": "Tapşırıqlarım",
+    "questsEmpty": "Hələ heç bir tapşırığa cavab göndərməmisən.",
+    "toQuests": "Tapşırıqlara bax",
+    "reason": "Səbəb: {reason}",
+    "submission": {
+      "PENDING": "Yoxlanılır",
+      "APPROVED": "Bonus yazılıb",
+      "REJECTED": "Təsdiqlənmədi"
+    }
   }
 }

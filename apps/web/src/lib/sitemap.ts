@@ -7,7 +7,12 @@ type Listed = { slug: string; productCount: number };
 
 type Linked = { slug: string };
 
-type Activity = { events: readonly Linked[]; giveaways: readonly Linked[]; news: readonly Linked[] };
+type Activity = {
+  events: readonly Linked[];
+  giveaways: readonly Linked[];
+  quests: readonly Linked[];
+  news: readonly Linked[];
+};
 
 export function sitemapPaths(
   categories: readonly Listed[],
@@ -25,6 +30,7 @@ export function sitemapPaths(
     "/activity",
     "/activity/events",
     "/activity/giveaways",
+    "/activity/quests",
     "/activity/news",
     "/branches",
     "/contact",
@@ -35,6 +41,7 @@ export function sitemapPaths(
     ...boxes.map(({ slug }) => `/mystery-box/${slug}`),
     ...activity.events.map(({ slug }) => `/activity/events/${slug}`),
     ...activity.giveaways.map(({ slug }) => `/activity/giveaways/${slug}`),
+    ...activity.quests.map(({ slug }) => `/activity/quests/${slug}`),
     ...activity.news.map(({ slug }) => `/activity/news/${slug}`),
   ];
 }

@@ -15,13 +15,15 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { AccountGate } from "@/components/store/account-gate";
+import { AccountGate, useOwn } from "@/components/store/account-gate";
 import { syncFavourites, useFavourites } from "@/components/store/favourites-store";
 import { signOut } from "@/components/store/session-store";
-import { PanelAlert } from "@/components/store/status-panel";
+import { PanelAlert, PanelSkeleton } from "@/components/store/status-panel";
 import { TransitionLink } from "@/components/store/transition-link";
 import { useRouter } from "@/i18n/navigation";
-import type { User } from "@/lib/api/types";
+import { hasBonuses, rankNames } from "@/lib/account";
+import type { BonusStanding, User } from "@/lib/api/types";
+import { formatAmount, formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const entries: { key: "favourites" | "boxes" | "activity" | "notifications"; href: string; icon: Icon; tone: string; label: string }[] = [
@@ -31,8 +33,11 @@ const entries: { key: "favourites" | "boxes" | "activity" | "notifications"; hre
   { key: "notifications", href: "/notifications", icon: NotificationBing, tone: "bg-mist-deep", label: "おしらせ" },
 ];
 
-const upcoming: { key: "bonus" | "orders" | "promos"; href: string; icon: Icon; label: string }[] = [
-  { key: "bonus", href: "/notifications", icon: Medal, label: "おしらせ" },
+type UpcomingSection = { key: "bonus" | "orders" | "promos"; href: string; icon: Icon; label: string };
+
+const bonusSection: UpcomingSection = { key: "bonus", href: "/notifications", icon: Medal, label: "おしらせ" };
+
+const upcoming: UpcomingSection[] = [
   { key: "orders", href: "/catalog", icon: ShoppingBag, label: "カタログ" },
   { key: "promos", href: "/activity", icon: TicketDiscount, label: "イベント" },
 ];
@@ -116,24 +121,78 @@ function Entries() {
   );
 }
 
-function Upcoming() {
+function UpcomingCard({ section }: { section: UpcomingSection }) {
   const t = useTranslations("account");
+  const { key, href, icon: SectionIcon, label } = section;
+  return (
+    <li className="flex flex-col items-start gap-3 rounded-cel bg-mist p-5 sm:p-6">
+      <span className="flex w-full items-center justify-between gap-3">
+        <SectionIcon size={32} variant="Bold" />
+        <span className="rounded-full border-2 border-ink bg-paper px-3 py-0.5 text-xs font-extrabold">
+          {t("soon")}
+        </span>
+      </span>
+      <h2 className="display text-4xl">{t(`upcoming.${key}`)}</h2>
+      <p className="font-medium">{t(`upcoming.${key}Text`)}</p>
+      <TransitionLink href={href} transitionLabel={label} className="chip mt-auto min-h-11">
+        {t(`upcoming.${key}Action`)}
+      </TransitionLink>
+    </li>
+  );
+}
+
+function BonusCard() {
+  const t = useTranslations("account");
+  const { data, loading, reload } = useOwn<BonusStanding>("/me/bonuses");
+
+  if (loading) {
+    return (
+      <li>
+        <PanelSkeleton label={t("loading")} />
+      </li>
+    );
+  }
+
+  if (data && !hasBonuses(data)) return <UpcomingCard section={bonusSection} />;
+
+  return (
+    <li className="flex flex-col items-start gap-3 rounded-cel border-2 border-ink bg-paper p-5 sm:p-6">
+      <span className="flex w-full items-center justify-between gap-3">
+        <Medal size={32} variant="Bold" />
+        {data && (
+          <span translate="no" className="rounded-full border-2 border-ink bg-sun px-3 py-0.5 text-xs font-extrabold">
+            {rankNames[data.rank]}
+          </span>
+        )}
+      </span>
+      <h2 className="display text-4xl">{t("upcoming.bonus")}</h2>
+      {data ? (
+        <>
+          <p className="text-2xl font-extrabold">{t("bonusBalance", { amount: formatAmount(data.balance) })}</p>
+          {data.nextRank && data.toNextRank && (
+            <p className="font-medium">
+              {t("nextRank", { rank: rankNames[data.nextRank], amount: formatPrice(data.toNextRank).replaceAll(" ", "\u00a0") })}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <PanelAlert>{t("bonusFailed")}</PanelAlert>
+          <button type="button" onClick={reload} className="chip mt-auto min-h-11 cursor-pointer">
+            {t("retry")}
+          </button>
+        </>
+      )}
+    </li>
+  );
+}
+
+function Sections() {
   return (
     <ul className="grid gap-6 lg:grid-cols-3">
-      {upcoming.map(({ key, href, icon: SectionIcon, label }) => (
-        <li key={key} className="flex flex-col items-start gap-3 rounded-cel bg-mist p-5 sm:p-6">
-          <span className="flex w-full items-center justify-between gap-3">
-            <SectionIcon size={32} variant="Bold" />
-            <span className="rounded-full border-2 border-ink bg-paper px-3 py-0.5 text-xs font-extrabold">
-              {t("soon")}
-            </span>
-          </span>
-          <h2 className="display text-4xl">{t(`upcoming.${key}`)}</h2>
-          <p className="font-medium">{t(`upcoming.${key}Text`)}</p>
-          <TransitionLink href={href} transitionLabel={label} className="chip mt-auto min-h-11">
-            {t(`upcoming.${key}Action`)}
-          </TransitionLink>
-        </li>
+      <BonusCard />
+      {upcoming.map((section) => (
+        <UpcomingCard key={section.key} section={section} />
       ))}
     </ul>
   );
@@ -146,7 +205,7 @@ export function AccountOverview() {
         <div className="space-y-8">
           <Greeting user={user} />
           <Entries />
-          <Upcoming />
+          <Sections />
         </div>
       )}
     </AccountGate>

@@ -1,7 +1,18 @@
-import type { Address, AddressInput } from "@/lib/api/types";
+import type { Address, AddressInput, BonusStanding, Rank } from "@/lib/api/types";
 import { normalizePhone } from "@/lib/phone";
 
 export const maxAddresses = 10;
+
+export const rankNames: Record<Rank, string> = {
+  KOHAI: "Kohai",
+  SENPAI: "Senpai",
+  SENSEI: "Sensei",
+  SHOGUN: "Shogun",
+};
+
+export function hasBonuses({ active, balance }: Pick<BonusStanding, "active" | "balance">): boolean {
+  return active || Number(balance) !== 0;
+}
 
 export const addressLimits = { label: 60, recipientName: 120, phone: 30, city: 80, line: 250, note: 250 } as const;
 

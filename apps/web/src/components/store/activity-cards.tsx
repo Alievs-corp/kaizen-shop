@@ -1,13 +1,14 @@
-import { Calendar, Gift, Location, Profile2User } from "iconsax-reactjs";
+import { Calendar, Gift, Location, Profile2User, Star1 } from "iconsax-reactjs";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ActivityArt } from "@/components/store/activity-art";
-import { ActivityBadge, phaseTone, stageTone } from "@/components/store/activity-badge";
+import { ActivityBadge, phaseTone, questTone, stageTone } from "@/components/store/activity-badge";
 import { TransitionLink } from "@/components/store/transition-link";
 import { useMoments } from "@/components/store/use-moments";
 import { eventStage } from "@/lib/activity";
-import type { ActivityEvent, Giveaway, NewsPost } from "@/lib/api/types";
+import type { ActivityEvent, Giveaway, NewsPost, Quest } from "@/lib/api/types";
+import { formatAmount } from "@/lib/money";
 
 type Heading = "h2" | "h3";
 
@@ -131,6 +132,44 @@ export function GiveawayCard({ giveaway, heading = "h3" }: { giveaway: Giveaway;
             {phase === "UPCOMING"
               ? t("opensAt", { moment: moment(giveaway.opensAt) })
               : t("closesAt", { moment: moment(giveaway.closesAt) })}
+          </li>
+        )}
+      </ul>
+    </CardFrame>
+  );
+}
+
+export function QuestCard({ quest, heading = "h3" }: { quest: Quest; heading?: Heading }) {
+  const t = useTranslations("activity");
+  const { moment } = useMoments();
+  const { phase } = quest;
+
+  return (
+    <CardFrame
+      href={`/activity/quests/${quest.slug}`}
+      label="クエスト"
+      heading={heading}
+      title={quest.title}
+      overline={t("quests.kind")}
+      art={
+        <ActivityArt kind="QUEST" accent={quest.accent} imageUrl={quest.imageUrl} sizes={sizes} className="aspect-16/10">
+          <span className="absolute top-3 right-3">
+            <ActivityBadge tone={questTone[phase]}>{t(`questPhase.${phase}`)}</ActivityBadge>
+          </span>
+        </ActivityArt>
+      }
+    >
+      <ul className="mt-auto space-y-1.5 pt-2 text-sm font-bold">
+        <li className="flex gap-2">
+          <Star1 size={18} className="shrink-0" />
+          {t("quests.reward", { amount: formatAmount(quest.reward) })}
+        </li>
+        {(phase === "UPCOMING" || phase === "OPEN") && (
+          <li className="flex gap-2">
+            <Calendar size={18} className="shrink-0" />
+            {phase === "UPCOMING"
+              ? t("opensAt", { moment: moment(quest.opensAt) })
+              : t("closesAt", { moment: moment(quest.closesAt) })}
           </li>
         )}
       </ul>

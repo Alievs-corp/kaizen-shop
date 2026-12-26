@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addressValues, checkAddress, describeDevice } from "./account";
+import { addressValues, checkAddress, describeDevice, hasBonuses } from "./account";
 
 const filled = {
   ...addressValues(null),
@@ -9,6 +9,15 @@ const filled = {
   city: "Bakı",
   line: "Nizami 1",
 };
+
+describe("hasBonuses", () => {
+  it("shows the balance while the programme runs or while something is on it", () => {
+    expect(hasBonuses({ active: true, balance: "0.00" })).toBe(true);
+    expect(hasBonuses({ active: false, balance: "5.00" })).toBe(true);
+    expect(hasBonuses({ active: false, balance: "-2.50" })).toBe(true);
+    expect(hasBonuses({ active: false, balance: "0.00" })).toBe(false);
+  });
+});
 
 describe("checkAddress", () => {
   it("trims the text, writes the phone in full and drops empty optional fields", () => {

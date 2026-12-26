@@ -15,6 +15,7 @@ import {
   Profile2User,
   Setting2,
   Star1,
+  TaskSquare,
   UserSquare,
   type Icon,
 } from "iconsax-reactjs";
@@ -29,8 +30,8 @@ export type NavGroup = { label: string | null; items: NavItem[] };
 
 export type Crumb = { label: string; href?: string };
 
-function moduleItem({ slug, title, icon }: PendingModule): NavItem {
-  return { title, icon, href: `/admin/${slug}` };
+function moduleItem({ slug, title, icon }: PendingModule, access?: Permission): NavItem {
+  return { title, icon, href: `/admin/${slug}`, access };
 }
 
 export const navigation: NavGroup[] = [
@@ -48,8 +49,8 @@ export const navigation: NavGroup[] = [
     items: [
       moduleItem(pendingModules.orders),
       { title: "Müştərilər", href: "/admin/customers", icon: Profile2User, access: "CUSTOMERS" },
-      moduleItem(pendingModules.loyalty),
-      moduleItem(pendingModules.campaigns),
+      moduleItem(pendingModules.loyalty, "LOYALTY"),
+      moduleItem(pendingModules.campaigns, "LOYALTY"),
       { title: "Mystery Box", href: "/admin/mystery-box", icon: Box, access: "MYSTERY_BOXES" },
     ],
   },
@@ -60,6 +61,7 @@ export const navigation: NavGroup[] = [
       { title: "Rəylər", href: "/admin/reviews", icon: Star1, access: "REVIEWS" },
       { title: "Tədbirlər", href: "/admin/events", icon: Calendar, access: "ACTIVITY" },
       { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift, access: "ACTIVITY" },
+      { title: "Bonus tapşırıqları", href: "/admin/quests", icon: TaskSquare, access: "ACTIVITY" },
       { title: "Xəbərlər", href: "/admin/news", icon: Note, access: "ACTIVITY" },
       { title: "Bildirişlər", href: "/admin/notifications", icon: NotificationBing, access: "BROADCASTS" },
     ],

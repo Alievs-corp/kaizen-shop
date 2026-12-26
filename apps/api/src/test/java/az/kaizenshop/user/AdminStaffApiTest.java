@@ -33,6 +33,7 @@ class AdminStaffApiTest extends ApiTest {
             Permission.ACTIVITY, "/admin/activity/events",
             Permission.SUPPORT, "/admin/support/conversations",
             Permission.BROADCASTS, "/admin/broadcasts",
+            Permission.LOYALTY, "/admin/loyalty/accounts",
             Permission.BRANCHES, "/admin/branches",
             Permission.CUSTOMERS, "/admin/customers");
 

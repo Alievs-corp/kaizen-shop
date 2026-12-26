@@ -118,12 +118,14 @@ export function LocalizedFields<Values extends FieldValues>({
   errors,
   locale,
   onLocaleChange,
+  disabled = false,
 }: {
   control: FormControl<Values>;
   fields: readonly LocalizedFormField<Values>[];
   errors: object;
   locale: ContentLocale;
   onLocaleChange: (locale: ContentLocale) => void;
+  disabled?: boolean;
 }) {
   const failed = errors as Record<string, Partial<Record<ContentLocale, unknown>> | undefined>;
   const invalid = Object.fromEntries(
@@ -132,7 +134,7 @@ export function LocalizedFields<Values extends FieldValues>({
   return (
     <LocaleTabs value={locale} onValueChange={onLocaleChange} invalid={invalid}>
       {(item) => (
-        <div className="flex flex-col gap-4">
+        <fieldset disabled={disabled} className="flex min-w-0 flex-col gap-4">
           {item === "az" ? null : (
             <p className="text-xs text-muted-foreground">
               Boş qalan sahənin yerinə saytda Azərbaycan dilindəki mətn göstəriləcək.
@@ -158,7 +160,7 @@ export function LocalizedFields<Values extends FieldValues>({
               />
             );
           })}
-        </div>
+        </fieldset>
       )}
     </LocaleTabs>
   );
