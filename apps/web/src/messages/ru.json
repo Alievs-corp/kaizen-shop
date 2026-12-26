@@ -526,8 +526,10 @@
       "backInStock": "Снова в продаже",
       "requestFulfilled": "Товар по вашему запросу",
       "newProduct": "Новый товар",
-      "news": "Новость магазина"
+      "news": "Новость магазина",
+      "orderStatus": "Статус заказа"
     },
+    "order": "Заказ №{number}: {status}",
     "consentTitle": "Что присылать?",
     "consentText": "Мы не присылаем то, что вы не выбрали. Отключить можно в любой момент.",
     "topics": {
@@ -833,5 +835,15 @@
       "APPROVED": "Бонусы зачислены",
       "REJECTED": "Не одобрено"
     }
+  },
+  "orderStatuses": {
+    "PENDING_PAYMENT": "ожидает оплаты",
+    "PAID": "оплачен",
+    "PREPARING": "собирается",
+    "SHIPPED": "в пути",
+    "READY": "готов к выдаче",
+    "COMPLETED": "завершён",
+    "CANCELLED": "отменён",
+    "EXPIRED": "время оплаты истекло"
   }
 }

@@ -30,13 +30,13 @@ class LiquibaseRollbackTest {
 
             liquibase.update(new Contexts(), new LabelExpression());
             int applied = liquibase.getDatabaseChangeLog().getChangeSets().size();
-            assertThat(tables(connection)).isEqualTo(52);
+            assertThat(tables(connection)).isEqualTo(56);
 
             liquibase.rollback(applied, "");
             assertThat(tables(connection)).isZero();
 
             liquibase.update(new Contexts(), new LabelExpression());
-            assertThat(tables(connection)).isEqualTo(52);
+            assertThat(tables(connection)).isEqualTo(56);
         }
     }
 

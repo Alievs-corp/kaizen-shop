@@ -81,6 +81,6 @@ class SmsOtpSenderTest {
         environment.setActiveProfiles(profiles);
         AppProperties.Sms properties = new AppProperties.Sms("http://127.0.0.1:1", key, "Kaizen", Duration.ofSeconds(1));
         return new OtpConfig()
-                .otpSender(new AppProperties(null, null, null, null, null, properties), environment, sms);
+                .otpSender(new AppProperties(null, null, null, null, null, properties, null), environment, sms);
     }
 }

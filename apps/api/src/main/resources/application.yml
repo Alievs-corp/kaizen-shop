@@ -90,3 +90,7 @@ app:
     timeout: 15s
   broadcasts:
     worker: true
+  orders:
+    reservation: 30m
+    max-unpaid: 3
+    worker: true

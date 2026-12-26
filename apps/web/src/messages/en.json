@@ -526,8 +526,10 @@
       "backInStock": "Back in stock",
       "requestFulfilled": "The product you asked for",
       "newProduct": "New product",
-      "news": "Store news"
+      "news": "Store news",
+      "orderStatus": "Order status"
     },
+    "order": "Order No. {number}: {status}",
     "consentTitle": "What should we send?",
     "consentText": "We never send anything you have not chosen. You can switch it off at any time.",
     "topics": {
@@ -833,5 +835,15 @@
       "APPROVED": "Bonus added",
       "REJECTED": "Not approved"
     }
+  },
+  "orderStatuses": {
+    "PENDING_PAYMENT": "waiting for payment",
+    "PAID": "paid",
+    "PREPARING": "being prepared",
+    "SHIPPED": "on its way",
+    "READY": "ready for pickup",
+    "COMPLETED": "completed",
+    "CANCELLED": "cancelled",
+    "EXPIRED": "payment time ran out"
   }
 }

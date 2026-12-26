@@ -25,7 +25,7 @@ class SmsConfigTest {
         MockEnvironment environment = new MockEnvironment();
         environment.setActiveProfiles(profiles);
         AppProperties.Sms sms = new AppProperties.Sms("http://127.0.0.1:1", key, "Kaizen", Duration.ofSeconds(1));
-        AppProperties properties = new AppProperties(null, null, null, null, null, sms);
+        AppProperties properties = new AppProperties(null, null, null, null, null, sms, null);
         return new SmsConfig().smsSender(properties, environment, json);
     }
 }

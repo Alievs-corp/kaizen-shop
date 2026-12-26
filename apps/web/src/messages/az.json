@@ -526,8 +526,10 @@
       "backInStock": "Yenidən satışda",
       "requestFulfilled": "İstədiyin məhsul gəldi",
       "newProduct": "Yeni məhsul",
-      "news": "Mağaza xəbəri"
+      "news": "Mağaza xəbəri",
+      "orderStatus": "Sifarişin vəziyyəti"
     },
+    "order": "Sifariş №{number}: {status}",
     "consentTitle": "Nə göndərək?",
     "consentText": "Seçmədiyin heç nə göndərilmir. İstədiyin vaxt söndürə bilərsən.",
     "topics": {
@@ -833,5 +835,15 @@
       "APPROVED": "Bonus yazılıb",
       "REJECTED": "Təsdiqlənmədi"
     }
+  },
+  "orderStatuses": {
+    "PENDING_PAYMENT": "ödəniş gözlənilir",
+    "PAID": "ödənildi",
+    "PREPARING": "hazırlanır",
+    "SHIPPED": "yoldadır",
+    "READY": "götürməyə hazırdır",
+    "COMPLETED": "tamamlandı",
+    "CANCELLED": "ləğv edildi",
+    "EXPIRED": "ödəniş vaxtı bitdi"
   }
 }

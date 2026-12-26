@@ -127,6 +127,30 @@ The checkout calls these with the order id as the key, and every call can be rep
 | The purchase is complete | `LoyaltyService.purchaseCompleted` with `quote.paid()`. The first one paid with more than 0.00 also rewards a referral; a certificate counts as payment |
 | Goods are refunded | `OfferSettlement.refund` with the refund id and the value of the goods after discounts. It answers `{ bonuses, certificate, money }`; only `money` goes back to the card |
 
+Orders (signed in unless marked public):
+
+| Method and path | Data |
+|---|---|
+| `GET /delivery/zones` | public. `[{ id, name, fee, freeFrom }]`, active only. Without a zone the shop offers pickup only |
+| `POST /orders` | body `{ requestId, items: [{ variantId, quantity }], promoCode, bonuses, certificateCode, contactName, contactPhone, fulfilment, branchId, delivery: { zoneId, city, line, note }, expectedTotal }`, data `Order`. `fulfilment` is `PICKUP` with a `branchId` or `DELIVERY` with `delivery` |
+| `GET /me/orders` | page of `{ id, number, status, fulfilment, total, itemCount, images, createdAt }`, newest first |
+| `GET /me/orders/{id}` | `Order`. Somebody else's order answers `404` |
+| `POST /me/orders/{id}/cancel` | `Order`. Only before payment, `409` afterwards. Can be repeated safely |
+
+`Order`: `{ id, number, status, fulfilment, contactName, contactPhone, branch: { id, name, address }, delivery: { zone, city, line, note }, items: [{ id, variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, discount }], subtotal, campaignDiscount, promoCode, promoDiscount, bonusesUsed, certificateUsed, deliveryFee, total, currency, reservedUntil, paidAt, createdAt, history: [{ status, at }] }`. `reservedUntil` is null once the order is not waiting for payment.
+
+Order states: `PENDING_PAYMENT` → `PAID` → `PREPARING` → `SHIPPED` for delivery or `READY` for pickup → `COMPLETED`. An unpaid order can become `CANCELLED` or `EXPIRED`. An order with nothing left to pay is `PAID` at once.
+
+Order rules:
+
+- The server prices the order again. It answers `409` when an item is sold out or the total differs from `expectedTotal`, and `400` with the field when an offer cannot be used in full. Nothing is taken in either case
+- The same `requestId` of one customer places one order. A repeat answers with the first one
+- Names, prices, the branch, the zone and the fee are copied into the order, so later changes do not touch it. A promo discount is split over the lines it applied to, and the parts add up to the whole
+- Placing an order takes its stock and offers in one transaction. They are given back when the customer cancels or when `app.orders.reservation` passes (30 minutes by default). One customer can hold `app.orders.max-unpaid` unpaid orders (3 by default)
+- Rows are locked in one order everywhere: customer or order, variants by id, then offers
+- `OrderService.markPaid` is the only way to `PAID`. It answers false when the order was already cancelled or expired, and then the payment has to be returned
+- Every change adds a row to the history and an in-app notification
+
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
 
 `ProductSummary`: `{ id, slug, name, category: { id, slug, name }, franchise: { id, slug, name } | null, imageUrl, price, compareAtPrice, defaultVariantId, stockStatus, isNew, rating, ratingCount }`. `price` is the default variant price. `stockStatus` covers all variants: `IN_STOCK`, `LOW_STOCK` (5 or fewer in total) or `OUT_OF_STOCK`.
@@ -177,7 +201,7 @@ Product requests, stock alerts and notifications (signed in unless marked public
 | `PUT`, `DELETE /wishlist/requests/{id}/vote` | `{ voted, voteCount }`. Idempotent, one vote per account, `404` unless approved |
 | `GET /stock-alerts` | `[productId]` |
 | `PUT`, `DELETE /stock-alerts/{productId}` | the list after the change. Idempotent. `409` when the product is in stock |
-| `GET /notifications?unread=` | page of `{ id, kind, product, title, text, read, createdAt }`, `kind` is `BACK_IN_STOCK`, `REQUEST_FULFILLED`, `NEWS` or `NEW_PRODUCT` |
+| `GET /notifications?unread=` | page of `{ id, kind, product, title, text, order, read, createdAt }`, `kind` is `BACK_IN_STOCK`, `REQUEST_FULFILLED`, `NEWS`, `NEW_PRODUCT` or `ORDER_STATUS`. An order notification carries `order: { id, number, status }` |
 | `POST /notifications/read` | none. Marks everything read |
 | `GET`, `PUT /notifications/preferences` | `{ sms, inApp, newProducts }`. All off until the customer turns them on |
 
@@ -240,8 +264,9 @@ Admin (`ADMIN`, or `STAFF` with the permission):
 | `BRANCHES` | branches |
 | `LOYALTY` | reading bonus rules, balances and entries, campaigns, promo codes and certificates |
 | `CUSTOMERS` | reading customer profiles and addresses |
+| `ORDERS` | orders and their status, reading delivery zones |
 
-The dashboard and reading the settings are open to all staff. Changing the settings, quests, bonus rules, balances, campaigns, promo codes and certificates, and managing staff, are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
+The dashboard and reading the settings are open to all staff. Changing the settings, delivery zones, quests, bonus rules, balances, campaigns, promo codes and certificates, and managing staff, are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
 
 | Method and path | Data |
 |---|---|
@@ -302,6 +327,10 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 
 | `GET`, `POST /admin/mystery-boxes`, `PUT`, `DELETE /admin/mystery-boxes/{id}` | `AdminMysteryBox`. Deleting answers `409` once a box was sold |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+| `GET /admin/orders` | page of `{ id, number, status, fulfilment, contactName, contactPhone, place, itemCount, total, createdAt }`, newest first. Query: `q` (number, name, phone), `status`, `fulfilment`, `branchId`, `userId`, `from`, `to`, `sort` (`number`, `total`, `status`, `name`, `created`), `page`, `size` |
+| `GET /admin/orders/{id}` | `{ order: Order, userId, next, steps: [{ status, actorId, actorName, note, at }] }`. `next` lists the statuses staff can set now |
+| `PATCH /admin/orders/{id}/status` | body `{ status, note }`. `409` for a step the order cannot take, `400` for a status set by the payment |
+| `GET`, `POST /admin/delivery-zones`, `PUT`, `DELETE /admin/delivery-zones/{id}` | `{ id, name, fee, freeFrom, sortOrder, active, updatedAt }`. Delivery is free from a goods total of `freeFrom`. Writing is for `ADMIN` only |
 | `GET`, `PUT /admin/loyalty/rules` | same shape as `GET /loyalty`. `PUT` is for `ADMIN` only |
 | `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
 | `GET /admin/loyalty/accounts/{userId}/entries` | page of ledger entries with `purchaseAmount`, `note` and `actorName` |
