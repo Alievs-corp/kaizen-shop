@@ -110,14 +110,16 @@ Discount rules:
 
 The bonus ledger `bonus_entries` and `gift_certificate_entries` are append only: a correction is a new entry. `bonus_accounts.balance` always equals the sum of the entries and changes only under a row lock together with one of them. A refund takes back the bonuses earned on it even when they are spent already, so a balance can fall below zero; the next purchases pay it off.
 
+A refund is split in the proportion in which the order was paid: spent bonuses return to the balance, the certificate share returns to the certificate, the rest is money, and earned bonuses are taken back in the same proportion. Parts always add up to the whole order. Money that returns to a certificate, after a refund or a failed order, can be spent for at least 30 days: an earlier expiry date is moved.
+
 The checkout calls these with the order id as the key, and every call can be repeated safely:
 
 | When | Call |
 |---|---|
 | The order is placed | `OfferSettlement.commit` with the quote. It takes the promo code, the bonuses and the certificate, or none of them |
 | Payment fails, times out or the order is cancelled | `OfferSettlement.release` |
-| The purchase is complete | `LoyaltyService.purchaseCompleted` with `quote.paid()`. It also rewards a referral |
-| Money is refunded | `LoyaltyService.purchaseRefunded` with the refund id |
+| The purchase is complete | `LoyaltyService.purchaseCompleted` with `quote.paid()`. The first one paid with more than 0.00 also rewards a referral; a certificate counts as payment |
+| Goods are refunded | `OfferSettlement.refund` with the refund id and the value of the goods after discounts. It answers `{ bonuses, certificate, money }`; only `money` goes back to the card |
 
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
 

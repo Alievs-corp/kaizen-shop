@@ -1,5 +1,6 @@
 package az.kaizenshop.promotion;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,4 +15,6 @@ public interface CertificateEntryRepository extends Repository<CertificateEntry,
     boolean existsByKey(String key);
 
     List<CertificateEntry> findByCertificateIdOrderByCreatedAtAscIdAsc(UUID certificateId);
+
+    List<CertificateEntry> findByOrderIdAndAmountGreaterThan(UUID orderId, BigDecimal amount);
 }

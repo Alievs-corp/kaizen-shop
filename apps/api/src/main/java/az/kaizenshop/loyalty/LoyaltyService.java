@@ -5,7 +5,6 @@ import az.kaizenshop.common.Money;
 import az.kaizenshop.common.PageResponse;
 import az.kaizenshop.loyalty.BonusLedger.Posting;
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
@@ -118,7 +117,9 @@ public class LoyaltyService {
             }
             return;
         }
-        boolean first = !entries.existsByUserIdAndKind(userId, BonusKind.PURCHASE);
+        boolean first = paid.signum() > 0
+                && !entries.existsByUserIdAndKindAndPurchaseAmountGreaterThan(
+                        userId, BonusKind.PURCHASE, Money.zero());
         BigDecimal earned = rules().earned(paid, account.getSpentTotal());
         ledger.post(
                 account, new Posting(BonusKind.PURCHASE, earned, paid, orderId, purchaseKey(orderId), null, null));
@@ -127,45 +128,65 @@ public class LoyaltyService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public boolean isCompleted(UUID orderId) {
+        return entries.existsByKey(purchaseKey(orderId));
+    }
+
     @Transactional
-    public void purchaseRefunded(UUID orderId, UUID refundId, BigDecimal amount) {
-        requirePositive(amount);
+    public PurchaseRefund purchaseRefunded(UUID orderId, UUID refundId, BigDecimal value) {
+        requirePositive(value);
         BonusEntry purchase = entries.findByKey(purchaseKey(orderId))
                 .orElseThrow(() -> ApiException.notFound("Purchase not found"));
         BonusAccount account = ledger.lock(purchase.getUserId());
+        BigDecimal paid = purchase.getPurchaseAmount();
+        List<BonusEntry> refunds = entries.findByReferenceAndKind(orderId, BonusKind.PURCHASE_REFUND);
+        BigDecimal paidBefore = total(refunds, BonusEntry::getPurchaseAmount).negate();
         String key = "refund:" + refundId;
+        String bonusKey = "refund-bonuses:" + refundId;
         BonusEntry repeated = entries.findByKey(key).orElse(null);
         if (repeated != null) {
-            boolean same = repeated.getReference().equals(orderId)
-                    && repeated.getPurchaseAmount().negate().compareTo(amount) == 0;
-            if (!same) {
+            BigDecimal bonuses = entries.findByKey(bonusKey).map(BonusEntry::getAmount).orElse(Money.zero());
+            BigDecimal paidBack = repeated.getPurchaseAmount().negate();
+            if (!repeated.getReference().equals(orderId) || paidBack.add(bonuses).compareTo(value) != 0) {
                 throw ApiException.conflict("Reference already used");
             }
-            return;
+            return new PurchaseRefund(bonuses, paidBack, paidBefore, paid, true);
         }
-        List<BonusEntry> refunds = entries.findByReferenceAndKind(orderId, BonusKind.PURCHASE_REFUND);
-        BigDecimal refunded = amount.subtract(total(refunds, BonusEntry::getPurchaseAmount));
-        BigDecimal paid = purchase.getPurchaseAmount();
-        if (refunded.compareTo(paid) > 0) {
-            throw ApiException.conflict("More than the paid amount");
+        if (entries.existsByKey(returnKey(orderId))) {
+            throw ApiException.conflict("The offers of this order were already given back");
         }
-        BigDecimal due = Money.of(purchase.getAmount()
-                .multiply(refunded)
-                .divide(paid, MathContext.DECIMAL64));
+        BigDecimal spent = entries.findByKey(spendKey(orderId))
+                .map(entry -> entry.getAmount().negate())
+                .orElse(Money.zero());
+        BigDecimal bonusesBefore =
+                total(entries.findByReferenceAndKind(orderId, BonusKind.SPEND_RETURN), BonusEntry::getAmount);
+        BigDecimal whole = paid.add(spent);
+        BigDecimal returned = paidBefore.add(bonusesBefore).add(value);
+        if (returned.compareTo(whole) > 0) {
+            throw ApiException.conflict("More than the value of the order");
+        }
+        BigDecimal bonuses = Money.part(spent, returned, whole).subtract(bonusesBefore);
+        BigDecimal paidBack = value.subtract(bonuses);
         BigDecimal takenBefore = total(refunds, BonusEntry::getAmount).negate();
+        BigDecimal due = Money.part(purchase.getAmount(), returned, whole);
+        if (bonuses.signum() > 0) {
+            ledger.post(account, Posting.of(BonusKind.SPEND_RETURN, bonuses, orderId, bonusKey));
+        }
         ledger.post(
                 account,
                 new Posting(
                         BonusKind.PURCHASE_REFUND,
                         takenBefore.subtract(due),
-                        amount.negate(),
+                        paidBack.negate(),
                         orderId,
                         key,
                         null,
                         null));
-        if (refunded.compareTo(paid) == 0) {
+        if (returned.compareTo(whole) == 0) {
             events.publishEvent(new PurchaseReversed(purchase.getUserId(), orderId));
         }
+        return new PurchaseRefund(bonuses, paidBack, paidBefore.add(paidBack), paid, false);
     }
 
     @Transactional
