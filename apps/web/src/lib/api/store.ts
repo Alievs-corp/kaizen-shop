@@ -20,6 +20,8 @@ import type {
   ProductDetail,
   ProductRequest,
   ProductRequestSort,
+  Quest,
+  QuestDetail,
   ProductSort,
   ProductSummary,
   Review,
@@ -104,7 +106,7 @@ export async function getSitemapSource(locale: string) {
     for (let page = 1; page < first.totalPages; page++) items.push(...(await load(page)).content);
     return items;
   }
-  const [categories, franchises, boxes, products, upcoming, past, giveaways, news] = await Promise.all([
+  const [categories, franchises, boxes, products, upcoming, past, giveaways, quests, news] = await Promise.all([
     apiRequest<Category[]>("/categories", options),
     apiRequest<Franchise[]>("/franchises", options),
     apiRequest<MysteryBox[]>("/mystery-boxes", options),
@@ -112,6 +114,7 @@ export async function getSitemapSource(locale: string) {
     loadAll<ActivityEvent>("/activity/events"),
     loadAll<ActivityEvent>("/activity/events", { past: true }),
     loadAll<Giveaway>("/activity/giveaways"),
+    loadAll<Quest>("/activity/quests"),
     loadAll<NewsPost>("/activity/news"),
   ]);
   return {
@@ -119,7 +122,7 @@ export async function getSitemapSource(locale: string) {
     franchises,
     boxes,
     products,
-    activity: { events: [...upcoming, ...past], giveaways, news },
+    activity: { events: [...upcoming, ...past], giveaways, quests, news },
   };
 }
 
@@ -212,6 +215,14 @@ export function getGiveaways(locale: string, query: ActivityQuery = {}): Promise
 
 export function getGiveaway(locale: string, slug: string) {
   return orMissing(() => apiRequest<GiveawayDetail>(`/activity/giveaways/${encodeURIComponent(slug)}`, { locale }));
+}
+
+export function getQuests(locale: string, query: ActivityQuery = {}): Promise<Page<Quest> | null> {
+  return orFallback(() => apiRequest<Page<Quest>>(`/activity/quests${toSearch(query)}`, { locale }), null);
+}
+
+export function getQuest(locale: string, slug: string) {
+  return orMissing(() => apiRequest<QuestDetail>(`/activity/quests/${encodeURIComponent(slug)}`, { locale }));
 }
 
 export function getNews(locale: string, query: ActivityQuery = {}): Promise<Page<NewsPost> | null> {

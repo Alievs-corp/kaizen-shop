@@ -68,6 +68,14 @@ const serverMessages: Record<string, string> = {
   "Choose the winners": "Qalibləri seçin",
   "Too many winners": "Mükafat sayından çox qalib seçilib",
   "Entry not found": "İştirakçı tapılmadı",
+  "Must not be below the number rewarded": "Artıq bonus alanların sayından az ola bilməz",
+  "This quest has changed, read it again":
+    "Tapşırığı bu arada başqası dəyişib. Səhifəni yeniləyin və dəyişikliyinizi yenidən edin.",
+  "This submission has changed, read it again": "Cavab dəyişib, onu yenidən oxuyun",
+  "You cannot review your own submission": "Öz cavabınızı yoxlaya bilməzsiniz",
+  "All rewards of this quest are taken": "Bu tapşırığın bütün bonusları verilib",
+  "The bonus programme is switched off": "Bonus proqramı söndürülüb, təsdiq etmək üçün əvvəlcə onu işə salın",
+  "Write the reason": "Səbəbi yazın",
   "Write a title": "Başlığı yazın",
   "An SMS can have 300 characters at most": "SMS ən çox 300 simvol ola bilər",
 };

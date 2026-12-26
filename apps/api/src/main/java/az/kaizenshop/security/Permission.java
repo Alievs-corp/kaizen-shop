@@ -8,5 +8,6 @@ public enum Permission {
     ACTIVITY,
     SUPPORT,
     BROADCASTS,
-    BRANCHES
+    BRANCHES,
+    LOYALTY
 }

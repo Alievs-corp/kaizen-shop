@@ -9,6 +9,7 @@ import type {
   EventPayload,
   GiveawayKind,
   GiveawayPayload,
+  Look,
   NewsPayload,
 } from "./activity-types";
 import { fromBakuInput, isBakuInput, toBakuInput } from "./baku-time";
@@ -97,18 +98,18 @@ export function statusOptions<Id extends string>(statuses: Record<Id, RecordStat
   return Object.values<RecordStatus<Id>>(statuses).map(({ id, label }) => ({ value: id, label }));
 }
 
-const dateField = z.string().refine(isBakuInput, "Tarix və saatı seçin");
+export const dateField = z.string().refine(isBakuInput, "Tarix və saatı seçin");
 
-const lookFields = {
+export const lookFields = {
   slug: slugField(160),
   accent: z.enum(accents),
   imageUrl: z.string(),
   active: z.boolean(),
 };
 
-const titleField = localizedField(160, "Azərbaycan dilində başlıq yazın");
+export const titleField = localizedField(160, "Azərbaycan dilində başlıq yazın");
 
-function wholeNumber(max: number, optional = false) {
+export function wholeNumber(max: number, optional = false) {
   return z
     .string()
     .trim()
@@ -143,7 +144,7 @@ export const eventFormSchema = z
 
 export type EventFormValues = z.infer<typeof eventFormSchema>;
 
-function lookValues(record: AdminEvent | AdminGiveaway | AdminNews | null) {
+export function lookValues(record: Look | null) {
   return {
     slug: record?.slug ?? "",
     accent: record?.accent ?? ("cobalt" as const),
@@ -255,9 +256,9 @@ export function fieldOf(values: object): (path: string) => boolean {
   };
 }
 
-const titleHeaders = ["Başlıq (az)", "Başlıq (ru)", "Başlıq (en)"];
+export const titleHeaders = ["Başlıq (az)", "Başlıq (ru)", "Başlıq (en)"];
 
-function titleCells({ title }: { title: AdminNews["title"] }): CsvValue[] {
+export function titleCells({ title }: { title: AdminNews["title"] }): CsvValue[] {
   return [title.az, title.ru, title.en];
 }
 

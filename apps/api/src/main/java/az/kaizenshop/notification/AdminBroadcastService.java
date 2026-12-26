@@ -245,11 +245,10 @@ public class AdminBroadcastService {
                 predicates.add(cb.equal(root.get("channel"), channel));
             }
             if (query != null && !query.isBlank()) {
-                String pattern = SearchText.contains(query);
                 List<Predicate> texts = new ArrayList<>();
                 for (String language : LocalizedText.LANGUAGES) {
-                    texts.add(cb.like(SearchText.folded(cb, root.get("title").get(language)), pattern));
-                    texts.add(cb.like(SearchText.folded(cb, root.get("text").get(language)), pattern));
+                    texts.add(SearchText.matches(cb, root.get("title").get(language), query));
+                    texts.add(SearchText.matches(cb, root.get("text").get(language), query));
                 }
                 predicates.add(cb.or(texts.toArray(Predicate[]::new)));
             }

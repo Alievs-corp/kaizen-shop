@@ -18,12 +18,12 @@ import { useNow } from "@/hooks/use-now";
 import { entryCsv, giveawayStatus } from "@/lib/admin/activity";
 import type { AdminGiveaway, AdminParticipant } from "@/lib/admin/activity-types";
 import { useDrawGiveawayMutation, useGetGiveawayEntriesQuery } from "@/lib/admin/api/activity";
-import { describeError, isAdminApiError } from "@/lib/admin/api/errors";
+import { describeError } from "@/lib/admin/api/errors";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
-import { translateServerMessage } from "@/lib/admin/fields";
 import { dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
 import { queryRows } from "@/lib/admin/list";
+import { describeRefusal } from "@/lib/admin/save-errors";
 
 import { DrawRecord } from "./draw-record";
 
@@ -76,12 +76,6 @@ const resultOptions = [
 
 const noRows: AdminParticipant[] = [];
 
-function describeDrawError(error: unknown): string {
-  if (!isAdminApiError(error) || (error.status !== 409 && error.status !== 400)) return describeError(error);
-  const [reason = error.message] = Object.values(error.fields);
-  return translateServerMessage(reason);
-}
-
 export function EntriesSection({ giveaway }: { giveaway: AdminGiveaway }) {
   const list = useListState({ sorting: [{ id: "createdAt", desc: false }] });
   const now = useNow();
@@ -121,7 +115,7 @@ export function EntriesSection({ giveaway }: { giveaway: AdminGiveaway }) {
     try {
       await drawGiveaway({ id: giveaway.id, entryIds: contest ? [...chosen] : [] }).unwrap();
     } catch (failure) {
-      return describeDrawError(failure);
+      return describeRefusal(failure);
     }
     setChosen(new Set());
     toast.success("Qaliblər seçildi.");

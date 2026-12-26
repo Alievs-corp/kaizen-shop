@@ -59,7 +59,7 @@ describe("sitemap", () => {
       [{ slug: "ronin", productCount: 1 }],
       [{ slug: "ronin-hoodie" }],
       [{ slug: "ronin-box" }],
-      { events: [{ slug: "kino-gecesi" }], giveaways: [{ slug: "yeni-il" }], news: [{ slug: "acilis" }] },
+      { events: [{ slug: "kino-gecesi" }], giveaways: [{ slug: "yeni-il" }], quests: [{ slug: "kospley" }], news: [{ slug: "acilis" }] },
     );
     expect(paths).toEqual([
       "/",
@@ -69,6 +69,7 @@ describe("sitemap", () => {
       "/activity",
       "/activity/events",
       "/activity/giveaways",
+      "/activity/quests",
       "/activity/news",
       "/branches",
       "/contact",
@@ -79,6 +80,7 @@ describe("sitemap", () => {
       "/mystery-box/ronin-box",
       "/activity/events/kino-gecesi",
       "/activity/giveaways/yeni-il",
+      "/activity/quests/kospley",
       "/activity/news/acilis",
     ]);
   });

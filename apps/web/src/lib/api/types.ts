@@ -259,6 +259,36 @@ export type EntryStatus = { entered: boolean; answer: string | null; result: Ent
 
 export type OwnEntry = { id: string; giveaway: Giveaway; answer: string; result: EntryResult; createdAt: string };
 
+export type QuestPhase = "UPCOMING" | "OPEN" | "FULL" | "CLOSED";
+
+export type Quest = {
+  id: string;
+  slug: string;
+  title: string;
+  reward: string;
+  accent: Accent;
+  imageUrl: string | null;
+  opensAt: string;
+  closesAt: string;
+  maxWinners: number | null;
+  remaining: number | null;
+  phase: QuestPhase;
+};
+
+export type QuestDetail = { quest: Quest; description: string };
+
+export type SubmissionStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type QuestSubmission = {
+  status: SubmissionStatus | null;
+  answer: string | null;
+  reward: string | null;
+  reason: string | null;
+  submittedAt: string | null;
+};
+
+export type OwnSubmission = { id: string; quest: Quest; available: boolean; submission: QuestSubmission };
+
 export type NewsPost = {
   id: string;
   slug: string;

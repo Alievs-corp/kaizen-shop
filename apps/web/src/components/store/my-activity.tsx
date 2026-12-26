@@ -4,13 +4,14 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { ActivityBadge, resultTone, stageTone } from "@/components/store/activity-badge";
+import { ActivityBadge, resultTone, stageTone, submissionTone } from "@/components/store/activity-badge";
 import { askToSignIn, useSession } from "@/components/store/session-store";
 import { TransitionLink } from "@/components/store/transition-link";
 import { useMoments } from "@/components/store/use-moments";
 import { usePages } from "@/components/store/use-pages";
 import { canCancelRegistration, eventStage } from "@/lib/activity";
-import type { OwnEntry, OwnRegistration } from "@/lib/api/types";
+import type { OwnEntry, OwnRegistration, OwnSubmission } from "@/lib/api/types";
+import { formatAmount } from "@/lib/money";
 
 const pageSize = 10;
 
@@ -21,12 +22,22 @@ function Row({
   badge,
   children,
 }: {
-  href: string;
+  href: string | null;
   label: string;
   title: string;
   badge: ReactNode;
   children: ReactNode;
 }) {
+  const content = (
+    <>
+      <span className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <span className="min-w-0 text-lg leading-snug font-extrabold break-words">{title}</span>
+        {badge}
+      </span>
+      <span className="mt-2 block text-sm font-bold break-words text-ink-soft">{children}</span>
+    </>
+  );
+  if (!href) return <li className="rounded-cel border-2 border-ink bg-paper p-4">{content}</li>;
   return (
     <li>
       <TransitionLink
@@ -34,11 +45,7 @@ function Row({
         transitionLabel={label}
         className="block rounded-cel border-2 border-ink bg-paper p-4 transition-[box-shadow,transform] duration-200 ease-pop hover:-translate-y-0.5 hover:shadow-cel"
       >
-        <span className="flex items-start justify-between gap-3">
-          <span className="min-w-0 text-lg leading-snug font-extrabold break-words">{title}</span>
-          {badge}
-        </span>
-        <span className="mt-2 block text-sm font-bold break-words text-ink-soft">{children}</span>
+        {content}
       </TransitionLink>
     </li>
   );
@@ -100,7 +107,7 @@ function OwnLists() {
   const { range } = useMoments();
 
   return (
-    <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
+    <div className="grid gap-12 lg:grid-cols-3 lg:items-start lg:gap-8">
       <OwnList<OwnRegistration>
         path="me/event-registrations"
         title={t("registrations")}
@@ -152,6 +159,31 @@ function OwnLists() {
           </Row>
         )}
       />
+      <OwnList<OwnSubmission>
+        path="me/quest-submissions"
+        title={t("quests")}
+        empty={t("questsEmpty")}
+        action={
+          <TransitionLink href="/activity/quests" transitionLabel="クエスト" className="chip min-h-11">
+            {t("toQuests")}
+          </TransitionLink>
+        }
+        render={({ id, quest, available, submission }) => {
+          const status = submission.status ?? "PENDING";
+          return (
+            <Row
+              key={id}
+              href={available ? `/activity/quests/${quest.slug}` : null}
+              label="クエスト"
+              title={quest.title}
+              badge={<ActivityBadge tone={submissionTone[status]}>{t(`submission.${status}`)}</ActivityBadge>}
+            >
+              {activity("quests.reward", { amount: formatAmount(submission.reward ?? quest.reward) })}
+              {submission.reason && <span className="block">{t("reason", { reason: submission.reason })}</span>}
+            </Row>
+          );
+        }}
+      />
     </div>
   );
 }
@@ -162,8 +194,9 @@ export function MyActivity() {
 
   if (user === undefined) {
     return (
-      <div role="status" className="grid gap-12 lg:grid-cols-2">
+      <div role="status" className="grid gap-12 lg:grid-cols-3 lg:gap-8">
         <span className="sr-only">{t("loading")}</span>
+        <div className="h-48 animate-pulse rounded-cel bg-mist" />
         <div className="h-48 animate-pulse rounded-cel bg-mist" />
         <div className="h-48 animate-pulse rounded-cel bg-mist" />
       </div>

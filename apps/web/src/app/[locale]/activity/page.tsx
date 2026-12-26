@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { EventCard, GiveawayCard, NewsCard } from "@/components/store/activity-cards";
+import { EventCard, GiveawayCard, NewsCard, QuestCard } from "@/components/store/activity-cards";
 import { ActivityList } from "@/components/store/activity-list";
 import { PageHero } from "@/components/store/page-hero";
 import { SectionHead } from "@/components/store/section-head";
 import { TransitionLink } from "@/components/store/transition-link";
-import { currentGiveaways } from "@/lib/activity";
-import { getEvents, getGiveaways, getNews } from "@/lib/api/store";
+import { currentGiveaways, currentQuests } from "@/lib/activity";
+import { getEvents, getGiveaways, getNews, getQuests } from "@/lib/api/store";
 import { pageMetadata } from "@/lib/seo";
 
 const shown = 6;
@@ -21,10 +21,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/activity
 export default async function ActivityPage({ params }: PageProps<"/[locale]/activity">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, events, giveaways, news] = await Promise.all([
+  const [t, events, giveaways, quests, news] = await Promise.all([
     getTranslations("activity"),
     getEvents(locale, { size: shown }),
     getGiveaways(locale, { size: shown }),
+    getQuests(locale, { size: shown }),
     getNews(locale, { size: 3 }),
   ]);
 
@@ -70,12 +71,23 @@ export default async function ActivityPage({ params }: PageProps<"/[locale]/acti
       </section>
 
       <section className="wrap py-12 sm:py-16">
-        <SectionHead title={t("news.title")} kana="ニュース" href="/activity/news" action={t("news.all")} />
+        <SectionHead title={t("quests.title")} kana="クエスト" href="/activity/quests" action={t("quests.all")} />
         <ActivityList
-          items={news && news.content}
-          empty={t("news.empty")}
-          render={(post) => <NewsCard post={post} />}
+          items={quests && currentQuests(quests.content)}
+          empty={t("quests.emptyNow")}
+          render={(quest) => <QuestCard quest={quest} />}
         />
+      </section>
+
+      <section className="bg-mist py-12 sm:py-16">
+        <div className="wrap">
+          <SectionHead title={t("news.title")} kana="ニュース" href="/activity/news" action={t("news.all")} />
+          <ActivityList
+            items={news && news.content}
+            empty={t("news.empty")}
+            render={(post) => <NewsCard post={post} />}
+          />
+        </div>
       </section>
     </>
   );

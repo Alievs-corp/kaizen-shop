@@ -42,6 +42,8 @@ export const adminApi = createApi({
     "Event",
     "Giveaway",
     "GiveawayEntries",
+    "Quest",
+    "QuestSubmission",
     "News",
     "ProductRequest",
     "Review",
