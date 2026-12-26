@@ -11,11 +11,14 @@ import az.kaizenshop.catalog.ProductVariant;
 import az.kaizenshop.common.LocalizedText;
 import az.kaizenshop.common.Money;
 import az.kaizenshop.security.JwtService;
+import az.kaizenshop.security.Permission;
 import az.kaizenshop.security.Role;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,6 +74,9 @@ public abstract class ApiTest {
             "seller",
             "branches",
             "store_settings",
+            "addresses",
+            "user_permissions",
+            "user_sessions",
             "users");
 
     @Autowired
@@ -116,8 +122,46 @@ public abstract class ApiTest {
         mediaStorage.clear();
     }
 
+    protected String accessToken(UUID userId, Role role) {
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        jdbc.update(
+                "insert into users (id, phone, role, status, locale, created_at, updated_at) "
+                        + "select ?, ?, ?, 'ACTIVE', 'az', ?, ? where not exists (select 1 from users where id = ?)",
+                userId,
+                "+9" + ThreadLocalRandom.current().nextLong(1_000_000_000_000L, 9_999_999_999_999L),
+                role.name(),
+                now,
+                now,
+                userId);
+        if (role == Role.STAFF) {
+            for (Permission permission : Permission.values()) {
+                jdbc.update(
+                        "insert into user_permissions (user_id, permission) values (?, ?) on conflict do nothing",
+                        userId,
+                        permission.name());
+            }
+        }
+        return jwt.issueAccess(userId, session(userId)).token();
+    }
+
+    protected UUID session(UUID userId) {
+        UUID id = UUID.randomUUID();
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        jdbc.update(
+                "insert into user_sessions (id, user_id, refresh_id, last_used_at, expires_at, created_at, updated_at) "
+                        + "values (?, ?, ?, ?, ?, ?, ?)",
+                id,
+                userId,
+                UUID.randomUUID(),
+                now,
+                now.plusDays(1),
+                now,
+                now);
+        return id;
+    }
+
     protected String bearer(Role role) {
-        return "Bearer " + jwt.issueAccess(UUID.randomUUID(), role).token();
+        return "Bearer " + accessToken(UUID.randomUUID(), role);
     }
 
     protected <B extends AbstractMockHttpServletRequestBuilder<B>> B as(Role role, AbstractMockHttpServletRequestBuilder<B> request) {

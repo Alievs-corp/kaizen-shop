@@ -51,7 +51,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(
-            HttpSecurity http, JwtService jwtService, TokenBlacklist blacklist, ObjectMapper mapper) {
+            HttpSecurity http, JwtService jwtService, AccountAccess access, ObjectMapper mapper) {
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -77,7 +77,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, failure) ->
                                 write(mapper, response, HttpStatus.FORBIDDEN, "Access denied")))
                 .addFilterBefore(
-                        new JwtAuthenticationFilter(jwtService, blacklist),
+                        new JwtAuthenticationFilter(jwtService, access),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

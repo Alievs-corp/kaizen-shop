@@ -257,7 +257,7 @@ class ReviewApiTest extends ApiTest {
     private <B extends AbstractMockHttpServletRequestBuilder<B>> B by(
             UUID userId, AbstractMockHttpServletRequestBuilder<B> request) {
         return request.header(
-                HttpHeaders.AUTHORIZATION, "Bearer " + jwt.issueAccess(userId, Role.CUSTOMER).token());
+                HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(userId, Role.CUSTOMER));
     }
 
     private UUID user(String phone, String name) {

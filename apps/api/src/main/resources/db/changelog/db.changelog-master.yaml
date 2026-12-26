@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/changes/009-support.yaml
   - include:
       file: db/changelog/changes/010-broadcasts.yaml
+  - include:
+      file: db/changelog/changes/011-accounts.yaml

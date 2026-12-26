@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/broadcasts")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('BROADCASTS')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminBroadcastController {
 

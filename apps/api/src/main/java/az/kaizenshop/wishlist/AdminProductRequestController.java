@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/product-requests")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('WISHLIST')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminProductRequestController {
 

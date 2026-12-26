@@ -18,7 +18,8 @@ public record AppProperties(
     public record Jwt(
             String secret,
             @DefaultValue("1h") Duration accessTtl,
-            @DefaultValue("30d") Duration refreshTtl) {
+            @DefaultValue("30d") Duration refreshTtl,
+            @DefaultValue("30s") Duration refreshGrace) {
     }
 
     public record Otp(
@@ -26,6 +27,9 @@ public record AppProperties(
             @DefaultValue("5") int maxAttempts,
             @DefaultValue("3") int maxRequests,
             @DefaultValue("10m") Duration requestWindow,
+            @DefaultValue("60s") Duration resendCooldown,
+            @DefaultValue("20") int maxAddressRequests,
+            @DefaultValue("1h") Duration addressWindow,
             @DefaultValue("6") int length) {
     }
 

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/reviews")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('REVIEWS')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminReviewController {
 

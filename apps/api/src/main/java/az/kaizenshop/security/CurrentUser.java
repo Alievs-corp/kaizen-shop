@@ -19,9 +19,11 @@ public final class CurrentUser {
         return Optional.empty();
     }
 
+    public static AuthenticatedUser get() {
+        return find().orElseThrow(() -> ApiException.unauthorized("Authentication required"));
+    }
+
     public static UUID id() {
-        return find()
-                .orElseThrow(() -> ApiException.unauthorized("Authentication required"))
-                .id();
+        return get().id();
     }
 }

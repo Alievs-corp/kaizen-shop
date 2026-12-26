@@ -6,9 +6,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,11 +21,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public static final String BEARER = "Bearer ";
 
     private final JwtService jwtService;
-    private final TokenBlacklist blacklist;
+    private final AccountAccess access;
 
-    public JwtAuthenticationFilter(JwtService jwtService, TokenBlacklist blacklist) {
+    public JwtAuthenticationFilter(JwtService jwtService, AccountAccess access) {
         this.jwtService = jwtService;
-        this.blacklist = blacklist;
+        this.access = access;
     }
 
     @Override
@@ -39,17 +41,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void authenticate(String token) {
         try {
             TokenClaims claims = jwtService.parse(token);
-            if (claims.type() != TokenType.ACCESS || blacklist.isRevoked(claims.jti())) {
-                return;
+            if (claims.type() == TokenType.ACCESS) {
+                access.find(claims.userId(), claims.sessionId()).ifPresent(grant -> signIn(claims, grant, token));
             }
-            AuthenticatedUser principal = new AuthenticatedUser(claims.userId(), claims.role());
-            var authentication = new UsernamePasswordAuthenticationToken(
-                    principal, token, List.of(new SimpleGrantedAuthority("ROLE_" + claims.role().name())));
-            SecurityContext context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(authentication);
-            SecurityContextHolder.setContext(context);
         } catch (ApiException e) {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    private static void signIn(TokenClaims claims, AccountGrant grant, String token) {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + grant.role().name()));
+        grant.permissions().forEach(permission -> authorities.add(new SimpleGrantedAuthority(permission.name())));
+        AuthenticatedUser principal = new AuthenticatedUser(claims.userId(), grant.role(), claims.sessionId());
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(new UsernamePasswordAuthenticationToken(principal, token, authorities));
+        SecurityContextHolder.setContext(context);
     }
 }

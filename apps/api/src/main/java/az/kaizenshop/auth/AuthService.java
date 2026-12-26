@@ -4,13 +4,13 @@ import az.kaizenshop.auth.AuthDtos.AuthResponse;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.security.IssuedToken;
 import az.kaizenshop.security.JwtService;
-import az.kaizenshop.security.TokenBlacklist;
 import az.kaizenshop.security.TokenClaims;
 import az.kaizenshop.security.TokenType;
 import az.kaizenshop.user.User;
-import az.kaizenshop.user.UserResponse;
 import az.kaizenshop.user.UserService;
 import az.kaizenshop.user.UserStatus;
+import java.time.Duration;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,24 +20,26 @@ public class AuthService {
 
     private final OtpService otp;
     private final UserService users;
+    private final SessionService sessions;
     private final JwtService jwt;
-    private final TokenBlacklist blacklist;
 
-    public AuthService(OtpService otp, UserService users, JwtService jwt, TokenBlacklist blacklist) {
+    public AuthService(OtpService otp, UserService users, SessionService sessions, JwtService jwt) {
         this.otp = otp;
         this.users = users;
+        this.sessions = sessions;
         this.jwt = jwt;
-        this.blacklist = blacklist;
     }
 
-    public void requestOtp(String phone) {
-        otp.request(PhoneNumbers.normalize(phone));
+    public Duration requestOtp(String phone, ClientInfo client) {
+        return otp.request(PhoneNumbers.normalize(phone), client.ip());
     }
 
-    public AuthResponse verifyOtp(String phone, String code) {
+    public AuthResponse verifyOtp(String phone, String code, String language, ClientInfo client) {
         String normalized = PhoneNumbers.normalize(phone);
         otp.verify(normalized, code);
-        return issue(users.findOrCreateByPhone(normalized));
+        User user = users.findOrCreateByPhone(normalized, language);
+        requireActive(user);
+        return issue(user.getId(), sessions.open(user.getId(), client));
     }
 
     public AuthResponse refresh(String refreshToken) {
@@ -45,40 +47,42 @@ public class AuthService {
         if (claims.type() != TokenType.REFRESH) {
             throw ApiException.unauthorized(INVALID_TOKEN);
         }
-        User user = users.findById(claims.userId())
+        requireActive(users.findById(claims.userId()).orElseThrow(() -> ApiException.unauthorized(INVALID_TOKEN)));
+        return sessions.rotate(claims.userId(), claims.sessionId(), claims.tokenId())
+                .map(grant -> issue(claims.userId(), grant))
                 .orElseThrow(() -> ApiException.unauthorized(INVALID_TOKEN));
-        if (!blacklist.revoke(claims)) {
-            throw ApiException.unauthorized(INVALID_TOKEN);
-        }
-        return issue(user);
     }
 
     public void logout(String accessToken, String refreshToken) {
-        revokeQuietly(accessToken, TokenType.ACCESS);
-        revokeQuietly(refreshToken, TokenType.REFRESH);
+        closeQuietly(accessToken, TokenType.ACCESS);
+        closeQuietly(refreshToken, TokenType.REFRESH);
     }
 
-    private void revokeQuietly(String token, TokenType expected) {
+    private void closeQuietly(String token, TokenType expected) {
         if (token == null || token.isBlank()) {
             return;
         }
+        TokenClaims claims;
         try {
-            TokenClaims claims = jwt.parse(token);
-            if (claims.type() == expected) {
-                blacklist.revoke(claims);
-            }
+            claims = jwt.parse(token);
         } catch (ApiException e) {
             return;
         }
+        if (claims.type() == expected) {
+            sessions.closeIfOpen(claims.userId(), claims.sessionId());
+        }
     }
 
-    private AuthResponse issue(User user) {
+    private static void requireActive(User user) {
         if (user.getStatus() == UserStatus.BLOCKED) {
             throw ApiException.forbidden("Account is blocked");
         }
-        IssuedToken access = jwt.issueAccess(user.getId(), user.getRole());
-        IssuedToken refresh = jwt.issueRefresh(user.getId(), user.getRole());
+    }
+
+    private AuthResponse issue(UUID userId, SessionGrant grant) {
+        IssuedToken access = jwt.issueAccess(userId, grant.sessionId());
+        IssuedToken refresh = jwt.issueRefresh(userId, grant.sessionId(), grant.refreshId(), grant.expiresAt());
         return new AuthResponse(
-                access.token(), refresh.token(), "Bearer", jwt.accessTtl().toSeconds(), UserResponse.from(user));
+                access.token(), refresh.token(), "Bearer", jwt.accessTtl().toSeconds(), users.profile(userId));
     }
 }

@@ -103,7 +103,7 @@ class AdminCategoryApiTest extends ApiTest {
         UUID actor = UUID.randomUUID();
         jdbc.update("insert into users (id, phone, role, status, locale, created_at, updated_at) "
                 + "values (?, '+994500000009', 'ADMIN', 'ACTIVE', 'az', now(), now())", actor);
-        String authorization = "Bearer " + jwt.issueAccess(actor, Role.ADMIN).token();
+        String authorization = "Bearer " + accessToken(actor, Role.ADMIN);
 
         String body = mvc.perform(body(post("/admin/categories"), payload(null, "Audit", null))
                         .header(HttpHeaders.AUTHORIZATION, authorization))

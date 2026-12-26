@@ -97,11 +97,23 @@ Auth:
 
 | Method and path | Body | Data |
 |---|---|---|
-| `POST /auth/otp/request` | `{ phone }` | none. Rate limited |
+| `POST /auth/otp/request` | `{ phone }` | `{ resendAfterSeconds }`. `429` during that wait, after 3 codes in 10 minutes for a phone or 20 an hour for an address. `503` when the message could not be sent |
 | `POST /auth/otp/verify` | `{ phone, code }` | `AuthResponse` |
-| `POST /auth/refresh` | `{ refreshToken }` | `AuthResponse`, refresh token rotates |
-| `POST /auth/logout` | `{ refreshToken }` | none |
+| `POST /auth/refresh` | `{ refreshToken }` | `AuthResponse`, refresh token rotates, see Sessions |
+| `POST /auth/logout` | `{ refreshToken }` | none. Closes the session |
 | `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
+| `GET /me/sessions` | | `[{ id, userAgent, ip, current, createdAt, lastUsedAt }]`, last used first |
+| `DELETE /me/sessions/{id}` | | none. Signs one device out |
+| `DELETE /me/sessions` | | none. Signs out everywhere, this device included |
+| `GET`, `POST /me/addresses`, `PUT`, `DELETE /me/addresses/{id}` | `{ label, recipientName, phone, city, line, note, isDefault }` | `Address`, the body with an `id`. At most 10, `409` beyond. The first one is the default, and one always stays the default |
+
+Sessions:
+
+- Both tokens carry the session id. Every request with a token reads the session and the account again, so signing out, blocking, a new role and changed permissions work at once and not when the access token expires
+- A refresh replaces the refresh token. For 30 seconds the replaced token still answers, with the token that replaced it, so several web instances can refresh together. After that, using a replaced token closes the session
+- A session ends 30 days after its last refresh
+- Address limits count an IPv6 `/64` network as one address. The web server passes `X-Forwarded-For`, `User-Agent` and `Accept-Language` on when a visitor signs in
+- A new account takes the language of the visitor, and the code is sent in it
 
 Favourites (signed in):
 
@@ -172,13 +184,29 @@ Support (signed in unless marked public):
 
 A conversation is `OPEN` while the customer waits, `WAITING` after a staff reply and `CLOSED` when staff close it. A new customer message opens it again. Clients poll for new messages.
 
-`AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale }`.
+`AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale, permissions }`. `permissions` is everything for `ADMIN` and empty for customers and sellers.
 
-Admin (`STAFF` or `ADMIN`):
+Admin (`ADMIN`, or `STAFF` with the permission):
+
+| Permission | Opens |
+|---|---|
+| `CATALOG` | products, categories, anime universes, image uploads |
+| `MYSTERY_BOXES` | Mystery Boxes, image uploads, reading products and universes |
+| `WISHLIST` | product requests, the product list |
+| `REVIEWS` | reviews and replies |
+| `ACTIVITY` | events, giveaways, news, image uploads |
+| `SUPPORT` | conversations, FAQ, being assigned a conversation |
+| `BROADCASTS` | broadcasts |
+| `BRANCHES` | branches |
+
+The dashboard and reading the settings are open to all staff. Changing the settings and managing staff are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
 
 | Method and path | Data |
 |---|---|
 | `GET /admin/dashboard` | `{ productCount, activeProductCount, outOfStockCount, lowStockCount, categoryCount, franchiseCount, customerCount }` |
+| `GET /admin/staff` | page of `StaffMember`. Query: `q`, `role`, `status`, `sort` (`name`, `phone`, `role`, `status`, `created`), `page`, `size` |
+| `POST /admin/staff` | body `{ phone, name, role, permissions }`, `role` is `STAFF` or `ADMIN`. Promotes the customer with that phone or creates an account. `409` for a staff, seller or blocked account |
+| `GET`, `PUT`, `DELETE /admin/staff/{id}` | body `{ name, role, status, permissions }`. `BLOCKED` also closes every session. `DELETE` turns the account into a customer. `409` for your own account |
 | `GET /admin/categories` | `[{ id, parentId, slug, name: { az, ru, en }, accent, imageUrl, sortOrder, active, productCount }]` |
 | `POST /admin/categories`, `PUT /admin/categories/{id}` | body `{ slug, name, parentId, accent, imageUrl, sortOrder, active }`, slug generated from the `az` name when empty |
 | `DELETE /admin/categories/{id}` | `409` while it has products or children |
@@ -220,6 +248,8 @@ Admin (`STAFF` or `ADMIN`):
 | `PATCH /admin/reviews/{id}/status` | body `{ status, revision }`. `409` when the author changed the review after it was read |
 | `PUT`, `DELETE /admin/reviews/{id}/reply` | body `{ text }`, data `AdminReview` |
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
+
+`StaffMember`: `{ id, phone, name, role, status, permissions, createdAt }`, `status` is `ACTIVE` or `BLOCKED`.
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
 
@@ -284,7 +314,7 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 | Need | Plan |
 |---|---|
-| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo in production. `SmsSender` uses Brevo when `BREVO_API_KEY` and `BREVO_SMS_SENDER` are set; in production without them SMS broadcasts answer `503` |
+| SMS | `OtpSender` and `SmsSender` interfaces; a logging sender locally, Brevo in production. Both use Brevo when `BREVO_API_KEY` and `BREVO_SMS_SENDER` are set; without them sign-in codes and SMS broadcasts answer `503` outside the local profile |
 | Payments | Payriff Gateway API v3 behind `PaymentProvider`; an emulator for development, see `docs/payments.md` |
 | Media | S3-compatible bucket behind `MediaStorage`, uploaded through the API, WebP variants; `adobe/s3mock` in `compose.yaml` for development |
 | Maps | Leaflet with OpenStreetMap tiles |

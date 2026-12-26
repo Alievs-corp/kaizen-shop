@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/admin/media")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAnyAuthority('CATALOG','MYSTERY_BOXES','ACTIVITY')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminMediaController {
 

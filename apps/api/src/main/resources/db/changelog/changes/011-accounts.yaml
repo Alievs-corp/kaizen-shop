@@ -1,0 +1,171 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-user-sessions
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: user_sessions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_user_sessions
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_user_sessions_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: refresh_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: previous_refresh_id
+                  type: uuid
+              - column:
+                  name: rotated_at
+                  type: timestamp with time zone
+              - column:
+                  name: last_used_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_agent
+                  type: varchar(300)
+              - column:
+                  name: ip
+                  type: varchar(64)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: user_sessions
+            indexName: idx_user_sessions_user
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: user_sessions
+  - changeSet:
+      id: 011-user-permissions
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: user_permissions
+            columns:
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_user_permissions
+                    foreignKeyName: fk_user_permissions_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: permission
+                  type: varchar(40)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_user_permissions
+      rollback:
+        - dropTable:
+            tableName: user_permissions
+  - changeSet:
+      id: 011-addresses
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: addresses
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_addresses
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_addresses_user
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    deleteCascade: true
+              - column:
+                  name: label
+                  type: varchar(60)
+              - column:
+                  name: recipient_name
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: city
+                  type: varchar(80)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: line
+                  type: varchar(250)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: varchar(250)
+              - column:
+                  name: is_default
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: addresses
+            indexName: idx_addresses_user
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: addresses

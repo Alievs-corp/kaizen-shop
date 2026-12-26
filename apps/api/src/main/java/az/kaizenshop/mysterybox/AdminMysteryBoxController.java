@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/mystery-boxes")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('MYSTERY_BOXES')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminMysteryBoxController {
 

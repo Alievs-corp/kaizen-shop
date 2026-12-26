@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/products")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('CATALOG')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminProductController {
 
@@ -35,6 +35,7 @@ public class AdminProductController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('CATALOG','MYSTERY_BOXES','WISHLIST')")
     public ApiResponse<PageResponse<AdminProductRow>> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String category,
@@ -46,6 +47,7 @@ public class AdminProductController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('CATALOG','MYSTERY_BOXES')")
     public ApiResponse<AdminProductDetail> product(@PathVariable UUID id) {
         return ApiResponse.ok(service.get(id));
     }

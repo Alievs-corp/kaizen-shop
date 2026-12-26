@@ -189,6 +189,6 @@ class SupportApiTest extends ApiTest {
     private MockHttpServletRequestBuilder by(UUID userId, MockHttpServletRequestBuilder request) {
         Role role = userId.equals(staff) ? Role.STAFF : Role.CUSTOMER;
         return request.header(
-                HttpHeaders.AUTHORIZATION, "Bearer " + jwt.issueAccess(userId, role).token());
+                HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(userId, role));
     }
 }

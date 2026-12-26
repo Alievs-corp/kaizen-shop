@@ -339,6 +339,6 @@ class BroadcastApiTest extends ApiTest {
 
     private MockHttpServletRequestBuilder by(UUID userId, MockHttpServletRequestBuilder request) {
         return request.header(
-                HttpHeaders.AUTHORIZATION, "Bearer " + jwt.issueAccess(userId, Role.CUSTOMER).token());
+                HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(userId, Role.CUSTOMER));
     }
 }

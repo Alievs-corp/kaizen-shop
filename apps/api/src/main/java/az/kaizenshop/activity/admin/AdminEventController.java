@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/activity/events")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('ACTIVITY')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminEventController {
 

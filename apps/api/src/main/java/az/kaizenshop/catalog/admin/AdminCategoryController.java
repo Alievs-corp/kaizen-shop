@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/categories")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('CATALOG')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminCategoryController {
 

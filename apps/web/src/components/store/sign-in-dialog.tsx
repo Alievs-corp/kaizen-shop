@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseCircle } from "iconsax-reactjs";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { syncFavourites } from "@/components/store/favourites-store";
@@ -21,6 +21,7 @@ function problemOf(error: unknown, rejected: Problem): Problem {
 
 function SignIn() {
   const t = useTranslations("signIn");
+  const locale = useLocale();
   const router = useRouter();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -50,7 +51,7 @@ function SignIn() {
   }
 
   async function sendCode(to: string) {
-    await request<null>("/api/session/otp", { method: "POST", body: { phone: to } });
+    await request<null>("/api/session/otp", { method: "POST", body: { phone: to }, locale });
     setSentTo(to);
   }
 
@@ -67,6 +68,7 @@ function SignIn() {
       const user = await request<User>("/api/session/verify", {
         method: "POST",
         body: { phone: sentTo, code: code.trim() },
+        locale,
       });
       dialog.current?.close();
       completeSignIn(user);
