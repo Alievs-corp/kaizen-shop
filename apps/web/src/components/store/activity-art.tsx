@@ -1,11 +1,11 @@
-import { Gift, MessageQuestion, Note, People, Star1, VideoPlay, type Icon } from "iconsax-reactjs";
+import { Gift, MessageQuestion, Note, People, Star1, TaskSquare, VideoPlay, type Icon } from "iconsax-reactjs";
 import type { ReactNode } from "react";
 
 import { StoreImage } from "@/components/store/store-image";
 import type { Accent, EventKind, GiveawayKind } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
-type ArtKind = EventKind | GiveawayKind | "NEWS";
+type ArtKind = EventKind | GiveawayKind | "QUEST" | "NEWS";
 
 const icons: Record<ArtKind, Icon> = {
   MEETUP: People,
@@ -13,6 +13,7 @@ const icons: Record<ArtKind, Icon> = {
   SCREENING: VideoPlay,
   GIVEAWAY: Gift,
   CONTEST: MessageQuestion,
+  QUEST: TaskSquare,
   NEWS: Note,
 };
 

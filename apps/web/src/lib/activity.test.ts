@@ -5,6 +5,7 @@ import {
   canCancelRegistration,
   checkAnswer,
   currentGiveaways,
+  currentQuests,
   eventStage,
   maxAnswer,
   readActivityFilters,
@@ -50,6 +51,13 @@ describe("giveaways", () => {
     expect(checkAnswer(" Totoro ")).toBeNull();
     expect(checkAnswer("a".repeat(maxAnswer))).toBeNull();
     expect(checkAnswer("a".repeat(maxAnswer + 1))).toBe("answerLong");
+  });
+});
+
+describe("quests", () => {
+  it("keeps full ones and leaves closed ones out of the current list", () => {
+    const list = [{ phase: "OPEN" }, { phase: "CLOSED" }, { phase: "FULL" }, { phase: "UPCOMING" }] as const;
+    expect(currentQuests(list).map(({ phase }) => phase)).toEqual(["OPEN", "FULL", "UPCOMING"]);
   });
 });
 

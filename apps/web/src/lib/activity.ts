@@ -1,4 +1,4 @@
-import type { ActivityEvent, Giveaway } from "@/lib/api/types";
+import type { ActivityEvent, Giveaway, Quest } from "@/lib/api/types";
 
 export const activityPageSize = 12;
 
@@ -23,6 +23,10 @@ export function canCancelRegistration(stage: EventStage): boolean {
 
 export function currentGiveaways<T extends Pick<Giveaway, "phase">>(giveaways: readonly T[]): T[] {
   return giveaways.filter((giveaway) => giveaway.phase !== "DRAWN");
+}
+
+export function currentQuests<T extends Pick<Quest, "phase">>(quests: readonly T[]): T[] {
+  return quests.filter((quest) => quest.phase !== "CLOSED");
 }
 
 export function checkAnswer(value: string): "answerMissing" | "answerLong" | null {

@@ -5,7 +5,8 @@ import { ActivityFacts } from "@/components/store/activity-facts";
 import { TransitionLink } from "@/components/store/transition-link";
 import { useMoments } from "@/components/store/use-moments";
 import type { EventStage } from "@/lib/activity";
-import type { ActivityEvent, Giveaway } from "@/lib/api/types";
+import type { ActivityEvent, Giveaway, Quest } from "@/lib/api/types";
+import { formatAmount } from "@/lib/money";
 
 export function BackChip({
   href,
@@ -78,6 +79,40 @@ export function GiveawayFacts({ giveaway }: { giveaway: Giveaway }) {
           ),
         },
         ...(giveaway.drawnAt ? [{ label: t("drawn"), value: moment(giveaway.drawnAt) }] : []),
+      ]}
+    />
+  );
+}
+
+export function QuestFacts({ quest }: { quest: Quest }) {
+  const t = useTranslations("activity.facts");
+  const { moment, zone } = useMoments();
+  const { maxWinners, remaining } = quest;
+  return (
+    <ActivityFacts
+      facts={[
+        {
+          label: t("reward"),
+          value: (
+            <>
+              {formatAmount(quest.reward)}
+              <span className="block text-sm font-bold text-ink-soft">{t("rewardValue")}</span>
+            </>
+          ),
+        },
+        ...(maxWinners !== null && remaining !== null
+          ? [{ label: t("rewardsLeft"), value: t("placesOf", { remaining: String(remaining), capacity: String(maxWinners) }) }]
+          : []),
+        { label: t("opens"), value: moment(quest.opensAt) },
+        {
+          label: t("closes"),
+          value: (
+            <>
+              {moment(quest.closesAt)}
+              <span className="block text-sm font-bold text-ink-soft">{zone}</span>
+            </>
+          ),
+        },
       ]}
     />
   );
