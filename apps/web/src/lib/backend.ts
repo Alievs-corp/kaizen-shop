@@ -6,6 +6,7 @@ export class RequestError extends Error {
   constructor(
     readonly status: number,
     readonly fields: Record<string, string> = {},
+    readonly reason = "",
   ) {
     super(`Request failed with ${status}`);
   }
@@ -41,7 +42,9 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
   if (!response) throw new RequestError(0);
 
   const envelope = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
-  if (!response.ok || !envelope?.success) throw new RequestError(response.status, readFields(envelope?.data));
+  if (!response.ok || !envelope?.success) {
+    throw new RequestError(response.status, readFields(envelope?.data), envelope?.message);
+  }
   return envelope.data;
 }
 

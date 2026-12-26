@@ -5,11 +5,13 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { User } from "@/lib/api/types";
 import { request } from "@/lib/backend";
 
+type PersonListener = (previous: User | null) => void;
+
 type State = { user: User | null | undefined; afterSignIn: (() => void) | null };
 
 const unknown: State = { user: undefined, afterSignIn: null };
 const listeners = new Set<() => void>();
-const personListeners = new Set<() => void>();
+const personListeners = new Set<PersonListener>();
 
 let state = unknown;
 let loading = false;
@@ -17,7 +19,9 @@ let loading = false;
 function change(next: Partial<State>) {
   const before = state.user;
   state = { ...state, ...next };
-  if (before !== undefined && before?.id !== state.user?.id) for (const listener of personListeners) listener();
+  if (before !== undefined && before?.id !== state.user?.id) {
+    for (const listener of personListeners) listener(before);
+  }
   for (const listener of listeners) listener();
 }
 
@@ -26,7 +30,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function onPersonChange(listener: () => void) {
+export function onPersonChange(listener: PersonListener) {
   personListeners.add(listener);
   return () => personListeners.delete(listener);
 }

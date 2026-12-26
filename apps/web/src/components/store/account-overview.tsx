@@ -174,6 +174,9 @@ function BonusCard() {
               {t("nextRank", { rank: rankNames[data.nextRank], amount: formatPrice(data.toNextRank).replaceAll(" ", "\u00a0") })}
             </p>
           )}
+          <TransitionLink href="/account/bonuses" transitionLabel="マイページ" className="chip mt-auto min-h-11">
+            {t("bonusOpen")}
+          </TransitionLink>
         </>
       ) : (
         <>

@@ -24,8 +24,10 @@ describe("onPersonChange", () => {
 
     endSession();
     expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ id: "a" }));
 
     completeSignIn(person("b"));
     expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenLastCalledWith(null);
   });
 });

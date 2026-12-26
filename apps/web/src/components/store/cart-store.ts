@@ -2,14 +2,18 @@
 
 import { useSyncExternalStore } from "react";
 
+import { onPersonChange } from "@/components/store/session-store";
 import type { CartItemInput } from "@/lib/api/types";
+import { noOffers, parseOffers, type CartOffers } from "@/lib/cart-offers";
 
 const storageKey = "kz_cart";
+const offersKey = "kz_cart_offers";
 const maxQuantity = 99;
 const empty: CartItemInput[] = [];
 const listeners = new Set<() => void>();
 
 let cache: CartItemInput[] | null = null;
+let offersCache: CartOffers | null = null;
 
 function isItem(value: unknown): value is CartItemInput {
   if (typeof value !== "object" || value === null) return false;
@@ -88,3 +92,26 @@ export function useCart() {
 export function useCartCount() {
   return useCart().reduce((total, item) => total + item.quantity, 0);
 }
+
+function offersSnapshot() {
+  offersCache ??= parseOffers(window.sessionStorage.getItem(offersKey));
+  return offersCache;
+}
+
+export function setCartOffers(change: Partial<CartOffers>) {
+  offersCache = { ...offersSnapshot(), ...change };
+  window.sessionStorage.setItem(offersKey, JSON.stringify(offersCache));
+  for (const listener of listeners) listener();
+}
+
+export function clearCartOffers() {
+  setCartOffers(noOffers);
+}
+
+export function useCartOffers() {
+  return useSyncExternalStore(subscribe, offersSnapshot, () => noOffers);
+}
+
+onPersonChange((previous) => {
+  if (previous) clearCartOffers();
+});
