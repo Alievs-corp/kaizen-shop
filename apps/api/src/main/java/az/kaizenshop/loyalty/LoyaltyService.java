@@ -67,7 +67,7 @@ public class LoyaltyService {
 
     @Transactional(readOnly = true)
     public boolean hasPurchased(UUID userId) {
-        return entries.existsByUserIdAndKind(userId, BonusKind.PURCHASE);
+        return entries.existsByUserIdAndKindAndPurchaseAmountGreaterThan(userId, BonusKind.PURCHASE, Money.zero());
     }
 
     @Transactional
@@ -92,6 +92,7 @@ public class LoyaltyService {
 
     @Transactional
     public void returnSpent(UUID orderId) {
+        ledger.close(orderId, OrderOutcome.Kind.RELEASED);
         BonusEntry spent = entries.findByKey(spendKey(orderId)).orElse(null);
         if (spent == null) {
             return;
@@ -109,6 +110,8 @@ public class LoyaltyService {
         if (paid.signum() < 0) {
             throw ApiException.badRequest("Amount must not be negative");
         }
+        requireWholeQepik(paid);
+        ledger.close(orderId, OrderOutcome.Kind.COMPLETED);
         BonusAccount account = ledger.lock(userId);
         BonusEntry earlier = entries.findByKey(purchaseKey(orderId)).orElse(null);
         if (earlier != null) {
@@ -117,9 +120,7 @@ public class LoyaltyService {
             }
             return;
         }
-        boolean first = paid.signum() > 0
-                && !entries.existsByUserIdAndKindAndPurchaseAmountGreaterThan(
-                        userId, BonusKind.PURCHASE, Money.zero());
+        boolean first = paid.signum() > 0 && !hasPurchased(userId);
         BigDecimal earned = rules().earned(paid, account.getSpentTotal());
         ledger.post(
                 account, new Posting(BonusKind.PURCHASE, earned, paid, orderId, purchaseKey(orderId), null, null));
@@ -128,14 +129,10 @@ public class LoyaltyService {
         }
     }
 
-    @Transactional(readOnly = true)
-    public boolean isCompleted(UUID orderId) {
-        return entries.existsByKey(purchaseKey(orderId));
-    }
-
     @Transactional
     public PurchaseRefund purchaseRefunded(UUID orderId, UUID refundId, BigDecimal value) {
         requirePositive(value);
+        requireWholeQepik(value);
         BonusEntry purchase = entries.findByKey(purchaseKey(orderId))
                 .orElseThrow(() -> ApiException.notFound("Purchase not found"));
         BonusAccount account = ledger.lock(purchase.getUserId());
@@ -152,9 +149,6 @@ public class LoyaltyService {
                 throw ApiException.conflict("Reference already used");
             }
             return new PurchaseRefund(bonuses, paidBack, paidBefore, paid, true);
-        }
-        if (entries.existsByKey(returnKey(orderId))) {
-            throw ApiException.conflict("The offers of this order were already given back");
         }
         BigDecimal spent = entries.findByKey(spendKey(orderId))
                 .map(entry -> entry.getAmount().negate())
@@ -248,6 +242,12 @@ public class LoyaltyService {
     private static void requirePositive(BigDecimal amount) {
         if (amount.signum() <= 0) {
             throw ApiException.badRequest("Amount must be positive");
+        }
+    }
+
+    private static void requireWholeQepik(BigDecimal amount) {
+        if (Money.of(amount).compareTo(amount) != 0) {
+            throw ApiException.badRequest("Amount must have at most two decimals");
         }
     }
 

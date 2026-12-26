@@ -16,6 +16,7 @@ import az.kaizenshop.security.Role;
 import az.kaizenshop.support.CustomerTest;
 import az.kaizenshop.user.User;
 import java.math.BigDecimal;
+import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -183,6 +184,83 @@ class OfferStackingTest extends CustomerTest {
         assertThat(money).isEqualByComparingTo("21.40");
         assertThat(certificateBalance()).isEqualByComparingTo("50");
         assertThat(balance()).isEqualByComparingTo("100");
+    }
+
+    @Test
+    void anOrderIsEitherCompletedOrReleased() throws Exception {
+        for (int round = 0; round < 6; round++) {
+            Offers offers = new Offers(null, null, certificate);
+            Quote quote = quotes.quote(items(), offers, user.getId());
+            UUID order = UUID.randomUUID();
+            settlement.commit(user.getId(), order, offers, quote);
+
+            List<Integer> results = together(List.of(
+                    () -> statusOf(() -> loyalty.purchaseCompleted(user.getId(), order, quote.paid())),
+                    () -> statusOf(() -> settlement.release(order))));
+
+            assertThat(results).containsExactlyInAnyOrder(200, 409);
+            boolean completed = results.getFirst() == 200;
+            assertThat(certificateBalance()).isEqualByComparingTo(completed ? "0" : "50");
+            if (completed) {
+                OfferRefund refund = settlement.refund(order, UUID.randomUUID(), quote.paid());
+                assertThat(refund.certificate()).isEqualByComparingTo("50");
+                assertThat(refund.money()).isEqualByComparingTo(quote.total());
+            }
+        }
+        UUID released = UUID.randomUUID();
+        settlement.release(released);
+        assertThat(statusOf(() -> loyalty.purchaseCompleted(user.getId(), released, BigDecimal.TEN))).isEqualTo(409);
+    }
+
+    @Test
+    void differentRefundsAtOnceNeverExceedTheOrder() throws Exception {
+        UUID order = order("30.60");
+
+        List<Integer> results = together(Collections.nCopies(
+                5, () -> statusOf(() -> settlement.refund(order, UUID.randomUUID(), new BigDecimal("34.00")))));
+
+        assertThat(Collections.frequency(results, 200)).isEqualTo(3);
+        assertThat(Collections.frequency(results, 409)).isEqualTo(2);
+        assertThat(certificateBalance()).isEqualByComparingTo("50");
+        assertThat(balance()).isEqualByComparingTo("100");
+    }
+
+    @Test
+    void ordersWithoutACardPaymentAreRefunded() {
+        Offers offers = new Offers(null, null, certificate);
+        Quote quote = quotes.quote(List.of(new QuoteItem(manga, 1)), offers, user.getId());
+        UUID order = UUID.randomUUID();
+        settlement.commit(user.getId(), order, offers, quote);
+        loyalty.purchaseCompleted(user.getId(), order, quote.paid());
+        jdbc.update("update gift_certificates set expires_at = ?", in(-1).atOffset(ZoneOffset.UTC));
+
+        OfferRefund refund = settlement.refund(order, UUID.randomUUID(), quote.paid());
+
+        assertThat(refund.money()).isEqualByComparingTo("0");
+        assertThat(certificateBalance()).isEqualByComparingTo("50");
+        assertThat(jdbc.queryForObject(
+                        "select count(*) from gift_certificates where expires_at > ?",
+                        Integer.class,
+                        in(29 * 24).atOffset(ZoneOffset.UTC)))
+                .isEqualTo(1);
+
+        UUID bonusOnly = UUID.randomUUID();
+        jdbc.update("update loyalty_rules set max_spend_percent = 100");
+        loyalty.spend(user.getId(), bonusOnly, BigDecimal.TEN, BigDecimal.TEN);
+        loyalty.purchaseCompleted(user.getId(), bonusOnly, BigDecimal.ZERO);
+        assertThat(settlement.refund(bonusOnly, UUID.randomUUID(), BigDecimal.TEN).bonuses())
+                .isEqualByComparingTo("10");
+        assertThat(balance()).isEqualByComparingTo("100");
+    }
+
+    @Test
+    void amountsBelowOneQepikAreRefused() {
+        UUID order = order("30.60");
+        assertThat(statusOf(() -> settlement.refund(order, UUID.randomUUID(), new BigDecimal("10.005"))))
+                .isEqualTo(400);
+        assertThat(statusOf(() -> loyalty.purchaseCompleted(
+                        user.getId(), UUID.randomUUID(), new BigDecimal("10.005"))))
+                .isEqualTo(400);
     }
 
     @Test
