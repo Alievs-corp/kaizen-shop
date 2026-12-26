@@ -1,0 +1,203 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-quests
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: quests
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_quests
+              - column:
+                  name: slug
+                  type: varchar(180)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_quests_slug
+              - column:
+                  name: title_az
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_ru
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title_en
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_az
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_ru
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_en
+                  type: varchar(5000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accent
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: image_url
+                  type: varchar(500)
+              - column:
+                  name: reward
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: opens_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: closes_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_winners
+                  type: int
+              - column:
+                  name: approved_count
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: quests
+  - changeSet:
+      id: 014-quest-submissions
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: quest_submissions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_quest_submissions
+              - column:
+                  name: quest_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_quest_submissions_quest
+                    references: quests(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_quest_submissions_user
+                    references: users(id)
+              - column:
+                  name: answer
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reward
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revision
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(300)
+              - column:
+                  name: award_id
+                  type: uuid
+              - column:
+                  name: reviewer_id
+                  type: uuid
+              - column:
+                  name: reviewed_at
+                  type: timestamp with time zone
+              - column:
+                  name: submitted_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: quest_submissions
+            indexName: uq_quest_submissions_quest_user
+            unique: true
+            columns:
+              - column:
+                  name: quest_id
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: quest_submissions
+            indexName: idx_quest_submissions_user
+            columns:
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: quest_submissions
+            indexName: idx_quest_submissions_quest_status
+            columns:
+              - column:
+                  name: quest_id
+              - column:
+                  name: status
+      rollback:
+        - dropTable:
+            tableName: quest_submissions

@@ -7,5 +7,7 @@ public enum BonusKind {
     SPEND_RETURN,
     REFERRAL,
     REFERRAL_RETURN,
+    QUEST,
+    QUEST_RETURN,
     ADJUSTMENT
 }

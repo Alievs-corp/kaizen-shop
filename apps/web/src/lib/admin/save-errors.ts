@@ -3,6 +3,12 @@ import type { FieldPath, FieldValues, UseFormSetError } from "react-hook-form";
 import { describeError, isAdminApiError } from "./api/errors";
 import { fieldPath, translateServerMessage } from "./fields";
 
+export function describeRefusal(error: unknown): string {
+  if (!isAdminApiError(error) || (error.status !== 409 && error.status !== 400)) return describeError(error);
+  const [reason = error.message] = Object.values(error.fields);
+  return translateServerMessage(reason);
+}
+
 export function showSaveError<Values extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<Values>,

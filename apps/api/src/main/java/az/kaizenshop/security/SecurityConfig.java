@@ -31,7 +31,8 @@ public class SecurityConfig {
         "/categories", "/franchises", "/products", "/products/**", "/search/suggestions",
         "/branches", "/settings", "/wishlist/requests", "/reviews/store", "/reviews/store/rating",
         "/mystery-boxes", "/mystery-boxes/*", "/activity/events", "/activity/events/*", "/activity/giveaways",
-        "/activity/giveaways/*", "/activity/news", "/activity/news/*", "/support/faq", "/loyalty"
+        "/activity/giveaways/*", "/activity/quests", "/activity/quests/*",
+        "/activity/news", "/activity/news/*", "/support/faq", "/loyalty"
     };
 
     private static final String[] PUBLIC_ANY = {
