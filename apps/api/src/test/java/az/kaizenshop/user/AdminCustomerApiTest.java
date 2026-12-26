@@ -34,6 +34,9 @@ class AdminCustomerApiTest extends ApiTest {
         mvc.perform(as(Role.ADMIN, get(CUSTOMERS).param("q", "50 222")))
                 .andExpect(jsonPath("$.data.totalElements").value(1))
                 .andExpect(jsonPath("$.data.content[0].name").value("Murad"));
+        mvc.perform(as(Role.ADMIN, get(CUSTOMERS).param("q", "050 111 22 33")))
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].name").value("Aysel"));
         mvc.perform(as(Role.ADMIN, get(CUSTOMERS).param("status", "BLOCKED").param("q", "aysel")))
                 .andExpect(jsonPath("$.data.totalElements").value(0));
     }

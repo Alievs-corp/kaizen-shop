@@ -12,6 +12,7 @@ import { FilterSelect } from "@/components/admin/filter-select";
 import { PageHeader } from "@/components/admin/page-header";
 import { EmptyState, ErrorState } from "@/components/admin/states";
 import { AccountStatusBadge } from "@/components/admin/status-badge";
+import { useViewer } from "@/components/admin/viewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useListState } from "@/hooks/use-list-state";
@@ -39,7 +40,7 @@ const exportPageSize = 100;
 
 const column = createColumnHelper<DataTableFeatures, StaffMember>();
 
-function columnsFor(ownId: string | null): DataTableColumn<StaffMember>[] {
+function columnsFor(ownId: string): DataTableColumn<StaffMember>[] {
   return column.columns([
     column.accessor("name", {
       header: "Əməkdaş",
@@ -87,7 +88,8 @@ function columnsFor(ownId: string | null): DataTableColumn<StaffMember>[] {
 
 const noStaff: StaffMember[] = [];
 
-export function StaffView({ ownId }: { ownId: string | null }) {
+export function StaffView() {
+  const { id: ownId } = useViewer();
   const dispatch = useAppDispatch();
   const list = useListState({ sorting: [{ id: "name", desc: false }] });
   const [role, setRole] = useState<StaffRole | "">("");

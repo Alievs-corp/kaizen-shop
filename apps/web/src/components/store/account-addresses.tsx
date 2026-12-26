@@ -102,7 +102,8 @@ function AddressCard({
 
 function AddressBook() {
   const t = useTranslations("account");
-  const { data, loading, reload } = useOwn<Address[]>("/me/addresses");
+  const { data, failure, loading, reload } = useOwn<Address[]>("/me/addresses");
+  const [removed, setRemoved] = useState<string[]>([]);
   const [editing, setEditing] = useState<Address | "new" | null>(null);
 
   if (loading) return <PanelSkeleton label={t("loading")} />;
@@ -140,11 +141,22 @@ function AddressBook() {
     </button>
   );
 
-  if (data.length === 0) {
+  const addresses = data.filter((address) => !removed.includes(address.id));
+  const stale = failure !== null && (
+    <div className="flex flex-wrap items-center gap-3">
+      <PanelAlert>{t("loadFailed")}</PanelAlert>
+      <button type="button" onClick={reload} className="chip min-h-11 cursor-pointer">
+        {t("retry")}
+      </button>
+    </div>
+  );
+
+  if (addresses.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 py-8 text-center">
         <Image src="/brand/mascot.webp" alt="" width={150} height={304} />
         <p className="max-w-md text-lg font-extrabold text-balance">{t("addressesEmpty")}</p>
+        {stale}
         {add}
       </div>
     );
@@ -152,12 +164,21 @@ function AddressBook() {
 
   return (
     <div className="space-y-6">
+      {stale}
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {data.map((address) => (
-          <AddressCard key={address.id} address={address} onEdit={() => setEditing(address)} onRemoved={reload} />
+        {addresses.map((address) => (
+          <AddressCard
+            key={address.id}
+            address={address}
+            onEdit={() => setEditing(address)}
+            onRemoved={() => {
+              setRemoved((ids) => [...ids, address.id]);
+              reload();
+            }}
+          />
         ))}
       </ul>
-      {data.length < maxAddresses ? add : <p className="font-bold">{t("addressesFull")}</p>}
+      {addresses.length < maxAddresses ? add : <p className="font-bold">{t("addressesFull")}</p>}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/admin/page-header";
 import { ErrorState } from "@/components/admin/states";
+import { useViewer } from "@/components/admin/viewer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { canOpen } from "@/lib/admin/access";
@@ -22,7 +23,6 @@ import { useGetDashboardQuery } from "@/lib/admin/api/dashboard";
 import { describeError } from "@/lib/admin/api/errors";
 import { formatCount } from "@/lib/admin/format";
 import type { DashboardSummary } from "@/lib/admin/types";
-import type { User } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 type Tile = {
@@ -72,7 +72,8 @@ function TileBody({ tile, value }: { tile: Tile; value: number }) {
   );
 }
 
-export function DashboardView({ user }: { user: User | null }) {
+export function DashboardView() {
+  const user = useViewer();
   const { data, error, isFetching, refetch } = useGetDashboardQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -94,7 +95,7 @@ export function DashboardView({ user }: { user: User | null }) {
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {tiles.map((tile) => (
             <li key={tile.key}>
-              {tile.href && user && canOpen(user, tile.href) ? (
+              {tile.href && canOpen(user, tile.href) ? (
                 <Link
                   href={tile.href}
                   className={cn(

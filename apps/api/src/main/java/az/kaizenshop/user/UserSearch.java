@@ -16,7 +16,7 @@ final class UserSearch {
             return Optional.empty();
         }
         Predicate name = SearchText.matches(cb, root.get("name"), query);
-        String digits = query.replaceAll("\\D", "");
+        String digits = query.replaceAll("\\D", "").replaceFirst("^0+", "");
         return Optional.of(digits.isEmpty() ? name : cb.or(name, cb.like(root.get("phone"), "%" + digits + "%")));
     }
 }
