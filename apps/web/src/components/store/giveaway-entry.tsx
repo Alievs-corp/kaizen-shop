@@ -2,15 +2,16 @@
 
 import { Cup, TickCircle } from "iconsax-reactjs";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AnswerField, OwnAnswer, type AnswerProblem } from "@/components/store/answer-field";
 import { PanelAlert, PanelSkeleton, StatusPanel } from "@/components/store/status-panel";
 import { askToSignIn, useSession } from "@/components/store/session-store";
 import { TransitionLink } from "@/components/store/transition-link";
 import { useMoments } from "@/components/store/use-moments";
 import { useOwnStatus } from "@/components/store/use-own-status";
 import { useRouter } from "@/i18n/navigation";
-import { checkAnswer, maxAnswer } from "@/lib/activity";
+import { checkAnswer } from "@/lib/activity";
 import type { EntryResult, EntryStatus, Giveaway } from "@/lib/api/types";
 import { request, RequestError } from "@/lib/backend";
 
@@ -23,13 +24,12 @@ export function GiveawayEntry({ giveaway }: { giveaway: Giveaway }) {
   const { moment } = useMoments();
   const user = useSession();
   const router = useRouter();
-  const id = useId();
   const panel = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const path = `/api/backend/activity/giveaways/${encodeURIComponent(giveaway.slug)}/entry`;
   const { status, failed, change, reload } = useOwnStatus<EntryStatus>(path, user?.id);
   const [answer, setAnswer] = useState("");
-  const [answerProblem, setAnswerProblem] = useState<"answerMissing" | "answerLong" | null>(null);
+  const [answerProblem, setAnswerProblem] = useState<AnswerProblem | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(0);
@@ -100,12 +100,7 @@ export function GiveawayEntry({ giveaway }: { giveaway: Giveaway }) {
         title={t(`result.${result}`)}
       >
         <p className="font-bold break-words">{t(`resultText.${result}`, { prize: giveaway.prize })}</p>
-        {status.answer && (
-          <div className="rounded-cel border-2 border-ink bg-paper p-4">
-            <p className="text-sm font-extrabold">{t("ownAnswer")}</p>
-            <p className="mt-1 font-medium break-words whitespace-pre-line">{status.answer}</p>
-          </div>
-        )}
+        {status.answer && <OwnAnswer>{status.answer}</OwnAnswer>}
         <div className="flex flex-wrap gap-2">
           <TransitionLink href="/account/activity" transitionLabel="マイページ" className="chip min-h-11">
             {t("toMine")}
@@ -139,31 +134,15 @@ export function GiveawayEntry({ giveaway }: { giveaway: Giveaway }) {
       <form onSubmit={submit} noValidate className="space-y-4">
         <p className="font-medium">{t(user ? (contest ? "contestText" : "text") : "signedOutText")}</p>
         {contest && (
-          <div className="space-y-1.5">
-            <label htmlFor={`${id}-answer`} className="block text-sm font-extrabold">
-              {t("answer")}
-            </label>
-            <textarea
-              ref={field}
-              id={`${id}-answer`}
-              value={answer}
-              onChange={(event) => {
-                setAnswer(event.target.value);
-                setAnswerProblem(null);
-              }}
-              maxLength={maxAnswer}
-              rows={5}
-              aria-invalid={answerProblem !== null}
-              aria-describedby={`${id}-count ${id}-problem`}
-              className="field block rounded-cel py-3 aria-invalid:border-danger"
-            />
-            <p id={`${id}-count`} className="text-sm font-medium text-ink-soft">
-              {t("answerCount", { count: String(answer.length), max: String(maxAnswer) })}
-            </p>
-            <p id={`${id}-problem`} role="alert" className="text-sm font-bold text-danger empty:hidden">
-              {answerProblem && t(answerProblem)}
-            </p>
-          </div>
+          <AnswerField
+            ref={field}
+            value={answer}
+            problem={answerProblem}
+            onChange={(value) => {
+              setAnswer(value);
+              setAnswerProblem(null);
+            }}
+          />
         )}
         <PanelAlert>{problem && t(problem)}</PanelAlert>
         <button type="submit" disabled={busy} className="btn btn-sun w-full">

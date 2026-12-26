@@ -504,8 +504,8 @@
   },
   "activity": {
     "title": "Kaizen Activity",
-    "text": "Meetups, screenings, giveaways and store news. Pick one, register, come along.",
-    "description": "Events, giveaways, contests and news from the Kaizen community. Register for events online.",
+    "text": "Meetups, screenings, giveaways, bonus quests and store news. Pick one, register, come along.",
+    "description": "Events, giveaways, contests, bonus quests and news from the Kaizen community. Register for events online.",
     "mine": "My activity",
     "loadFailed": "This could not be loaded. Try again in a moment.",
     "retry": "Try again",
@@ -573,7 +573,10 @@
       "winners": "Winners",
       "opens": "Opens",
       "closes": "Closes",
-      "drawn": "Winners chosen"
+      "drawn": "Winners chosen",
+      "reward": "Bonus",
+      "rewardValue": "1 bonus is worth 1 AZN",
+      "rewardsLeft": "Rewards left"
     },
     "registration": {
       "title": "Save your place",
@@ -662,11 +665,60 @@
         "CLOSED": "No new entries are accepted and the winners are not chosen yet.",
         "DRAWN": "Only the person who entered can see their own result."
       }
+    },
+    "questPhase": {
+      "UPCOMING": "Coming soon",
+      "OPEN": "Open",
+      "FULL": "All rewards taken",
+      "CLOSED": "Ended"
+    },
+    "quests": {
+      "title": "Bonus quests",
+      "text": "Complete a quest, send your answer and earn a bonus once it is approved.",
+      "all": "All quests",
+      "kind": "Bonus quest",
+      "task": "What to do",
+      "reward": "{amount} bonus",
+      "emptyNow": "No quest is running right now.",
+      "empty": "There have been no bonus quests yet.",
+      "emptyPage": "There are no quests on this page."
+    },
+    "submission": {
+      "title": "Send your answer",
+      "text": "Write your answer or paste a link. The bonus is added to your account once the team approves it.",
+      "againText": "You can correct your answer and send it again.",
+      "signedOutText": "Sign in with your phone number to send an answer. We will send a code by SMS.",
+      "send": "Send",
+      "sendAgain": "Send again",
+      "reason": "Reason",
+      "checkFailed": "We could not check your answer.",
+      "refused": "The answer was not accepted: the quest has closed or you have already sent one.",
+      "failed": "Sending failed. Try again in a moment.",
+      "gone": "This quest is no longer on the site.",
+      "status": {
+        "PENDING": "We are checking your answer",
+        "APPROVED": "You earned a bonus",
+        "REJECTED": "Answer not approved"
+      },
+      "statusText": {
+        "PENDING": "The team is checking your answer. If it is approved, you get a bonus of {amount}. The result appears here.",
+        "APPROVED": "Your answer was approved. A bonus of {amount} was added to your account."
+      },
+      "closedTitle": {
+        "UPCOMING": "Not open yet",
+        "FULL": "All rewards are taken",
+        "CLOSED": "The quest has ended"
+      },
+      "closedText": {
+        "UPCOMING": "Answers open: {moment}.",
+        "FULL": "Every reward for this quest has been given, so no new answers are accepted.",
+        "CLOSED": "No new answers are accepted."
+      }
     }
   },
   "myActivity": {
     "title": "My activity",
-    "text": "Events you registered for, giveaways you entered and their results.",
+    "text": "Events you registered for, giveaways you entered, bonus quests and their results.",
     "registrations": "My registrations",
     "registrationsEmpty": "You have not registered for any event yet.",
     "toEvents": "See events",
@@ -685,6 +737,15 @@
     "loadFailed": "The list could not be loaded.",
     "retry": "Try again",
     "more": "Show more",
-    "loading": "Loading"
+    "loading": "Loading",
+    "quests": "My quests",
+    "questsEmpty": "You have not sent an answer to any quest yet.",
+    "toQuests": "See quests",
+    "reason": "Reason: {reason}",
+    "submission": {
+      "PENDING": "Being checked",
+      "APPROVED": "Bonus added",
+      "REJECTED": "Not approved"
+    }
   }
 }
