@@ -2,6 +2,8 @@ package az.kaizenshop.user;
 
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.SearchText;
+import az.kaizenshop.security.AccountGrant;
+import az.kaizenshop.security.Permission;
 import az.kaizenshop.security.Role;
 import jakarta.persistence.criteria.Predicate;
 import java.util.Collection;
@@ -30,10 +32,11 @@ public class UserService {
     }
 
     @Transactional
-    public User findOrCreateByPhone(String phone) {
+    public User findOrCreateByPhone(String phone, String language) {
         return users.findByPhone(phone).orElseGet(() -> {
             User user = new User();
             user.setPhone(phone);
+            user.setLocale(language);
             return users.save(user);
         });
     }
@@ -41,6 +44,18 @@ public class UserService {
     @Transactional(readOnly = true)
     public Optional<User> findById(UUID id) {
         return users.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<AccountGrant> grantOf(UUID id) {
+        return users.findById(id)
+                .filter(user -> user.getStatus() == UserStatus.ACTIVE)
+                .map(user -> new AccountGrant(user.getRole(), user.effectivePermissions()));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse profile(UUID id) {
+        return UserResponse.from(get(id));
     }
 
     @Transactional(readOnly = true)
@@ -81,16 +96,12 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserContact> staff() {
-        return users
-                .findByRoleInAndStatusOrderByNameAscPhoneAsc(List.of(Role.STAFF, Role.ADMIN), UserStatus.ACTIVE)
-                .stream()
-                .map(UserContact::from)
-                .toList();
+    public List<UserContact> staffWith(Permission permission) {
+        return users.findActiveStaffWith(permission).stream().map(UserContact::from).toList();
     }
 
     @Transactional
-    public User updateProfile(UUID id, UpdateProfileRequest request) {
+    public UserResponse updateProfile(UUID id, UpdateProfileRequest request) {
         User user = get(id);
         if (request.name() != null) {
             String name = request.name().trim();
@@ -99,7 +110,7 @@ public class UserService {
         if (request.locale() != null) {
             user.setLocale(request.locale());
         }
-        return user;
+        return UserResponse.from(user);
     }
 
     @Transactional(readOnly = true)

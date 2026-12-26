@@ -47,7 +47,7 @@ public class AdminPromotionController {
     }
 
     @GetMapping("/campaigns")
-    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+    @PreAuthorize("hasAuthority('LOYALTY')")
     public ApiResponse<List<AdminCampaign>> campaigns() {
         return ApiResponse.ok(campaigns.list());
     }
@@ -71,7 +71,7 @@ public class AdminPromotionController {
     }
 
     @GetMapping("/promo-codes")
-    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+    @PreAuthorize("hasAuthority('LOYALTY')")
     public ApiResponse<PageResponse<AdminPromoCode>> promoCodes(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Boolean active,
@@ -101,7 +101,7 @@ public class AdminPromotionController {
     }
 
     @GetMapping("/certificates")
-    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+    @PreAuthorize("hasAuthority('LOYALTY')")
     public ApiResponse<PageResponse<AdminCertificate>> certificates(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Boolean active,
@@ -112,7 +112,7 @@ public class AdminPromotionController {
     }
 
     @GetMapping("/certificates/{id}/entries")
-    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+    @PreAuthorize("hasAuthority('LOYALTY')")
     public ApiResponse<List<AdminCertificateEntry>> certificateEntries(@PathVariable UUID id) {
         return ApiResponse.ok(certificates.entries(id));
     }

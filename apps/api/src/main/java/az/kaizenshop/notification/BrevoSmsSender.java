@@ -21,7 +21,6 @@ public class BrevoSmsSender implements SmsSender {
 
     private static final Logger log = LoggerFactory.getLogger(BrevoSmsSender.class);
     private static final String PATH = "/v3/transactionalSMS/send";
-    private static final String MARKETING = "marketing";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Set<Integer> TEMPORARY = Set.of(401, 402, 403, 429);
 
@@ -73,7 +72,7 @@ public class BrevoSmsSender implements SmsSender {
                 "sender", sender,
                 "recipient", message.phone().replaceAll("\\D", ""),
                 "content", message.text(),
-                "type", MARKETING,
+                "type", message.type().code(),
                 "unicodeEnabled", true));
     }
 

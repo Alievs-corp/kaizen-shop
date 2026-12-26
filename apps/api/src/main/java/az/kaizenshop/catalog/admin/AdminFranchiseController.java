@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/franchises")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('CATALOG')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminFranchiseController {
 
@@ -30,6 +30,7 @@ public class AdminFranchiseController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('CATALOG','MYSTERY_BOXES')")
     public ApiResponse<List<AdminFranchise>> list() {
         return ApiResponse.ok(service.list());
     }

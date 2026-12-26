@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/support")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('SUPPORT')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminSupportController {
 

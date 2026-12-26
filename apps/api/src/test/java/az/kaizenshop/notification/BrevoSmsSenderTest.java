@@ -65,6 +65,13 @@ class BrevoSmsSenderTest {
     }
 
     @Test
+    void sendsCodesAsTransactionalMessages() {
+        sender().send(new SmsMessage("+994501112233", "123456", SmsType.TRANSACTIONAL));
+
+        assertThat(json.readTree(body.get()).get("type").asString()).isEqualTo("transactional");
+    }
+
+    @Test
     void tellsARefusalFromAnUncertainAnswer() {
         Map<Integer, Outcome> outcomes = Map.of(
                 400, Outcome.REJECTED,

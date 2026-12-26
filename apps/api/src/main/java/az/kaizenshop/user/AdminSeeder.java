@@ -32,7 +32,9 @@ public class AdminSeeder implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         String configured = properties.admin().phone();
-        if (configured == null || configured.isBlank()) {
+        if (configured == null
+                || configured.isBlank()
+                || users.existsByRoleAndStatus(Role.ADMIN, UserStatus.ACTIVE)) {
             return;
         }
         String phone = PhoneNumbers.normalize(configured);

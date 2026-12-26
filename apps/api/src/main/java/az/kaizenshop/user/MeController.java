@@ -21,11 +21,11 @@ public class MeController {
 
     @GetMapping
     public ApiResponse<UserResponse> me() {
-        return ApiResponse.ok(UserResponse.from(users.get(CurrentUser.id())));
+        return ApiResponse.ok(users.profile(CurrentUser.id()));
     }
 
     @PatchMapping
     public ApiResponse<UserResponse> update(@Valid @RequestBody UpdateProfileRequest request) {
-        return ApiResponse.ok(UserResponse.from(users.updateProfile(CurrentUser.id(), request)));
+        return ApiResponse.ok(users.updateProfile(CurrentUser.id(), request));
     }
 }

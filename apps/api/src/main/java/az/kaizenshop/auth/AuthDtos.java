@@ -13,6 +13,9 @@ public final class AuthDtos {
     public record OtpRequest(@NotBlank @Size(max = 30) String phone) {
     }
 
+    public record OtpSent(long resendAfterSeconds) {
+    }
+
     public record OtpVerifyRequest(
             @NotBlank @Size(max = 30) String phone,
             @NotBlank @Pattern(regexp = "\\d{4,8}") String code) {

@@ -20,11 +20,12 @@ type RequestOptions = {
   locale?: string;
   token?: string;
   revalidate?: number;
+  visitor?: Record<string, string>;
 };
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, locale, token, revalidate } = options;
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const { method = "GET", body, locale, token, revalidate, visitor } = options;
+  const headers: Record<string, string> = { ...visitor, Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (locale) headers["Accept-Language"] = locale;
   if (token) headers.Authorization = `Bearer ${token}`;

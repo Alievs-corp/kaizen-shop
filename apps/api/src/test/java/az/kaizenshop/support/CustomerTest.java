@@ -51,13 +51,13 @@ public abstract class CustomerTest extends ApiTest {
     }
 
     protected User customer(int number) {
-        return users.findOrCreateByPhone("+99450%07d".formatted(number));
+        return users.findOrCreateByPhone("+99450%07d".formatted(number), "az");
     }
 
     protected MockHttpServletRequestBuilder by(User user, MockHttpServletRequestBuilder request) {
         return request.header(
                 HttpHeaders.AUTHORIZATION,
-                "Bearer " + jwt.issueAccess(user.getId(), Role.CUSTOMER).token());
+                "Bearer " + accessToken(user.getId(), Role.CUSTOMER));
     }
 
     protected void shift(String table, String column, UUID id, int hours) {

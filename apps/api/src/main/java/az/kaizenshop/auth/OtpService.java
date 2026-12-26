@@ -2,12 +2,14 @@ package az.kaizenshop.auth;
 
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.CacheStore;
+import az.kaizenshop.common.ClientNetwork;
 import az.kaizenshop.common.RateLimiter;
 import az.kaizenshop.config.AppProperties;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.HexFormat;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -19,6 +21,8 @@ public class OtpService {
     private static final String CODE_PREFIX = "otp:code:";
     private static final String ATTEMPTS_PREFIX = "otp:attempts:";
     private static final String REQUESTS_PREFIX = "otp:requests:";
+    private static final String ADDRESS_PREFIX = "otp:address:";
+    private static final String COOLDOWN_PREFIX = "otp:cooldown:";
     private static final String HMAC = "HmacSHA256";
     private static final String EXPIRED = "Code expired or not requested";
 
@@ -37,12 +41,29 @@ public class OtpService {
         this.pepper = appProperties.jwt().secret().getBytes(StandardCharsets.UTF_8);
     }
 
-    public void request(String phone) {
+    public Duration request(String phone, String address) {
+        rateLimiter.check(
+                ADDRESS_PREFIX + ClientNetwork.of(address),
+                properties.maxAddressRequests(),
+                properties.addressWindow());
+        if (cache.exists(COOLDOWN_PREFIX + phone)) {
+            throw waitForCooldown();
+        }
         rateLimiter.check(REQUESTS_PREFIX + phone, properties.maxRequests(), properties.requestWindow());
+        if (!cache.setIfAbsent(COOLDOWN_PREFIX + phone, "1", properties.resendCooldown())) {
+            throw waitForCooldown();
+        }
         String code = generateCode();
         cache.set(CODE_PREFIX + phone, hash(phone, code), properties.ttl());
         cache.delete(ATTEMPTS_PREFIX + phone);
-        sender.send(phone, code);
+        try {
+            sender.send(phone, code);
+        } catch (ApiException e) {
+            cache.delete(CODE_PREFIX + phone);
+            cache.delete(COOLDOWN_PREFIX + phone);
+            throw e;
+        }
+        return properties.resendCooldown();
     }
 
     public void verify(String phone, String code) {
@@ -63,6 +84,10 @@ public class OtpService {
             throw ApiException.badRequest(EXPIRED);
         }
         cache.delete(ATTEMPTS_PREFIX + phone);
+    }
+
+    private static ApiException waitForCooldown() {
+        return ApiException.tooMany("Wait before requesting a new code");
     }
 
     private String generateCode() {

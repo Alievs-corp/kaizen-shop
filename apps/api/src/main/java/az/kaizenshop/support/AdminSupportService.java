@@ -5,6 +5,7 @@ import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.ColumnSort;
 import az.kaizenshop.common.PageResponse;
 import az.kaizenshop.common.SearchText;
+import az.kaizenshop.security.Permission;
 import az.kaizenshop.support.SupportDtos.AdminConversation;
 import az.kaizenshop.support.SupportDtos.AdminMessage;
 import az.kaizenshop.user.UserContact;
@@ -106,7 +107,7 @@ public class AdminSupportService {
 
     @Transactional(readOnly = true)
     public List<UserContact> staff() {
-        return users.staff();
+        return users.staffWith(Permission.SUPPORT);
     }
 
     @Transactional
@@ -136,7 +137,7 @@ public class AdminSupportService {
 
     @Transactional
     public AdminConversation assign(UUID id, UUID assigneeId) {
-        if (assigneeId != null && users.staff().stream().noneMatch(person -> person.id().equals(assigneeId))) {
+        if (assigneeId != null && users.staffWith(Permission.SUPPORT).stream().noneMatch(person -> person.id().equals(assigneeId))) {
             throw ApiException.invalid("assigneeId", "Choose an active staff member");
         }
         return change(id, "SUPPORT_ASSIGN", conversation -> conversation.setAssigneeId(assigneeId));

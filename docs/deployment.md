@@ -19,12 +19,12 @@ Coolify builds both images on the server, so give it at least 4 GB of RAM with 4
 | Variable | Set by | Notes |
 |---|---|---|
 | `SITE_URL` | you | `https://<domain>` with no trailing slash. It is built into the web image, so redeploy after changing it |
-| `ADMIN_PHONE` | you | Phone of the first administrator, `+994XXXXXXXXX` |
+| `ADMIN_PHONE` | you | Phone of the first administrator, `+994XXXXXXXXX`. Used at startup only while there is no active administrator |
 | `ADMIN_NAME` | you, optional | Defaults to `Administrator` |
 | `S3_ENDPOINT`, `S3_REGION` | you | Address and region of the S3-compatible bucket. Leave the endpoint empty for AWS |
 | `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | you | The key needs only `PutObject` on this bucket |
 | `MEDIA_PUBLIC_URL` | you | Public address of the bucket or its CDN, no trailing slash. Objects under `images/` must be publicly readable |
-| `BREVO_API_KEY`, `BREVO_SMS_SENDER` | you, optional | Key and sender name for SMS broadcasts. Without both, SMS broadcasts cannot be sent and in-app ones still work |
+| `BREVO_API_KEY`, `BREVO_SMS_SENDER` | you, optional | Key and sender name for sign-in codes and SMS broadcasts. Without both nobody can sign in and SMS broadcasts cannot be sent; in-app ones still work |
 | `SERVICE_PASSWORD_POSTGRES` | Coolify | Do not change it after the first start: the database keeps the password it was created with |
 | `SERVICE_PASSWORD_REDIS` | Coolify | |
 | `SERVICE_BASE64_64_JWT` | Coolify | Changing it signs everyone out |
@@ -43,7 +43,7 @@ Restore with `pg_restore --clean --if-exists -d kaizenshop /backups/<file>.dump`
 
 ## What does not work on a fresh deployment yet
 
-- **Signing in.** Until the Brevo adapter is built (#5) and its API key is set (#3), the API answers 503 to every code request, so nobody, including the administrator, can sign in
+- **Signing in.** Until the Brevo key and sender name are set (#3), the API answers 503 to every code request, so nobody, including the administrator, can sign in
 - **The catalogue is empty.** Demo data is created only by the `local` profile
 - **Uploading images.** Until the bucket variables are set (#3), the API answers 503 to uploads. Everything else in the catalogue works without them
 - **Online payments** with Payriff (#9). The callback address must be public, see `docs/payments.md`

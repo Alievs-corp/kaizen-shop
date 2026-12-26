@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtService {
 
+    private static final String SESSION = "sid";
     private static final int MIN_SECRET_BYTES = 32;
 
     private final SecretKey key;
@@ -34,12 +35,13 @@ public class JwtService {
         this.clock = clock;
     }
 
-    public IssuedToken issueAccess(UUID userId, Role role) {
-        return issue(userId, role, TokenType.ACCESS, properties.accessTtl());
+    public IssuedToken issueAccess(UUID userId, UUID sessionId) {
+        return issue(
+                userId, sessionId, UUID.randomUUID(), TokenType.ACCESS, clock.instant().plus(properties.accessTtl()));
     }
 
-    public IssuedToken issueRefresh(UUID userId, Role role) {
-        return issue(userId, role, TokenType.REFRESH, properties.refreshTtl());
+    public IssuedToken issueRefresh(UUID userId, UUID sessionId, UUID refreshId, Instant expiresAt) {
+        return issue(userId, sessionId, refreshId, TokenType.REFRESH, expiresAt);
     }
 
     public Duration accessTtl() {
@@ -56,28 +58,25 @@ public class JwtService {
                     .getPayload();
             return new TokenClaims(
                     UUID.fromString(claims.getSubject()),
-                    Role.valueOf(claims.get("role", String.class)),
+                    UUID.fromString(claims.get(SESSION, String.class)),
+                    UUID.fromString(claims.getId()),
                     TokenType.valueOf(claims.get("type", String.class)),
-                    claims.getId(),
                     claims.getExpiration().toInstant());
         } catch (JwtException | IllegalArgumentException | NullPointerException e) {
             throw ApiException.unauthorized("Invalid or expired token");
         }
     }
 
-    private IssuedToken issue(UUID userId, Role role, TokenType type, Duration ttl) {
-        Instant now = clock.instant();
-        Instant expiresAt = now.plus(ttl);
-        String jti = UUID.randomUUID().toString();
+    private IssuedToken issue(UUID userId, UUID sessionId, UUID tokenId, TokenType type, Instant expiresAt) {
         String token = Jwts.builder()
-                .id(jti)
+                .id(tokenId.toString())
                 .subject(userId.toString())
-                .claim("role", role.name())
+                .claim(SESSION, sessionId.toString())
                 .claim("type", type.name())
-                .issuedAt(Date.from(now))
+                .issuedAt(Date.from(clock.instant()))
                 .expiration(Date.from(expiresAt))
                 .signWith(key)
                 .compact();
-        return new IssuedToken(token, jti, expiresAt);
+        return new IssuedToken(token, expiresAt);
     }
 }

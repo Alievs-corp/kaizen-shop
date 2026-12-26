@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/branches")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('BRANCHES')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminBranchController {
 

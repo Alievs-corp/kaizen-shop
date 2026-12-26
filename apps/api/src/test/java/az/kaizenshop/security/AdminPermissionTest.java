@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import az.kaizenshop.catalog.Category;
 import az.kaizenshop.catalog.ProductStatus;
 import az.kaizenshop.support.ApiTest;
-import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -60,16 +60,21 @@ class AdminPermissionTest extends ApiTest {
 
     @Test
     void revokedAccessTokensAreRejected() throws Exception {
-        IssuedToken token = jwt.issueAccess(UUID.randomUUID(), Role.ADMIN);
-        cache.set("jwt:blacklist:" + token.jti(), "1", Duration.ofMinutes(5));
+        UUID admin = UUID.randomUUID();
+        String token = accessToken(admin, Role.ADMIN);
+        jdbc.update("delete from user_sessions where user_id = ?", admin);
 
-        mvc.perform(get("/admin/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + token.token()))
+        mvc.perform(get("/admin/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void refreshTokensAreNotAccessTokens() throws Exception {
-        String refresh = jwt.issueRefresh(UUID.randomUUID(), Role.ADMIN).token();
+        UUID admin = UUID.randomUUID();
+        accessToken(admin, Role.ADMIN);
+        String refresh = jwt.issueRefresh(
+                        admin, session(admin), UUID.randomUUID(), Instant.now().plusSeconds(600))
+                .token();
 
         mvc.perform(get("/admin/dashboard").header(HttpHeaders.AUTHORIZATION, "Bearer " + refresh))
                 .andExpect(status().isUnauthorized());
@@ -177,6 +182,11 @@ class AdminPermissionTest extends ApiTest {
                 post("/admin/broadcasts/" + categoryId + "/send"),
                 post("/admin/broadcasts/" + categoryId + "/cancel"),
                 post("/admin/broadcasts/" + categoryId + "/retry"),
+                get("/admin/staff"),
+                get("/admin/staff/" + categoryId),
+                body(post("/admin/staff"), Map.of("phone", "+994501112233", "name", "Leyla", "role", "ADMIN")),
+                body(put("/admin/staff/" + categoryId), Map.of("name", "Leyla", "role", "ADMIN", "status", "ACTIVE")),
+                delete("/admin/staff/" + categoryId),
                 get("/admin/settings"),
                 body(put("/admin/settings"), Map.of()),
                 body(post("/admin/categories"), payload),

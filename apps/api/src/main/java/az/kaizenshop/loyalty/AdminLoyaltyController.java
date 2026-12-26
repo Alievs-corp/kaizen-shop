@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/loyalty")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('LOYALTY')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminLoyaltyController {
 

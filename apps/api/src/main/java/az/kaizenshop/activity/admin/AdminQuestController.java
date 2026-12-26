@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/activity/quests")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('ACTIVITY')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminQuestController {
 

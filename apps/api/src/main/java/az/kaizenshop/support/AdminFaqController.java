@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/faq")
-@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+@PreAuthorize("hasAuthority('SUPPORT')")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminFaqController {
 

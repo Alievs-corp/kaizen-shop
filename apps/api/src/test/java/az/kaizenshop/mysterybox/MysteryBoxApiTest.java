@@ -110,7 +110,7 @@ class MysteryBoxApiTest extends MysteryBoxTest {
         mvc.perform(as(Role.STAFF, get(ADMIN))).andExpect(jsonPath("$.data[0].pool.length()").value(0));
         mvc.perform(get("/mystery-boxes")).andExpect(jsonPath("$.data[0].available").value(false));
         mvc.perform(get("/me/mystery-boxes")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.issueAccess(aylin, Role.CUSTOMER).token()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(aylin, Role.CUSTOMER)))
                 .andExpect(jsonPath("$.data.content[?(@.status == 'DELIVERED')].items.length()").value(2));
     }
 

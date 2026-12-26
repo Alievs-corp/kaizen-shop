@@ -121,6 +121,6 @@ class StockAlertApiTest extends ApiTest {
 
     private MockHttpServletRequestBuilder by(MockHttpServletRequestBuilder request) {
         return request.header(
-                HttpHeaders.AUTHORIZATION, "Bearer " + jwt.issueAccess(aylin, Role.CUSTOMER).token());
+                HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(aylin, Role.CUSTOMER));
     }
 }

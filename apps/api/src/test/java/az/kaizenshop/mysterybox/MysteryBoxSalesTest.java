@@ -159,7 +159,7 @@ class MysteryBoxSalesTest extends MysteryBoxTest {
     private ResultActions mine(UUID userId) throws Exception {
         return mvc.perform(get("/me/mystery-boxes")
                         .header(HttpHeaders.ACCEPT_LANGUAGE, "ru")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.issueAccess(userId, Role.CUSTOMER).token()))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken(userId, Role.CUSTOMER)))
                 .andExpect(status().isOk());
     }
 

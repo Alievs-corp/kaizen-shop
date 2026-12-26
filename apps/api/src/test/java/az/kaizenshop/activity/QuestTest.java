@@ -220,7 +220,8 @@ class QuestTest extends ActivityTest {
         UUID quest = id(create(QUESTS, quest("5", null)));
         User worker = customer(1);
         submit(worker, "Done");
-        String token = "Bearer " + jwt.issueAccess(worker.getId(), Role.STAFF).token();
+        jdbc.update("update users set role = 'STAFF' where id = ?", worker.getId());
+        String token = "Bearer " + accessToken(worker.getId(), Role.STAFF);
 
         assertThat(statusOf(body(patch(path(quest, only(quest))), choice(only(quest), "APPROVED", null))
                         .header(HttpHeaders.AUTHORIZATION, token)))
