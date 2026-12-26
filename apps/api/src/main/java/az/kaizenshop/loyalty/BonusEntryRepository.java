@@ -1,5 +1,6 @@
 package az.kaizenshop.loyalty;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +17,8 @@ public interface BonusEntryRepository extends Repository<BonusEntry, UUID> {
     boolean existsByKey(String key);
 
     boolean existsByUserIdAndKind(UUID userId, BonusKind kind);
+
+    boolean existsByUserIdAndKindAndPurchaseAmountGreaterThan(UUID userId, BonusKind kind, BigDecimal amount);
 
     List<BonusEntry> findByReferenceAndKind(UUID reference, BonusKind kind);
 

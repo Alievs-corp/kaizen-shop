@@ -5,6 +5,7 @@ import az.kaizenshop.common.Money;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GiftCertificateService {
+
+    private static final Duration TIME_AFTER_RETURN = Duration.ofDays(30);
 
     private final GiftCertificateRepository certificates;
     private final CertificateEntryRepository entries;
@@ -74,8 +77,40 @@ public class GiftCertificateService {
         GiftCertificate certificate = certificates.lockById(used.getCertificateId()).orElseThrow();
         entityManager.refresh(certificate);
         if (!entries.existsByKey(returnKey(orderId))) {
-            post(certificate, used.getAmount().negate(), used.getUserId(), orderId, returnKey(orderId));
+            giveBack(certificate, used, used.getAmount().negate(), returnKey(orderId));
         }
+    }
+
+    @Transactional
+    public BigDecimal refund(UUID orderId, UUID refundId, BigDecimal refundedTotal, BigDecimal paidTotal) {
+        CertificateEntry used = entries.findByKey(useKey(orderId)).orElse(null);
+        if (used == null) {
+            return Money.zero();
+        }
+        GiftCertificate certificate = certificates.lockById(used.getCertificateId()).orElseThrow();
+        entityManager.refresh(certificate);
+        BigDecimal before = entries.findByOrderIdAndAmountGreaterThan(orderId, Money.zero()).stream()
+                .map(CertificateEntry::getAmount)
+                .reduce(Money.zero(), BigDecimal::add);
+        BigDecimal amount =
+                Money.part(used.getAmount().negate(), refundedTotal, paidTotal).subtract(before);
+        if (amount.signum() > 0) {
+            giveBack(certificate, used, amount, refundKey(refundId));
+        }
+        return amount;
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal refunded(UUID refundId) {
+        return entries.findByKey(refundKey(refundId)).map(CertificateEntry::getAmount).orElse(Money.zero());
+    }
+
+    private void giveBack(GiftCertificate certificate, CertificateEntry used, BigDecimal amount, String key) {
+        Instant usableUntil = Instant.now(clock).plus(TIME_AFTER_RETURN);
+        if (certificate.getExpiresAt() != null && certificate.getExpiresAt().isBefore(usableUntil)) {
+            certificate.setExpiresAt(usableUntil);
+        }
+        post(certificate, amount, used.getUserId(), used.getOrderId(), key);
     }
 
     void post(GiftCertificate certificate, BigDecimal amount, UUID userId, UUID orderId, String key) {
@@ -103,6 +138,10 @@ public class GiftCertificateService {
 
     private static String useKey(UUID orderId) {
         return "use:" + orderId;
+    }
+
+    private static String refundKey(UUID refundId) {
+        return "refund:" + refundId;
     }
 
     private static String returnKey(UUID orderId) {

@@ -3,7 +3,6 @@ package az.kaizenshop.loyalty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import az.kaizenshop.common.ApiException;
 import az.kaizenshop.security.Role;
 import az.kaizenshop.support.CustomerTest;
 import az.kaizenshop.user.User;
@@ -61,14 +60,5 @@ abstract class LoyaltyTest extends CustomerTest {
 
     protected String balance(User user) {
         return loyalty.standing(user.getId()).balance().toPlainString();
-    }
-
-    protected static int statusOf(Runnable action) {
-        try {
-            action.run();
-            return 200;
-        } catch (ApiException e) {
-            return e.getStatus().value();
-        }
     }
 }
