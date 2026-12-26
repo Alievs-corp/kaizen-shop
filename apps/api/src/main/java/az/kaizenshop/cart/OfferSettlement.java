@@ -2,7 +2,6 @@ package az.kaizenshop.cart;
 
 import az.kaizenshop.cart.CartDtos.Offers;
 import az.kaizenshop.cart.CartDtos.Quote;
-import az.kaizenshop.common.ApiException;
 import az.kaizenshop.loyalty.LoyaltyService;
 import az.kaizenshop.loyalty.PurchaseRefund;
 import az.kaizenshop.promotion.GiftCertificateService;
@@ -50,11 +49,8 @@ public class OfferSettlement {
 
     @Transactional
     public void release(UUID orderId) {
-        if (loyalty.isCompleted(orderId)) {
-            throw ApiException.conflict("A completed purchase has to be refunded");
-        }
-        promoCodes.release(orderId);
         loyalty.returnSpent(orderId);
+        promoCodes.release(orderId);
         certificates.release(orderId);
     }
 }
