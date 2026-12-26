@@ -3,6 +3,7 @@ package az.kaizenshop.support;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import az.kaizenshop.common.ApiException;
 import az.kaizenshop.security.Role;
 import az.kaizenshop.user.User;
 import az.kaizenshop.user.UserService;
@@ -83,6 +84,15 @@ public abstract class CustomerTest extends ApiTest {
                 results.add(result.get());
             }
             return results;
+        }
+    }
+
+    protected static int statusOf(Runnable action) {
+        try {
+            action.run();
+            return 200;
+        } catch (ApiException e) {
+            return e.getStatus().value();
         }
     }
 }

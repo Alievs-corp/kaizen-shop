@@ -16,6 +16,7 @@ import az.kaizenshop.security.Role;
 import az.kaizenshop.support.CustomerTest;
 import az.kaizenshop.user.User;
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -143,6 +144,48 @@ class OfferStackingTest extends CustomerTest {
     }
 
     @Test
+    void aRefundGivesEveryPaymentBackInProportion() throws Exception {
+        UUID order = order("30.60");
+        assertThat(balance()).isEqualByComparingTo("72.97");
+        UUID half = UUID.randomUUID();
+        BigDecimal value = new BigDecimal("51.00");
+
+        List<Integer> results = together(
+                Collections.nCopies(5, () -> statusOf(() -> settlement.refund(order, half, value))));
+        assertThat(results).containsOnly(200);
+        OfferRefund split = new OfferRefund(new BigDecimal("15.30"), new BigDecimal("25.00"), new BigDecimal("10.70"));
+        assertThat(settlement.refund(order, half, value)).isEqualTo(split);
+        assertThat(certificateBalance()).isEqualByComparingTo("25");
+        assertThat(balance()).isEqualByComparingTo("86.48");
+        assertThat(statusOf(() -> settlement.refund(order, half, BigDecimal.TEN))).isEqualTo(409);
+        assertThat(statusOf(() -> settlement.refund(order, UUID.randomUUID(), new BigDecimal("51.01")))).isEqualTo(409);
+
+        assertThat(settlement.refund(order, UUID.randomUUID(), value)).isEqualTo(split);
+        assertThat(certificateBalance()).isEqualByComparingTo("50");
+        assertThat(balance()).isEqualByComparingTo("100");
+        assertThat(statusOf(() -> settlement.release(order))).isEqualTo(409);
+    }
+
+    @Test
+    void smallRefundsAddUpToTheWholeOrder() throws Exception {
+        UUID order = order("30.60");
+        BigDecimal left = new BigDecimal("102.00");
+        BigDecimal money = BigDecimal.ZERO;
+        while (left.signum() > 0) {
+            BigDecimal value = left.min(new BigDecimal("3.33"));
+            OfferRefund refund = settlement.refund(order, UUID.randomUUID(), value);
+            assertThat(List.of(refund.bonuses(), refund.certificate(), refund.money()))
+                    .allMatch(part -> part.signum() >= 0);
+            assertThat(refund.bonuses().add(refund.certificate()).add(refund.money())).isEqualByComparingTo(value);
+            money = money.add(refund.money());
+            left = left.subtract(value);
+        }
+        assertThat(money).isEqualByComparingTo("21.40");
+        assertThat(certificateBalance()).isEqualByComparingTo("50");
+        assertThat(balance()).isEqualByComparingTo("100");
+    }
+
+    @Test
     void whenOneOfferFailsNoneIsTaken() {
         Offers offers = new Offers("STACK", new BigDecimal("10"), certificate);
         Quote quote = quotes.quote(items(), offers, user.getId());
@@ -195,6 +238,19 @@ class OfferStackingTest extends CustomerTest {
         request.put("bonuses", bonuses);
         request.put("certificateCode", certificateCode);
         return request;
+    }
+
+    private UUID order(String bonuses) {
+        Offers offers = new Offers("STACK", new BigDecimal(bonuses), certificate);
+        Quote quote = quotes.quote(items(), offers, user.getId());
+        UUID order = UUID.randomUUID();
+        settlement.commit(user.getId(), order, offers, quote);
+        loyalty.purchaseCompleted(user.getId(), order, quote.paid());
+        return order;
+    }
+
+    private BigDecimal balance() {
+        return loyalty.standing(user.getId()).balance();
     }
 
     private BigDecimal certificateBalance() {

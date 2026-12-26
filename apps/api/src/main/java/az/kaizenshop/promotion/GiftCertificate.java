@@ -27,7 +27,7 @@ public class GiftCertificate extends BaseEntity {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal balance;
 
-    @Column(name = "expires_at", updatable = false)
+    @Column(name = "expires_at")
     private Instant expiresAt;
 
     @Column(nullable = false)

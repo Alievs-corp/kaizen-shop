@@ -1,6 +1,7 @@
 package az.kaizenshop.common;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 
 public final class Money {
@@ -38,6 +39,10 @@ public final class Money {
 
     public static BigDecimal percentDown(BigDecimal value, BigDecimal percent) {
         return share(value, percent).setScale(SCALE, RoundingMode.DOWN);
+    }
+
+    public static BigDecimal part(BigDecimal value, BigDecimal portion, BigDecimal whole) {
+        return whole.signum() == 0 ? zero() : of(value.multiply(portion).divide(whole, MathContext.DECIMAL64));
     }
 
     private static BigDecimal share(BigDecimal value, BigDecimal percent) {

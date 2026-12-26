@@ -1,6 +1,5 @@
 package az.kaizenshop.promotion;
 
-import az.kaizenshop.common.ApiException;
 import az.kaizenshop.support.CustomerTest;
 import java.util.HashMap;
 import java.util.List;
@@ -48,14 +47,5 @@ abstract class PromotionTest extends CustomerTest {
         return create(CERTIFICATES, Map.of("requestId", UUID.randomUUID(), "amount", amount))
                 .get("code")
                 .asString();
-    }
-
-    protected static int statusOf(Runnable action) {
-        try {
-            action.run();
-            return 200;
-        } catch (ApiException e) {
-            return e.getStatus().value();
-        }
     }
 }

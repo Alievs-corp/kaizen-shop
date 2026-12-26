@@ -1,6 +1,7 @@
 package az.kaizenshop.promotion;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import az.kaizenshop.security.Role;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -93,6 +97,29 @@ class GiftCertificateTest extends PromotionTest {
     }
 
     @Test
+    void returnedMoneyCanBeSpentForThirtyDays() throws Exception {
+        String code = certificate("50");
+        UUID user = customer(1).getId();
+        UUID id = jdbc.queryForObject("select id from gift_certificates", UUID.class);
+        UUID endless = UUID.randomUUID();
+        redeem(user, endless, code, "10");
+        certificates.release(endless);
+        assertThat(expiry()).isNull();
+
+        for (int days : new int[] {5, 90}) {
+            UUID order = UUID.randomUUID();
+            shift("gift_certificates", "expires_at", id, days * 24);
+            redeem(user, order, code, "10");
+            if (days == 5) {
+                shift("gift_certificates", "expires_at", id, -1);
+            }
+            certificates.release(order);
+            assertThat(expiry()).isCloseTo(in(days == 5 ? 30 * 24 : 90 * 24), within(5, ChronoUnit.MINUTES));
+            assertThat(certificates.check(code, BigDecimal.TEN).problem()).isNull();
+        }
+    }
+
+    @Test
     void switchedOffAndExpiredCertificatesDoNotPay() throws Exception {
         String code = certificate("50");
         UUID id = jdbc.queryForObject("select id from gift_certificates", UUID.class);
@@ -104,6 +131,12 @@ class GiftCertificateTest extends PromotionTest {
         assertThat(redeem(customer(1).getId(), UUID.randomUUID(), code, "10")).isEqualTo(409);
         assertThat(certificates.check("AAAA-AAAA-AAAA-AAAA", BigDecimal.TEN).problem())
                 .isEqualTo(OfferProblem.UNKNOWN);
+    }
+
+    private Instant expiry() {
+        OffsetDateTime found =
+                jdbc.queryForObject("select expires_at from gift_certificates", OffsetDateTime.class);
+        return found == null ? null : found.toInstant();
     }
 
     private int redeem(UUID user, UUID order, String code, String amount) {
