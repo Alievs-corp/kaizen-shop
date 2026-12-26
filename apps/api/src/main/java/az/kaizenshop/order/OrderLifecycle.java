@@ -1,0 +1,94 @@
+package az.kaizenshop.order;
+
+import az.kaizenshop.cart.OfferSettlement;
+import az.kaizenshop.catalog.VariantStock;
+import az.kaizenshop.common.ApiException;
+import az.kaizenshop.loyalty.LoyaltyService;
+import jakarta.persistence.EntityManager;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(propagation = Propagation.MANDATORY)
+public class OrderLifecycle {
+
+    private final OrderRepository orders;
+    private final OrderEventRepository history;
+    private final OfferSettlement settlement;
+    private final LoyaltyService loyalty;
+    private final VariantStock stock;
+    private final EntityManager entityManager;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    public OrderLifecycle(
+            OrderRepository orders,
+            OrderEventRepository history,
+            OfferSettlement settlement,
+            LoyaltyService loyalty,
+            VariantStock stock,
+            EntityManager entityManager,
+            ApplicationEventPublisher events,
+            Clock clock) {
+        this.orders = orders;
+        this.history = history;
+        this.settlement = settlement;
+        this.loyalty = loyalty;
+        this.stock = stock;
+        this.entityManager = entityManager;
+        this.events = events;
+        this.clock = clock;
+    }
+
+    Order lock(UUID id) {
+        Order order = orders.lockById(id).orElseThrow(() -> ApiException.notFound("Order not found"));
+        entityManager.refresh(order);
+        return order;
+    }
+
+    void opened(Order order, UUID actorId) {
+        record(order, actorId, null);
+    }
+
+    void change(Order order, OrderStatus next, UUID actorId, String note) {
+        if (!order.getStatus().canBecome(next, order.getFulfilment())) {
+            throw ApiException.conflict(
+                    "An order that is " + order.getStatus() + " cannot become " + next);
+        }
+        order.setStatus(next);
+        switch (next) {
+            case PAID -> {
+                order.setPaidAt(Instant.now(clock));
+                loyalty.purchaseCompleted(order.getUserId(), order.getId(), order.earningTotal());
+            }
+            case CANCELLED, EXPIRED -> giveBack(order);
+            default -> {
+            }
+        }
+        record(order, actorId, note);
+    }
+
+    private void giveBack(Order order) {
+        stock.putBack(order.getLines().stream()
+                .collect(Collectors.toMap(OrderLine::getVariantId, OrderLine::getQuantity)));
+        settlement.release(order.getId());
+    }
+
+    private void record(Order order, UUID actorId, String note) {
+        OrderEvent event = new OrderEvent();
+        event.setOrderId(order.getId());
+        event.setStatus(order.getStatus());
+        event.setActorId(actorId);
+        event.setNote(note);
+        event.setStep(history.countByOrderId(order.getId()));
+        history.save(event);
+        events.publishEvent(new OrderStatusChanged(
+                order.getId(), order.getNumber(), order.getUserId(), order.getStatus()));
+    }
+}

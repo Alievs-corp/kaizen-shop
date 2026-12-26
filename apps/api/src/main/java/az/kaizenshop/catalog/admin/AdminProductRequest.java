@@ -88,6 +88,7 @@ public record AdminProductRequest(
             @NotNull @DecimalMin(MIN_PRICE) @Digits(integer = 10, fraction = 2) BigDecimal price,
             @DecimalMin(MIN_PRICE) @Digits(integer = 10, fraction = 2) BigDecimal compareAtPrice,
             @NotNull @Min(0) @Max(MAX_STOCK) Integer stock,
+            Integer previousStock,
             Boolean active) {
 
         boolean enabled() {

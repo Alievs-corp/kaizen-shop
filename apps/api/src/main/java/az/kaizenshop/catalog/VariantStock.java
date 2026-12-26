@@ -5,8 +5,11 @@ import az.kaizenshop.common.LocalizedText;
 import jakarta.persistence.EntityManager;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +20,13 @@ public class VariantStock {
 
     private final ProductVariantRepository variants;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher events;
 
-    public VariantStock(ProductVariantRepository variants, EntityManager entityManager) {
+    public VariantStock(
+            ProductVariantRepository variants, EntityManager entityManager, ApplicationEventPublisher events) {
         this.variants = variants;
         this.entityManager = entityManager;
+        this.events = events;
     }
 
     public record StockedVariant(
@@ -60,6 +66,26 @@ public class VariantStock {
     public void putBackOneOfEach(Collection<UUID> ids) {
         if (!ids.isEmpty()) {
             lock(ids).forEach(variant -> variant.setStock(variant.getStock() + 1));
+        }
+    }
+
+    public void take(Map<UUID, Integer> quantities) {
+        List<ProductVariant> locked = lock(quantities.keySet());
+        if (locked.size() != quantities.size()
+                || locked.stream().anyMatch(variant -> variant.getStock() < quantities.get(variant.getId()))) {
+            throw ApiException.conflict("Not enough stock");
+        }
+        locked.forEach(variant -> variant.setStock(variant.getStock() - quantities.get(variant.getId())));
+    }
+
+    public void putBack(Map<UUID, Integer> quantities) {
+        List<ProductVariant> locked = lock(quantities.keySet());
+        locked.forEach(variant -> variant.setStock(variant.getStock() + quantities.get(variant.getId())));
+        variants.flush();
+        if (!locked.isEmpty()) {
+            events.publishEvent(new ProductChanged(locked.stream()
+                    .map(variant -> variant.getProduct().getId())
+                    .collect(Collectors.toSet())));
         }
     }
 

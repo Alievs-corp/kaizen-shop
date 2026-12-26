@@ -49,6 +49,17 @@ public class NotificationService {
                 .toList());
     }
 
+    @Transactional
+    public void sendOrderStatus(UUID userId, UUID orderId, long number, String status) {
+        Notification notification = new Notification();
+        notification.setUserId(userId);
+        notification.setKind(NotificationKind.ORDER_STATUS);
+        notification.setOrderId(orderId);
+        notification.setOrderNumber(number);
+        notification.setOrderStatus(status);
+        notifications.save(notification);
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<NotificationResponse> list(UUID userId, boolean unread, Integer page, Integer size) {
         Page<Notification> found =
@@ -64,6 +75,7 @@ public class NotificationService {
                     item.getProductId() == null ? null : products.get(item.getProductId()),
                     source == null ? "" : source.getTitle().current(),
                     source == null ? "" : source.getText().current(),
+                    NotificationResponse.OrderNews.from(item),
                     item.getReadAt() != null,
                     item.getCreatedAt());
         });

@@ -25,17 +25,18 @@ class AdminStaffApiTest extends ApiTest {
 
     private static final String STAFF = "/admin/staff";
     private static final String PHONE = "+994501112233";
-    private static final Map<Permission, String> LISTS = Map.of(
-            Permission.CATALOG, "/admin/categories",
-            Permission.MYSTERY_BOXES, "/admin/mystery-boxes",
-            Permission.WISHLIST, "/admin/product-requests",
-            Permission.REVIEWS, "/admin/reviews",
-            Permission.ACTIVITY, "/admin/activity/events",
-            Permission.SUPPORT, "/admin/support/conversations",
-            Permission.BROADCASTS, "/admin/broadcasts",
-            Permission.LOYALTY, "/admin/loyalty/accounts",
-            Permission.BRANCHES, "/admin/branches",
-            Permission.CUSTOMERS, "/admin/customers");
+    private static final Map<Permission, String> LISTS = Map.ofEntries(
+            Map.entry(Permission.CATALOG, "/admin/categories"),
+            Map.entry(Permission.MYSTERY_BOXES, "/admin/mystery-boxes"),
+            Map.entry(Permission.WISHLIST, "/admin/product-requests"),
+            Map.entry(Permission.REVIEWS, "/admin/reviews"),
+            Map.entry(Permission.ACTIVITY, "/admin/activity/events"),
+            Map.entry(Permission.SUPPORT, "/admin/support/conversations"),
+            Map.entry(Permission.BROADCASTS, "/admin/broadcasts"),
+            Map.entry(Permission.LOYALTY, "/admin/loyalty/accounts"),
+            Map.entry(Permission.BRANCHES, "/admin/branches"),
+            Map.entry(Permission.CUSTOMERS, "/admin/customers"),
+            Map.entry(Permission.ORDERS, "/admin/orders"));
 
     private UUID admin;
     private String adminToken;

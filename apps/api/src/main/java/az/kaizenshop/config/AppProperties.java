@@ -13,7 +13,8 @@ public record AppProperties(
         @DefaultValue Cors cors,
         @DefaultValue Admin admin,
         @DefaultValue Media media,
-        @DefaultValue Sms sms) {
+        @DefaultValue Sms sms,
+        @DefaultValue Orders orders) {
 
     public record Jwt(
             String secret,
@@ -63,6 +64,9 @@ public record AppProperties(
         public boolean configured() {
             return hasText(apiKey) && hasText(sender);
         }
+    }
+
+    public record Orders(@DefaultValue("30m") Duration reservation, @DefaultValue("3") int maxUnpaid) {
     }
 
     private static boolean hasText(String value) {

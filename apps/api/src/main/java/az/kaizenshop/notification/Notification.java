@@ -30,6 +30,15 @@ public class Notification extends BaseEntity {
     @Column(name = "broadcast_id")
     private UUID broadcastId;
 
+    @Column(name = "order_id")
+    private UUID orderId;
+
+    @Column(name = "order_number")
+    private Long orderNumber;
+
+    @Column(name = "order_status", length = 20)
+    private String orderStatus;
+
     @Column(name = "read_at")
     private Instant readAt;
 }

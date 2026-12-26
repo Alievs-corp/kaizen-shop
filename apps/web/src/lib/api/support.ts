@@ -35,12 +35,23 @@ export type Conversation = {
 
 export type ChatMessage = { id: string; author: "CUSTOMER" | "STAFF"; text: string; createdAt: string };
 
+export type OrderStatus =
+  | "PENDING_PAYMENT"
+  | "PAID"
+  | "PREPARING"
+  | "SHIPPED"
+  | "READY"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "EXPIRED";
+
 export type StoreNotification = {
   id: string;
-  kind: "BACK_IN_STOCK" | "REQUEST_FULFILLED" | "NEWS" | "NEW_PRODUCT";
+  kind: "BACK_IN_STOCK" | "REQUEST_FULFILLED" | "NEWS" | "NEW_PRODUCT" | "ORDER_STATUS";
   product: { id: string; slug: string; name: string; imageUrl: string | null; active: boolean } | null;
   title: string;
   text: string;
+  order: { id: string; number: number; status: OrderStatus } | null;
   read: boolean;
   createdAt: string;
 };

@@ -48,7 +48,7 @@ describe("product form", () => {
     expect(problems(values)).toEqual([]);
     const { variants, franchiseId } = productPayload(values);
     expect(franchiseId).toBeNull();
-    expect(variants[0]).toMatchObject({ id: "v1", price: "1049.90", compareAtPrice: null, stock: 3 });
+    expect(variants[0]).toMatchObject({ id: "v1", price: "1049.90", compareAtPrice: null, stock: 3, previousStock: 3 });
   });
 
   it("starts a new product as a draft with one variant", () => {

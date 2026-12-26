@@ -21,11 +21,14 @@ const kindKeys = {
   REQUEST_FULFILLED: "requestFulfilled",
   NEW_PRODUCT: "newProduct",
   NEWS: "news",
+  ORDER_STATUS: "orderStatus",
 } as const;
 
 function NotificationCard({ notification }: { notification: StoreNotification }) {
   const t = useTranslations("notifications");
-  const { kind, product, title, text, read, createdAt } = notification;
+  const statuses = useTranslations("orderStatuses");
+  const { kind, product, order, title, text, read, createdAt } = notification;
+  const heading = order ? t("order", { number: String(order.number), status: statuses(order.status) }) : title || product?.name;
 
   return (
     <li className={cn("rounded-cel border-2 border-ink p-4", read ? "bg-paper" : "bg-sun")}>
@@ -34,7 +37,7 @@ function NotificationCard({ notification }: { notification: StoreNotification })
         {" · "}
         {formatDateTime(createdAt)}
       </p>
-      <h3 className="mt-1 text-lg font-extrabold wrap-anywhere">{title || product?.name}</h3>
+      <h3 className="mt-1 text-lg font-extrabold wrap-anywhere">{heading}</h3>
       {text && <p className="mt-1 font-medium wrap-anywhere whitespace-pre-wrap">{text}</p>}
       {product?.active && (
         <TransitionLink href={`/product/${product.slug}`} className="chip mt-3">

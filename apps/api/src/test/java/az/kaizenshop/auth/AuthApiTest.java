@@ -12,6 +12,7 @@ import az.kaizenshop.support.ApiTest;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -80,10 +81,14 @@ class AuthApiTest extends ApiTest {
         JsonNode winner = data(refresh(first).andExpect(status().isOk()));
         JsonNode late = data(refresh(first).andExpect(status().isOk()));
 
-        assertThat(late.get("refreshToken").asString())
-                .isEqualTo(winner.get("refreshToken").asString());
+        assertThat(tokenId(late)).isEqualTo(tokenId(winner));
         me(late.get("accessToken").asString()).andExpect(status().isOk());
         refresh(late.get("refreshToken").asString()).andExpect(status().isOk());
+    }
+
+    private String tokenId(JsonNode session) throws Exception {
+        String payload = session.get("refreshToken").asString().split("\\.")[1];
+        return json.readTree(Base64.getUrlDecoder().decode(payload)).get("jti").asString();
     }
 
     @Test

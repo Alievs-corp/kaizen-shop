@@ -22,6 +22,8 @@ spring:
       password: ${REDIS_PASSWORD:}
   task:
     scheduling:
+      pool:
+        size: 4
       shutdown:
         await-termination: true
         await-termination-period: 20s
@@ -89,4 +91,8 @@ app:
     sender: ${BREVO_SMS_SENDER:}
     timeout: 15s
   broadcasts:
+    worker: true
+  orders:
+    reservation: 30m
+    max-unpaid: 3
     worker: true
