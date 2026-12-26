@@ -70,7 +70,7 @@ public class UserService {
     public Set<UUID> idsMatching(String query) {
         String digits = query.replaceAll("\\D", "");
         Specification<User> matching = (root, criteria, cb) -> {
-            Predicate name = cb.like(SearchText.folded(cb, root.get("name")), SearchText.contains(query));
+            Predicate name = SearchText.matches(cb, root.get("name"), query);
             return digits.length() < MIN_PHONE_DIGITS
                     ? name
                     : cb.or(name, cb.like(root.get("phone"), "%" + digits + "%"));

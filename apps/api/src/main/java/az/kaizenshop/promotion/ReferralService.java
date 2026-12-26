@@ -49,7 +49,7 @@ public class ReferralService {
         return new ReferralStatus(
                 codeOf(userId),
                 referrals.countByReferrerId(userId),
-                referrals.countByReferrerIdAndRewardedAtIsNotNull(userId),
+                referrals.countByReferrerIdAndRewardedAtIsNotNullAndReversedAtIsNull(userId),
                 referrals.findByRefereeId(userId).isPresent(),
                 rules.isActive() ? Money.of(rules.getReferrerBonus()) : Money.zero(),
                 rules.isActive() ? Money.of(rules.getRefereeBonus()) : Money.zero());
@@ -73,7 +73,8 @@ public class ReferralService {
         if (mutual) {
             throw ApiException.conflict("You invited this customer");
         }
-        if (referrals.insertIfAbsent(UUID.randomUUID(), referrerId, userId, Instant.now(clock)) == 0) {
+        String pair = Referral.pairOf(referrerId, userId);
+        if (referrals.insertIfAbsent(UUID.randomUUID(), referrerId, userId, pair, Instant.now(clock)) == 0) {
             throw ApiException.conflict("A referral code was already used");
         }
         return status(userId);
@@ -99,7 +100,10 @@ public class ReferralService {
     public void onPurchaseReversed(PurchaseReversed purchase) {
         referrals.findByRefereeId(purchase.userId())
                 .filter(referral -> purchase.orderId().equals(referral.getRewardedOrderId()))
+                .filter(referral -> referral.getReversedAt() == null)
                 .ifPresent(referral -> {
+                    referral.setReversedAt(Instant.now(clock));
+                    referrals.saveAndFlush(referral);
                     loyalty.takeBackReferral(referral.getRefereeId(), referral.getId());
                     loyalty.takeBackReferral(referral.getReferrerId(), referral.getId());
                 });

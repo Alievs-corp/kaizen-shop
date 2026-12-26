@@ -59,10 +59,9 @@ public class AdminCertificateService {
                 predicates.add(cb.equal(root.get("active"), active));
             }
             if (query != null && !query.isBlank()) {
-                String pattern = SearchText.contains(query);
                 predicates.add(cb.or(
-                        cb.like(SearchText.folded(cb, root.get("note")), pattern),
-                        cb.like(cb.lower(root.get("ending")), pattern)));
+                        SearchText.matches(cb, root.get("note"), query),
+                        SearchText.matches(cb, root.get("ending"), query)));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
