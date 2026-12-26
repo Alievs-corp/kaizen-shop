@@ -28,15 +28,29 @@ class BonusLedger {
 
     private final BonusAccountRepository accounts;
     private final BonusEntryRepository entries;
+    private final OrderOutcomeRepository outcomes;
     private final EntityManager entityManager;
     private final Clock clock;
 
     BonusLedger(
-            BonusAccountRepository accounts, BonusEntryRepository entries, EntityManager entityManager, Clock clock) {
+            BonusAccountRepository accounts,
+            BonusEntryRepository entries,
+            OrderOutcomeRepository outcomes,
+            EntityManager entityManager,
+            Clock clock) {
         this.accounts = accounts;
         this.entries = entries;
+        this.outcomes = outcomes;
         this.entityManager = entityManager;
         this.clock = clock;
+    }
+
+    void close(UUID orderId, OrderOutcome.Kind kind) {
+        outcomes.insertIfAbsent(UUID.randomUUID(), orderId, kind.name(), Instant.now(clock));
+        OrderOutcome.Kind closed = outcomes.findByOrderId(orderId).map(OrderOutcome::getKind).orElse(null);
+        if (closed != kind) {
+            throw ApiException.conflict("This order was already completed or released");
+        }
     }
 
     BonusAccount lock(UUID userId) {

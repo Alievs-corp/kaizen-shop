@@ -85,8 +85,8 @@ class ReferralTest extends PromotionTest {
     void aFreeOrderIsNotAFirstPurchase() throws Exception {
         User referrer = customer(1);
         User referee = customer(2);
-        accept(referee, codeOf(referrer));
-
+        loyalty.purchaseCompleted(referee.getId(), UUID.randomUUID(), BigDecimal.ZERO);
+        assertThat(accept(referee, codeOf(referrer))).isEqualTo(200);
         loyalty.purchaseCompleted(referee.getId(), UUID.randomUUID(), BigDecimal.ZERO);
         assertThat(balance(referrer)).isEqualTo("0.00");
         assertThat(balance(referee)).isEqualTo("0.00");
