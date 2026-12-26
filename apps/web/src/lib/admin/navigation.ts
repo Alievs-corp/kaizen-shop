@@ -12,22 +12,26 @@ import {
   Messages1,
   Note,
   NotificationBing,
+  Profile2User,
   Setting2,
   Star1,
   TaskSquare,
+  UserSquare,
   type Icon,
 } from "iconsax-reactjs";
 
+import type { Permission } from "@/lib/api/types";
+
 import { pendingModules, type PendingModule } from "./modules";
 
-export type NavItem = { title: string; href: string; icon: Icon };
+export type NavItem = { title: string; href: string; icon: Icon; access?: Permission | "ADMIN" };
 
 export type NavGroup = { label: string | null; items: NavItem[] };
 
 export type Crumb = { label: string; href?: string };
 
-function moduleItem({ slug, title, icon }: PendingModule): NavItem {
-  return { title, icon, href: `/admin/${slug}` };
+function moduleItem({ slug, title, icon }: PendingModule, access?: Permission): NavItem {
+  return { title, icon, href: `/admin/${slug}`, access };
 }
 
 export const navigation: NavGroup[] = [
@@ -35,53 +39,52 @@ export const navigation: NavGroup[] = [
   {
     label: "Kataloq",
     items: [
-      { title: "Məhsullar", href: "/admin/products", icon: Box1 },
-      { title: "Kateqoriyalar", href: "/admin/categories", icon: Category2 },
-      { title: "Anime kainatları", href: "/admin/franchises", icon: MagicStar },
+      { title: "Məhsullar", href: "/admin/products", icon: Box1, access: "CATALOG" },
+      { title: "Kateqoriyalar", href: "/admin/categories", icon: Category2, access: "CATALOG" },
+      { title: "Anime kainatları", href: "/admin/franchises", icon: MagicStar, access: "CATALOG" },
     ],
   },
   {
     label: "Satış",
     items: [
-      ...[
-        pendingModules.orders,
-        pendingModules.customers,
-        pendingModules.loyalty,
-        pendingModules.campaigns,
-      ].map(moduleItem),
-      { title: "Mystery Box", href: "/admin/mystery-box", icon: Box },
+      moduleItem(pendingModules.orders),
+      { title: "Müştərilər", href: "/admin/customers", icon: Profile2User, access: "CUSTOMERS" },
+      moduleItem(pendingModules.loyalty, "LOYALTY"),
+      moduleItem(pendingModules.campaigns, "LOYALTY"),
+      { title: "Mystery Box", href: "/admin/mystery-box", icon: Box, access: "MYSTERY_BOXES" },
     ],
   },
   {
     label: "İcma",
     items: [
-      { title: "İstək siyahısı", href: "/admin/wishlist", icon: Heart },
-      { title: "Rəylər", href: "/admin/reviews", icon: Star1 },
-      { title: "Tədbirlər", href: "/admin/events", icon: Calendar },
-      { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift },
-      { title: "Bonus tapşırıqları", href: "/admin/quests", icon: TaskSquare },
-      { title: "Xəbərlər", href: "/admin/news", icon: Note },
-      { title: "Bildirişlər", href: "/admin/notifications", icon: NotificationBing },
+      { title: "İstək siyahısı", href: "/admin/wishlist", icon: Heart, access: "WISHLIST" },
+      { title: "Rəylər", href: "/admin/reviews", icon: Star1, access: "REVIEWS" },
+      { title: "Tədbirlər", href: "/admin/events", icon: Calendar, access: "ACTIVITY" },
+      { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift, access: "ACTIVITY" },
+      { title: "Bonus tapşırıqları", href: "/admin/quests", icon: TaskSquare, access: "ACTIVITY" },
+      { title: "Xəbərlər", href: "/admin/news", icon: Note, access: "ACTIVITY" },
+      { title: "Bildirişlər", href: "/admin/notifications", icon: NotificationBing, access: "BROADCASTS" },
     ],
   },
   {
     label: "Dəstək",
     items: [
-      { title: "Yazışmalar", href: "/admin/support", icon: Messages1 },
-      { title: "Suallar", href: "/admin/faq", icon: MessageQuestion },
+      { title: "Yazışmalar", href: "/admin/support", icon: Messages1, access: "SUPPORT" },
+      { title: "Suallar", href: "/admin/faq", icon: MessageQuestion, access: "SUPPORT" },
     ],
   },
   {
     label: "Mağaza",
     items: [
       moduleItem(pendingModules.sellers),
-      { title: "Filiallar", href: "/admin/branches", icon: Building },
+      { title: "Filiallar", href: "/admin/branches", icon: Building, access: "BRANCHES" },
     ],
   },
   {
     label: "Sistem",
     items: [
-      ...[pendingModules.analytics, pendingModules.staff].map(moduleItem),
+      moduleItem(pendingModules.analytics),
+      { title: "Əməkdaşlar", href: "/admin/staff", icon: UserSquare, access: "ADMIN" },
       { title: "Parametrlər", href: "/admin/settings", icon: Setting2 },
     ],
   },
@@ -103,6 +106,7 @@ export function findNavItem(pathname: string): { item: NavItem; group: string | 
 const detailLabels: Record<string, string> = {
   "/admin/support": "Yazışma",
   "/admin/notifications": "Bildiriş",
+  "/admin/customers": "Müştəri",
 };
 
 export function crumbsFor(pathname: string): Crumb[] {

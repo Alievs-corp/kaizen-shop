@@ -2,10 +2,8 @@ import {
   Chart2,
   DiscountShape,
   Medal,
-  Profile2User,
   Shop,
   ShoppingBag,
-  UserSquare,
   type Icon,
 } from "iconsax-reactjs";
 
@@ -27,12 +25,6 @@ export const pendingModules = {
       "Çatdırılma və filialdan götürmə",
       "Ödəniş vəziyyəti və geri qaytarmalar",
     ],
-  },
-  customers: {
-    slug: "customers",
-    title: "Müştərilər",
-    icon: Profile2User,
-    manages: ["Müştəri profilləri və ünvanları", "Sifariş tarixçəsi", "Bonus balansı və səviyyə"],
   },
   loyalty: {
     slug: "loyalty",
@@ -67,12 +59,6 @@ export const pendingModules = {
       "İstək siyahısı hesabatı",
       "Hesabatların ixracı",
     ],
-  },
-  staff: {
-    slug: "staff",
-    title: "Əməkdaşlar",
-    icon: UserSquare,
-    manages: ["Əməkdaş hesabları", "Rollar və icazələr", "Dəyişiklik jurnalı"],
   },
 } satisfies Record<string, PendingModule>;
 

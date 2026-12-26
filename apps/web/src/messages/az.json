@@ -156,13 +156,94 @@
     "failed": "Yadda saxlamaq alınmadı. Yenidən yoxla.",
     "full": "Siyahıda ən çox 100 məhsul ola bilər. Əvvəl birini sil."
   },
-  "soon": {
-    "badge": "Tezliklə",
-    "back": "Kataloqa keç",
-    "account": {
-      "title": "Profil",
-      "text": "Telefon nömrəsi ilə giriş, sifarişlər, bonus balansı və rütbən burada olacaq."
-    }
+  "account": {
+    "title": "Profil",
+    "text": "Məlumatların, ünvanların və seçdiklərin bir yerdə.",
+    "profileText": "Adın, SMS dilin və hesabına girilən cihazlar.",
+    "addressesText": "Sifarişlərin hara çatdırılacağını buradan idarə et.",
+    "sections": "Profil bölmələri",
+    "pages": {
+      "overview": "Ümumi",
+      "profile": "Məlumatlarım",
+      "addresses": "Ünvanlar"
+    },
+    "signedOut": "Profilini görmək üçün telefon nömrənlə daxil ol.",
+    "signIn": "Daxil ol",
+    "signOut": "Çıxış",
+    "addName": "Adını əlavə et",
+    "wait": "Bir an",
+    "loading": "Yüklənir",
+    "save": "Yadda saxla",
+    "saved": "Yadda saxlanıldı.",
+    "cancel": "Ləğv et",
+    "failed": "Alınmadı. Bir az sonra yenidən yoxla.",
+    "loadFailed": "Ünvanları yükləmək alınmadı.",
+    "retry": "Yenidən yoxla",
+    "favouritesCount": "{count} məhsul saxlamısan",
+    "entries": {
+      "favourites": "Seçilmişlər",
+      "favouritesText": "Bəyəndiyin məhsullar",
+      "boxes": "Qutularım",
+      "boxesText": "Aldığın Mystery Box-lar",
+      "activity": "Mənim iştirakım",
+      "activityText": "Tədbirlər və çəkilişlər",
+      "notifications": "Bildirişlər",
+      "notificationsText": "Xəbərlər və seçimlərin"
+    },
+    "bonusBalance": "{amount} bonus",
+    "nextRank": "{rank} rütbəsinə çatmaq üçün daha {amount} xərclə.",
+    "bonusFailed": "Bonus balansını yükləmək alınmadı.",
+    "soon": "Tezliklə",
+    "upcoming": {
+      "bonus": "Bonus və rütbə",
+      "bonusText": "Bonus balansın və rütbən bonus sistemi açılanda burada görünəcək.",
+      "bonusAction": "Bildirişləri seç",
+      "orders": "Sifarişlər",
+      "ordersText": "Onlayn sifariş açılanda sifarişlərin və statusları burada olacaq.",
+      "ordersAction": "Kataloqa keç",
+      "promos": "Promo tarixçəsi",
+      "promosText": "İşlətdiyin promo kodlar və endirimlər burada toplanacaq.",
+      "promosAction": "Tədbirlərə bax"
+    },
+    "name": "Ad",
+    "phone": "Telefon nömrəsi",
+    "phoneHint": "Hesaba bu nömrə ilə girilir, onu burada dəyişmək olmur.",
+    "smsLanguage": "SMS və bildirişlərin dili",
+    "languages": {
+      "az": "Azərbaycanca",
+      "ru": "Rusca",
+      "en": "İngiliscə"
+    },
+    "devices": "Cihazlar",
+    "devicesText": "Hesabına bu cihazlardan daxil olunub. Tanımadığın varsa, onu çıxar.",
+    "unknownDevice": "Naməlum cihaz",
+    "thisDevice": "Bu cihaz",
+    "lastUsed": "Son giriş: {date}",
+    "closeDeviceNamed": "Bu cihazdan çıx: {device}",
+    "signOutEverywhere": "Bütün cihazlardan çıx",
+    "address": {
+      "label": "Ünvanın adı",
+      "recipientName": "Alıcının adı",
+      "phone": "Alıcının telefonu",
+      "city": "Şəhər",
+      "line": "Küçə, bina, mənzil",
+      "note": "Kuryer üçün qeyd"
+    },
+    "optional": "vacib deyil",
+    "missing": "Bu sahəni doldur.",
+    "phoneInvalid": "Nömrəni +994 50 123 45 67 kimi yaz.",
+    "newAddress": "Yeni ünvan",
+    "editAddress": "Ünvanı dəyiş",
+    "addAddress": "Ünvan əlavə et",
+    "addressesEmpty": "Hələ ünvan əlavə etməmisən.",
+    "addressesFull": "Ən çox 10 ünvan saxlamaq olar. Yenisi üçün birini sil.",
+    "makeDefault": "Əsas ünvan olsun",
+    "default": "Əsas",
+    "edit": "Dəyiş",
+    "editNamed": "Ünvanı dəyiş: {name}",
+    "remove": "Sil",
+    "removeNamed": "Ünvanı sil: {name}",
+    "removeQuestion": "Bu ünvan silinsin?"
   },
   "signIn": {
     "title": "Daxil ol",
@@ -175,6 +256,7 @@
     "wait": "Bir an",
     "changePhone": "Nömrəni dəyiş",
     "resend": "Kodu yenidən göndər",
+    "resendIn": "Yenidən göndər: {seconds} san",
     "resent": "Kod yenidən göndərildi.",
     "close": "Bağla",
     "phoneInvalid": "Nömrəni +994 50 123 45 67 kimi yaz.",
@@ -385,10 +467,11 @@
     "emptyText": "Aldığın qutular burada görünəcək.",
     "toBoxes": "Qutulara bax",
     "signedOut": "Qutularını görmək üçün daxil ol",
-    "signedOutText": "Mağazada telefon nömrəsi ilə giriş tezliklə açılacaq.",
+    "signedOutText": "Kodu SMS ilə göndərəcəyik, şifrə lazım deyil.",
     "loading": "Qutuların yüklənir",
     "error": "Qutuların yüklənmədi. Bir az sonra yenidən yoxla.",
-    "retry": "Yenidən yoxla"
+    "retry": "Yenidən yoxla",
+    "signIn": "Daxil ol"
   },
   "support": {
     "title": "Dəstək",

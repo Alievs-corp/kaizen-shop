@@ -34,7 +34,8 @@ class AdminStaffApiTest extends ApiTest {
             Permission.SUPPORT, "/admin/support/conversations",
             Permission.BROADCASTS, "/admin/broadcasts",
             Permission.LOYALTY, "/admin/loyalty/accounts",
-            Permission.BRANCHES, "/admin/branches");
+            Permission.BRANCHES, "/admin/branches",
+            Permission.CUSTOMERS, "/admin/customers");
 
     private UUID admin;
     private String adminToken;

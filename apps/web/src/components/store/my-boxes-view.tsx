@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BoxPicture } from "@/components/store/box-picture";
 import { BoxReveal } from "@/components/store/box-reveal";
 import { useOpenedBoxes } from "@/components/store/opened-boxes-store";
+import { askToSignIn } from "@/components/store/session-store";
 import { TransitionLink } from "@/components/store/transition-link";
 import type { ApiEnvelope, OwnMysteryBox, Page } from "@/lib/api/types";
 import { formatDay } from "@/lib/dates";
@@ -151,7 +152,9 @@ export function MyBoxesView() {
   if (state.status === "signedOut") {
     return (
       <Notice title={t("signedOut")} text={t("signedOutText")}>
-        {toBoxes}
+        <button type="button" onClick={() => askToSignIn(() => load(0))} className="btn btn-sun">
+          {t("signIn")}
+        </button>
       </Notice>
     );
   }

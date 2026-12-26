@@ -9,18 +9,26 @@ type State = { user: User | null | undefined; afterSignIn: (() => void) | null }
 
 const unknown: State = { user: undefined, afterSignIn: null };
 const listeners = new Set<() => void>();
+const personListeners = new Set<() => void>();
 
 let state = unknown;
 let loading = false;
 
 function change(next: Partial<State>) {
+  const before = state.user;
   state = { ...state, ...next };
+  if (before !== undefined && before?.id !== state.user?.id) for (const listener of personListeners) listener();
   for (const listener of listeners) listener();
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+export function onPersonChange(listener: () => void) {
+  personListeners.add(listener);
+  return () => personListeners.delete(listener);
 }
 
 async function load() {
@@ -55,6 +63,15 @@ export function useSignInRequest() {
 
 export function askToSignIn(afterSignIn: () => void) {
   change({ user: null, afterSignIn });
+}
+
+export function updateUser(user: User) {
+  change({ user });
+}
+
+export async function signOut() {
+  await request<null>("/api/session", { method: "DELETE" });
+  endSession();
 }
 
 export function endSession() {

@@ -9,5 +9,6 @@ public enum Permission {
     SUPPORT,
     BROADCASTS,
     BRANCHES,
-    LOYALTY
+    LOYALTY,
+    CUSTOMERS
 }

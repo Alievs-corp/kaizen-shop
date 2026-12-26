@@ -156,13 +156,94 @@
     "failed": "That was not saved. Try again.",
     "full": "The list holds up to 100 products. Remove one first."
   },
-  "soon": {
-    "badge": "Coming soon",
-    "back": "Browse the catalogue",
-    "account": {
-      "title": "Profile",
-      "text": "Phone sign-in, your orders, bonus balance and rank will live here."
-    }
+  "account": {
+    "title": "Profile",
+    "text": "Your details, addresses and saved things in one place.",
+    "profileText": "Your name, SMS language and the devices signed in to your account.",
+    "addressesText": "Manage where your orders will be delivered.",
+    "sections": "Profile sections",
+    "pages": {
+      "overview": "Overview",
+      "profile": "My details",
+      "addresses": "Addresses"
+    },
+    "signedOut": "Sign in with your phone number to see your profile.",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "addName": "Add your name",
+    "wait": "One moment",
+    "loading": "Loading",
+    "save": "Save",
+    "saved": "Saved.",
+    "cancel": "Cancel",
+    "failed": "That did not work. Try again a bit later.",
+    "loadFailed": "Your addresses did not load.",
+    "retry": "Try again",
+    "favouritesCount": "{count, plural, one {# product saved} other {# products saved}}",
+    "entries": {
+      "favourites": "Favourites",
+      "favouritesText": "Products you liked",
+      "boxes": "My boxes",
+      "boxesText": "Mystery Boxes you bought",
+      "activity": "My activity",
+      "activityText": "Events and giveaways",
+      "notifications": "Notifications",
+      "notificationsText": "News and your choices"
+    },
+    "bonusBalance": "{amount} bonus",
+    "nextRank": "Spend {amount} more to reach {rank}.",
+    "bonusFailed": "Your bonus balance could not be loaded.",
+    "soon": "Coming soon",
+    "upcoming": {
+      "bonus": "Bonus and rank",
+      "bonusText": "Your bonus balance and rank will show here once the bonus programme opens.",
+      "bonusAction": "Choose notifications",
+      "orders": "Orders",
+      "ordersText": "Your orders and their status will be here once online ordering opens.",
+      "ordersAction": "Browse the catalogue",
+      "promos": "Promo history",
+      "promosText": "Promo codes and discounts you use will be collected here.",
+      "promosAction": "See the events"
+    },
+    "name": "Name",
+    "phone": "Phone number",
+    "phoneHint": "You sign in with this number, so it cannot be changed here.",
+    "smsLanguage": "Language of SMS and notifications",
+    "languages": {
+      "az": "Azerbaijani",
+      "ru": "Russian",
+      "en": "English"
+    },
+    "devices": "Devices",
+    "devicesText": "These devices are signed in to your account. Sign out any you do not recognise.",
+    "unknownDevice": "Unknown device",
+    "thisDevice": "This device",
+    "lastUsed": "Last used: {date}",
+    "closeDeviceNamed": "Sign out on: {device}",
+    "signOutEverywhere": "Sign out on every device",
+    "address": {
+      "label": "Address name",
+      "recipientName": "Recipient name",
+      "phone": "Recipient phone",
+      "city": "City",
+      "line": "Street, building, flat",
+      "note": "Note for the courier"
+    },
+    "optional": "optional",
+    "missing": "Fill in this field.",
+    "phoneInvalid": "Enter the number like +994 50 123 45 67.",
+    "newAddress": "New address",
+    "editAddress": "Edit the address",
+    "addAddress": "Add an address",
+    "addressesEmpty": "You have not added an address yet.",
+    "addressesFull": "You can keep up to 10 addresses. Remove one to add another.",
+    "makeDefault": "Make this the main address",
+    "default": "Main",
+    "edit": "Edit",
+    "editNamed": "Edit the address: {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove the address: {name}",
+    "removeQuestion": "Remove this address?"
   },
   "signIn": {
     "title": "Sign in",
@@ -175,6 +256,7 @@
     "wait": "One moment",
     "changePhone": "Change number",
     "resend": "Send the code again",
+    "resendIn": "Send again in {seconds} s",
     "resent": "The code was sent again.",
     "close": "Close",
     "phoneInvalid": "Enter the number like +994 50 123 45 67.",
@@ -385,10 +467,11 @@
     "emptyText": "Boxes you buy will show up here.",
     "toBoxes": "See the boxes",
     "signedOut": "Sign in to see your boxes",
-    "signedOutText": "Phone sign-in for the store will open soon.",
+    "signedOutText": "We will text you a code, no password needed.",
     "loading": "Loading your boxes",
     "error": "Your boxes did not load. Try again in a moment.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "signIn": "Sign in"
   },
   "support": {
     "title": "Support",

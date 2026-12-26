@@ -51,6 +51,8 @@ export const adminApi = createApi({
     "ConversationMessage",
     "Faq",
     "Broadcast",
+    "Staff",
+    "Customer",
   ],
   endpoints: () => ({}),
 });

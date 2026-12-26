@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { askToSignIn } from "@/components/store/session-store";
+import { askToSignIn, onPersonChange } from "@/components/store/session-store";
 import type { ProductRequest, User, Vote } from "@/lib/api/types";
 import { request, statusOf } from "@/lib/backend";
 import { createVoteStore } from "@/lib/votes";
@@ -38,6 +38,8 @@ const votes = createVoteStore(
     report({ id, key: status === 404 ? "voteClosed" : "voteFailed" });
   },
 );
+
+onPersonChange(() => votes.forget());
 
 export function vote(item: ProductRequest, wanted: boolean, user: User | null | undefined) {
   report(null);

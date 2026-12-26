@@ -182,6 +182,8 @@ class AdminPermissionTest extends ApiTest {
                 post("/admin/broadcasts/" + categoryId + "/send"),
                 post("/admin/broadcasts/" + categoryId + "/cancel"),
                 post("/admin/broadcasts/" + categoryId + "/retry"),
+                get("/admin/customers"),
+                get("/admin/customers/" + categoryId),
                 get("/admin/staff"),
                 get("/admin/staff/" + categoryId),
                 body(post("/admin/staff"), Map.of("phone", "+994501112233", "name", "Leyla", "role", "ADMIN")),
