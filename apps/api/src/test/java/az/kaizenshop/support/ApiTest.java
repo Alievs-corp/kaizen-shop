@@ -60,6 +60,8 @@ public abstract class ApiTest {
             "giveaway_draws",
             "giveaway_entries",
             "giveaways",
+            "quest_submissions",
+            "quests",
             "news_posts",
             "notifications",
             "mystery_box_sale_items",

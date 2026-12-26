@@ -14,6 +14,7 @@ import {
   NotificationBing,
   Setting2,
   Star1,
+  TaskSquare,
   type Icon,
 } from "iconsax-reactjs";
 
@@ -58,6 +59,7 @@ export const navigation: NavGroup[] = [
       { title: "Rəylər", href: "/admin/reviews", icon: Star1 },
       { title: "Tədbirlər", href: "/admin/events", icon: Calendar },
       { title: "Çəkilişlər", href: "/admin/giveaways", icon: Gift },
+      { title: "Bonus tapşırıqları", href: "/admin/quests", icon: TaskSquare },
       { title: "Xəbərlər", href: "/admin/news", icon: Note },
       { title: "Bildirişlər", href: "/admin/notifications", icon: NotificationBing },
     ],

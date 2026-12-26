@@ -82,11 +82,17 @@ Activity. Reads are public and texts come in the requested language; everything 
 | `GET /activity/giveaways/{slug}/entry` | signed in. `{ entered, answer, result }`, `result` is `PENDING`, `WON` or `LOST`, null without an entry |
 | `POST /activity/giveaways/{slug}/entry` | signed in. Body `{ answer }`, required for a contest. `409` for a second entry or when entries are closed |
 | `GET /me/giveaway-entries` | signed in. Page of `{ id, giveaway: Giveaway, answer, result, createdAt }` |
+| `GET /activity/quests` | page of `Quest`: open ones that end soonest first, then upcoming, full and closed ones |
+| `GET /activity/quests/{slug}` | `{ quest: Quest, description }` |
+| `GET`, `POST /activity/quests/{slug}/submission` | signed in. `{ status, answer, reward, reason, submittedAt }`, all null before the first answer. `POST` takes `{ answer }`. `status` is `PENDING`, `APPROVED` or `REJECTED`; only a rejected answer can be sent again. `409` when the quest is not `OPEN` |
+| `GET /me/quest-submissions` | signed in. Page of `{ id, quest: Quest, available, submission }`, newest first. `available` is false when the team has hidden the quest, so it has no page |
 | `GET /activity/news`, `GET /activity/news/{slug}` | page of `{ id, slug, title, summary, accent, imageUrl, publishedAt }`, newest first; one post is `{ post, body }` |
 
 `Event`: `{ id, slug, kind, title, summary, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, remaining, registration }`. `kind` is `MEETUP`, `FESTIVAL` or `SCREENING`; `capacity` and `remaining` are null without a limit; `registration` is `OPEN`, `FULL`, `CLOSED` or `CANCELLED`.
 
 `Giveaway`: `{ id, slug, kind, title, prize, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, phase }`. `kind` is `GIVEAWAY` or `CONTEST`; `phase` is `UPCOMING`, `OPEN`, `CLOSED` or `DRAWN`.
+
+`Quest`: `{ id, slug, title, reward, accent, imageUrl, opensAt, closesAt, maxWinners, remaining, phase }`. `maxWinners` and `remaining` are null without a limit; `phase` is `UPCOMING`, `OPEN`, `FULL` or `CLOSED`.
 
 `Quote`: `{ lines: [{ variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, discount, campaign, availableQuantity, stockStatus }], subtotal, campaignDiscount, promo: { code, discount, problem }, bonuses: { balance, available, used }, certificate: { ending, balance, used, problem }, total, earns, currency }`. `lineTotal` and `subtotal` are before discounts, `total` is what is left to pay, `earns` is the bonus for the order. `promo` and `certificate` are null when no code was sent, `bonuses` is null for a guest. A refused code does not fail the quote: `problem` is `UNKNOWN`, `NOT_STARTED`, `EXPIRED`, `USED_UP`, `ALREADY_USED`, `BELOW_MINIMUM`, `NOTHING_TO_DISCOUNT` or `EMPTY`. Requests with a code are rate limited.
 
@@ -95,7 +101,7 @@ Bonuses and offers (signed in):
 | Method and path | Data |
 |---|---|
 | `GET /me/bonuses` | `{ active, balance, spentTotal, rank, earnPercent, nextRank, toNextRank }`, `rank` is `KOHAI`, `SENPAI`, `SENSEI` or `SHOGUN` |
-| `GET /me/bonuses/entries` | page of `{ id, kind, amount, balanceAfter, reference, createdAt }`, newest first. `kind` is `PURCHASE`, `PURCHASE_REFUND`, `SPEND`, `SPEND_RETURN`, `REFERRAL`, `REFERRAL_RETURN` or `ADJUSTMENT` |
+| `GET /me/bonuses/entries` | page of `{ id, kind, amount, balanceAfter, reference, createdAt }`, newest first. `kind` is `PURCHASE`, `PURCHASE_REFUND`, `SPEND`, `SPEND_RETURN`, `REFERRAL`, `REFERRAL_RETURN`, `QUEST`, `QUEST_RETURN` or `ADJUSTMENT` |
 | `GET /me/offers` | `[{ code, discountType, discountValue, maxDiscount, minTotal, withCampaigns, endsAt }]`, promo codes made for this customer that still work |
 | `GET`, `POST /me/referral` | `{ code, invited, rewarded, invitedBySomeone, referrerBonus, refereeBonus }`. `POST` takes `{ code }` of the friend who invited the customer. `409` after the first purchase or a second code |
 
@@ -236,6 +242,9 @@ Admin (`STAFF` or `ADMIN`):
 | `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
 | `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
 | `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
+| `GET`, `POST /admin/activity/quests`, `PUT`, `DELETE /admin/activity/quests/{id}` | `{ id, slug, title, description, accent, imageUrl, reward, opensAt, closesAt, maxWinners, approvedCount, pendingCount, active, revision, updatedAt }`. Changes are for `ADMIN` only. `PUT` needs the `revision` that was read and answers `409` when somebody has saved the quest since. Deleting answers `409` once there are answers |
+| `GET /admin/activity/quests/{id}/submissions` | page of `{ id, name, phone, answer, reward, status, revision, reason, reviewerName, reviewedAt, submittedAt }`, oldest first. Query: `q`, `status`, `sort` (`submitted`, `status`, `reward`), `page`, `size` |
+| `PATCH /admin/activity/quests/{id}/submissions/{submissionId}/status` | body `{ status, revision, reason }`, a reason is required for `REJECTED`. `409` when the answer has changed since it was read, the rewards are taken, the programme is off or the answer is the reviewer's own |
 | `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
 
 | `GET`, `POST /admin/faq`, `PUT`, `DELETE /admin/faq/{id}` | `{ id, question, answer, keywords, sortOrder, active, updatedAt }`, question and answer in three languages |
@@ -283,6 +292,8 @@ Broadcast rules:
 
 `Participant`: `{ id, name, phone, answer, won, createdAt }`.
 
+Quest rules: staff decide whether an answer completes the quest. Approving writes one `QUEST` entry to the bonus ledger, with the reward the quest had when the answer was sent. Rejecting an approved answer takes the bonus back with a `QUEST_RETURN` entry, even when it is spent already, and frees its place in the limit. Every decision and every new answer raises `revision`, so two reviewers cannot act on the same version. All decisions go to the audit log.
+
 A giveaway draw is random and can be repeated by anyone who has the record: for every entry take the SHA-256 of `seed:entryId` in hexadecimal, sort ascending, and the first `winnerCount` entries win. `entriesDigest` is the SHA-256 of all entry ids, sorted and joined with line feeds, so a missing or added entry shows. The seed is created at the moment of the draw. In a contest staff choose the winners and there is no seed. Both are drawn once, stored in `giveaway_draws` and written to the audit log.
 
 Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `price`; SKUs are unique and generated from the slug when empty; when there are several variants each has an `az` name; an `ACTIVE` product has at least one active variant. Errors name the field, for example `variants[1].sku`.
@@ -315,7 +326,7 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 
-- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways, quests and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches, contact and support, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy

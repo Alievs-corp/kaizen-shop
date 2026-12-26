@@ -6,7 +6,7 @@ export type EventKind = "MEETUP" | "FESTIVAL" | "SCREENING";
 
 export type GiveawayKind = "GIVEAWAY" | "CONTEST";
 
-type Look = { slug: string; accent: Accent; imageUrl: string | null; active: boolean };
+export type Look = { slug: string; accent: Accent; imageUrl: string | null; active: boolean };
 
 type EventFacts = Look & {
   kind: EventKind;
@@ -50,6 +50,45 @@ export type GiveawayPayload = GiveawayFacts & {
   title: LocalizedInput;
   prize: LocalizedInput;
   rules: LocalizedInput;
+};
+
+export type SubmissionStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+type QuestFacts = Look & { reward: string; opensAt: string; closesAt: string; maxWinners: number | null };
+
+export type AdminQuest = QuestFacts & {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  approvedCount: number;
+  pendingCount: number;
+  revision: number;
+  updatedAt: string;
+};
+
+export type QuestPayload = QuestFacts & { title: LocalizedInput; description: LocalizedInput; revision?: number };
+
+export type AdminSubmission = {
+  id: string;
+  name: string | null;
+  phone: string | null;
+  answer: string;
+  reward: string;
+  status: SubmissionStatus;
+  revision: number;
+  reason: string | null;
+  reviewerName: string | null;
+  reviewedAt: string | null;
+  submittedAt: string;
+};
+
+export type SubmissionListArgs = {
+  questId: string;
+  q: string;
+  status: SubmissionStatus | "";
+  sort: { id: string; desc: boolean } | null;
+  page: number;
+  size: number;
 };
 
 export type AdminNews = Look & {

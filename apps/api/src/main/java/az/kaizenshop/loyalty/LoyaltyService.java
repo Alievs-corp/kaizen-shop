@@ -208,6 +208,29 @@ public class LoyaltyService {
         }
     }
 
+    @Transactional
+    public void awardQuest(UUID userId, UUID submissionId, UUID awardId, BigDecimal amount) {
+        requirePositive(amount);
+        if (!rules().isActive()) {
+            throw ApiException.conflict("The bonus programme is switched off");
+        }
+        BonusAccount account = ledger.lock(userId);
+        ledger.post(account, Posting.of(BonusKind.QUEST, amount, submissionId, questKey(awardId)));
+    }
+
+    @Transactional
+    public void takeBackQuest(UUID awardId) {
+        BonusEntry awarded = entries.findByKey(questKey(awardId))
+                .orElseThrow(() -> ApiException.notFound("Quest reward not found"));
+        BonusAccount account = ledger.lock(awarded.getUserId());
+        String key = "quest-return:" + awardId;
+        if (!entries.existsByKey(key)) {
+            ledger.post(
+                    account,
+                    Posting.of(BonusKind.QUEST_RETURN, awarded.getAmount().negate(), awarded.getReference(), key));
+        }
+    }
+
     private BonusAccount accountOf(UUID userId) {
         return accounts.findByUserId(userId).orElseGet(BonusAccount::new);
     }
@@ -234,6 +257,10 @@ public class LoyaltyService {
 
     private static String returnKey(UUID orderId) {
         return "spend-return:" + orderId;
+    }
+
+    private static String questKey(UUID awardId) {
+        return "quest:" + awardId;
     }
 
     private static String purchaseKey(UUID orderId) {
