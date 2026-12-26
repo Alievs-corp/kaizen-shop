@@ -1,0 +1,112 @@
+package az.kaizenshop.promotion;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import az.kaizenshop.security.Role;
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+class GiftCertificateTest extends PromotionTest {
+
+    @Autowired
+    private GiftCertificateService certificates;
+
+    @Test
+    void theCodeIsShownOnceAndOnlyItsHashIsKept() throws Exception {
+        String code = certificate("50");
+        assertThat(code).matches("([A-Z2-9]{4}-){3}[A-Z2-9]{4}");
+
+        mvc.perform(as(Role.STAFF, get(CERTIFICATES)))
+                .andExpect(jsonPath("$.data.content[0].ending").value(code.substring(15)))
+                .andExpect(jsonPath("$.data.content[0].balance").value("50.00"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString(code))));
+        assertThat(jdbc.queryForObject(
+                        "select after_json from audit_logs where action = 'CERTIFICATE_ISSUE'", String.class))
+                .doesNotContain(code)
+                .doesNotContain(code.replace("-", ""));
+        assertThat(jdbc.queryForObject("select code_hash from gift_certificates", String.class))
+                .hasSize(64);
+    }
+
+    @Test
+    void theSameRequestIssuesOneCertificate() throws Exception {
+        Map<String, Object> request = Map.of("requestId", UUID.randomUUID(), "amount", "50");
+        List<Integer> results = together(Collections.nCopies(
+                5,
+                () -> mvc.perform(as(Role.ADMIN, body(post(CERTIFICATES), request)))
+                        .andReturn()
+                        .getResponse()
+                        .getStatus()));
+        assertThat(Collections.frequency(results, 201)).isEqualTo(1);
+        assertThat(Collections.frequency(results, 409)).isEqualTo(4);
+        assertThat(count("gift_certificates")).isEqualTo(1);
+        mvc.perform(as(Role.STAFF, body(post(CERTIFICATES), request))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void theBalanceIsSpentInPartsAndNeverTwice() throws Exception {
+        String code = certificate("50");
+        UUID user = customer(1).getId();
+
+        List<Integer> results =
+                together(Collections.nCopies(8, () -> redeem(user, UUID.randomUUID(), code, "20")));
+
+        assertThat(Collections.frequency(results, 200)).isEqualTo(2);
+        assertThat(certificates.check(code.toLowerCase(Locale.ROOT), BigDecimal.TEN))
+                .isEqualTo(new CertificateOutcome(
+                        code.substring(15), new BigDecimal("10.00"), new BigDecimal("10.00"), null));
+        assertThat(redeem(user, UUID.randomUUID(), code, "10")).isEqualTo(200);
+        assertThat(certificates.check(code, BigDecimal.TEN).problem()).isEqualTo(OfferProblem.EMPTY);
+    }
+
+    @Test
+    void aFailedOrderReturnsTheMoneyOnce() throws Exception {
+        String code = certificate("50");
+        UUID user = customer(1).getId();
+        UUID order = UUID.randomUUID();
+        assertThat(redeem(user, order, code, "20")).isEqualTo(200);
+        assertThat(redeem(user, order, code, "20")).isEqualTo(200);
+        assertThat(redeem(user, order, code, "30")).isEqualTo(409);
+
+        together(Collections.nCopies(5, () -> statusOf(() -> certificates.release(order))));
+
+        assertThat(certificates.check(code, BigDecimal.TEN).balance()).isEqualByComparingTo("50");
+        assertThat(redeem(user, order, code, "20")).isEqualTo(409);
+        String id = jdbc.queryForObject("select id from gift_certificates", UUID.class).toString();
+        mvc.perform(as(Role.STAFF, get(CERTIFICATES + "/" + id + "/entries")))
+                .andExpect(jsonPath("$.data.length()").value(3))
+                .andExpect(jsonPath("$.data[1].amount").value("-20.00"))
+                .andExpect(jsonPath("$.data[2].balanceAfter").value("50.00"));
+    }
+
+    @Test
+    void switchedOffAndExpiredCertificatesDoNotPay() throws Exception {
+        String code = certificate("50");
+        UUID id = jdbc.queryForObject("select id from gift_certificates", UUID.class);
+        data(as(Role.ADMIN, body(patch(CERTIFICATES + "/" + id + "/status"), Map.of("active", false))), 200);
+        assertThat(certificates.check(code, BigDecimal.TEN).problem()).isEqualTo(OfferProblem.UNKNOWN);
+        data(as(Role.ADMIN, body(patch(CERTIFICATES + "/" + id + "/status"), Map.of("active", true))), 200);
+        shift("gift_certificates", "expires_at", id, -1);
+        assertThat(certificates.check(code, BigDecimal.TEN).problem()).isEqualTo(OfferProblem.EXPIRED);
+        assertThat(redeem(customer(1).getId(), UUID.randomUUID(), code, "10")).isEqualTo(409);
+        assertThat(certificates.check("AAAA-AAAA-AAAA-AAAA", BigDecimal.TEN).problem())
+                .isEqualTo(OfferProblem.UNKNOWN);
+    }
+
+    private int redeem(UUID user, UUID order, String code, String amount) {
+        return statusOf(() -> certificates.redeem(user, order, code, new BigDecimal(amount)));
+    }
+}

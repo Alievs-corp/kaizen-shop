@@ -1,0 +1,501 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-campaigns
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: campaigns
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_campaigns
+              - column:
+                  name: name_az
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_ru
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: discount_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: discount_value
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scope
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: starts_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ends_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: campaigns
+            indexName: idx_campaigns_active_ends_at
+            columns:
+              - column:
+                  name: active
+              - column:
+                  name: ends_at
+      rollback:
+        - dropTable:
+            tableName: campaigns
+  - changeSet:
+      id: 013-campaign-targets
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: campaign_targets
+            columns:
+              - column:
+                  name: campaign_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_campaign_targets
+                    foreignKeyName: fk_campaign_targets_campaign
+                    references: campaigns(id)
+              - column:
+                  name: target_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_campaign_targets
+      rollback:
+        - dropTable:
+            tableName: campaign_targets
+  - changeSet:
+      id: 013-promo-codes
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: promo_codes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_promo_codes
+              - column:
+                  name: code
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_promo_codes_code
+              - column:
+                  name: note
+                  type: varchar(160)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_promo_codes_user
+                    references: users(id)
+              - column:
+                  name: discount_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: discount_value
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_discount
+                  type: decimal(12,2)
+              - column:
+                  name: min_total
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: with_campaigns
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: starts_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ends_at
+                  type: timestamp with time zone
+              - column:
+                  name: max_uses
+                  type: int
+              - column:
+                  name: max_uses_per_user
+                  type: int
+              - column:
+                  name: used_count
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: promo_codes
+            indexName: idx_promo_codes_user_id
+            columns:
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: promo_codes
+  - changeSet:
+      id: 013-promo-redemptions
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: promo_redemptions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_promo_redemptions
+              - column:
+                  name: code_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_promo_redemptions_code
+                    references: promo_codes(id)
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_promo_redemptions_user
+                    references: users(id)
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_promo_redemptions_order_id
+              - column:
+                  name: discount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: released_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: promo_redemptions
+            indexName: idx_promo_redemptions_code_id_user_id
+            columns:
+              - column:
+                  name: code_id
+              - column:
+                  name: user_id
+      rollback:
+        - dropTable:
+            tableName: promo_redemptions
+  - changeSet:
+      id: 013-gift-certificates
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: gift_certificates
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_gift_certificates
+              - column:
+                  name: code_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_gift_certificates_code_hash
+              - column:
+                  name: ending
+                  type: varchar(4)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: timestamp with time zone
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: varchar(300)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: gift_certificates
+  - changeSet:
+      id: 013-gift-certificate-entries
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: gift_certificate_entries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_gift_certificate_entries
+              - column:
+                  name: certificate_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_gift_certificate_entries_certificate
+                    references: gift_certificates(id)
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance_after
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_gift_certificate_entries_user
+                    references: users(id)
+              - column:
+                  name: order_id
+                  type: uuid
+              - column:
+                  name: entry_key
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_gift_certificate_entries_entry_key
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: gift_certificate_entries
+            indexName: idx_gift_certificate_entries_certificate_id_created_at
+            columns:
+              - column:
+                  name: certificate_id
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: gift_certificate_entries
+  - changeSet:
+      id: 013-referral-codes
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: referral_codes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_referral_codes
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_referral_codes_user_id
+                    foreignKeyName: fk_referral_codes_user
+                    references: users(id)
+              - column:
+                  name: code
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_referral_codes_code
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: referral_codes
+  - changeSet:
+      id: 013-referrals
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: referrals
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_referrals
+              - column:
+                  name: referrer_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_referrals_referrer
+                    references: users(id)
+              - column:
+                  name: referee_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_referrals_referee_id
+                    foreignKeyName: fk_referrals_referee
+                    references: users(id)
+              - column:
+                  name: rewarded_order_id
+                  type: uuid
+              - column:
+                  name: rewarded_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: referrals
+            indexName: idx_referrals_referrer_id
+            columns:
+              - column:
+                  name: referrer_id
+      rollback:
+        - dropTable:
+            tableName: referrals
