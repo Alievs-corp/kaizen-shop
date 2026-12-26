@@ -29,4 +29,6 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     List<User> findActiveStaffWith(@Param("permission") Permission permission);
 
     long countByRole(Role role);
+
+    boolean existsByRoleAndStatus(Role role, UserStatus status);
 }

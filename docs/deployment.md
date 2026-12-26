@@ -19,7 +19,7 @@ Coolify builds both images on the server, so give it at least 4 GB of RAM with 4
 | Variable | Set by | Notes |
 |---|---|---|
 | `SITE_URL` | you | `https://<domain>` with no trailing slash. It is built into the web image, so redeploy after changing it |
-| `ADMIN_PHONE` | you | Phone of the first administrator, `+994XXXXXXXXX` |
+| `ADMIN_PHONE` | you | Phone of the first administrator, `+994XXXXXXXXX`. Used at startup only while there is no active administrator |
 | `ADMIN_NAME` | you, optional | Defaults to `Administrator` |
 | `S3_ENDPOINT`, `S3_REGION` | you | Address and region of the S3-compatible bucket. Leave the endpoint empty for AWS |
 | `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | you | The key needs only `PutObject` on this bucket |
