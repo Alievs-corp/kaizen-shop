@@ -1,6 +1,7 @@
 package az.kaizenshop.activity;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,5 +22,11 @@ public interface QuestRepository extends JpaRepository<Quest, UUID> {
 
     List<Quest> findAllByOrderByClosesAtDescSlugAsc();
 
-    Page<Quest> findByActiveTrue(Pageable pageable);
+    @Query(
+            value = "select q from Quest q where q.active = true order by "
+                    + "case when q.closesAt <= :now then 3 when q.opensAt > :now then 1 "
+                    + "when q.maxWinners is not null and q.approvedCount >= q.maxWinners then 2 else 0 end, "
+                    + "case when q.closesAt > :now then q.closesAt end asc, q.closesAt desc, q.id",
+            countQuery = "select count(q) from Quest q where q.active = true")
+    Page<Quest> findVisible(@Param("now") Instant now, Pageable pageable);
 }

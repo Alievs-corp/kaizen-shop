@@ -64,6 +64,6 @@ public final class QuestDtos {
         }
     }
 
-    public record OwnSubmission(UUID id, QuestCard quest, SubmissionView submission) {
+    public record OwnSubmission(UUID id, QuestCard quest, boolean available, SubmissionView submission) {
     }
 }

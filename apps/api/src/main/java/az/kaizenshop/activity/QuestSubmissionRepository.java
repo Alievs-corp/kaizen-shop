@@ -26,7 +26,7 @@ public interface QuestSubmissionRepository
     long countByQuestIdAndStatus(UUID questId, SubmissionStatus status);
 
     @EntityGraph(attributePaths = "quest")
-    Page<QuestSubmission> findByUserIdAndQuestActiveTrue(UUID userId, Pageable pageable);
+    Page<QuestSubmission> findByUserId(UUID userId, Pageable pageable);
 
     @Query("select new az.kaizenshop.activity.QuestSubmissionRepository$QuestCount(s.quest.id, count(s)) "
             + "from QuestSubmission s where s.status = :status group by s.quest.id")

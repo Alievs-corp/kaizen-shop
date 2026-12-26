@@ -475,10 +475,20 @@ databaseChangeLog:
                     foreignKeyName: fk_referrals_referee
                     references: users(id)
               - column:
+                  name: pair
+                  type: varchar(73)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_referrals_pair
+              - column:
                   name: rewarded_order_id
                   type: uuid
               - column:
                   name: rewarded_at
+                  type: timestamp with time zone
+              - column:
+                  name: reversed_at
                   type: timestamp with time zone
               - column:
                   name: created_at

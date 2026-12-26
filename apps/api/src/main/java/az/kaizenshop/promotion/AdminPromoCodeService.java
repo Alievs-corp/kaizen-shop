@@ -60,10 +60,9 @@ public class AdminPromoCodeService {
                 predicates.add(personal ? cb.isNotNull(root.get("userId")) : cb.isNull(root.get("userId")));
             }
             if (query != null && !query.isBlank()) {
-                String pattern = SearchText.contains(query);
                 predicates.add(cb.or(
-                        cb.like(SearchText.folded(cb, root.get("code")), pattern),
-                        cb.like(SearchText.folded(cb, root.get("note")), pattern)));
+                        SearchText.matches(cb, root.get("code"), query),
+                        SearchText.matches(cb, root.get("note"), query)));
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };

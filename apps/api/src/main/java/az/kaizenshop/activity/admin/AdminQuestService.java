@@ -53,11 +53,18 @@ public class AdminQuestService {
     @Transactional
     public AdminQuest update(UUID id, AdminQuestRequest request) {
         Quest quest = lock(id);
+        if (request.revision() == null) {
+            throw ApiException.invalid("revision", "Required");
+        }
+        if (request.revision() != quest.getRevision()) {
+            throw ApiException.conflict("This quest has changed, read it again");
+        }
         AdminQuest before = row(quest);
         if (request.maxWinners() != null && request.maxWinners() < quest.getApprovedCount()) {
             throw ApiException.invalid("maxWinners", "Must not be below the number rewarded");
         }
         apply(quest, request);
+        quest.setRevision(quest.getRevision() + 1);
         quests.flush();
         AdminQuest after = row(quest);
         audit.record("QUEST_UPDATE", ENTITY, id, before, after);

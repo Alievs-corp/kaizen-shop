@@ -21,9 +21,21 @@ public class Referral extends BaseEntity {
     @Column(name = "referee_id", nullable = false, updatable = false, unique = true)
     private UUID refereeId;
 
+    @Column(nullable = false, updatable = false, unique = true, length = 73)
+    private String pair;
+
     @Column(name = "rewarded_order_id")
     private UUID rewardedOrderId;
 
     @Column(name = "rewarded_at")
     private Instant rewardedAt;
+
+    @Column(name = "reversed_at")
+    private Instant reversedAt;
+
+    public static String pairOf(UUID first, UUID second) {
+        String one = first.toString();
+        String other = second.toString();
+        return one.compareTo(other) < 0 ? one + ":" + other : other + ":" + one;
+    }
 }

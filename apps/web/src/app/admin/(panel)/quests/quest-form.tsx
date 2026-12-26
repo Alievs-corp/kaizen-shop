@@ -52,6 +52,7 @@ export function QuestForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [revision, setRevision] = useState(quest?.revision);
   const [createRecord] = useCreateQuestMutation();
   const [updateRecord] = useUpdateQuestMutation();
   const [deleteRecord] = useDeleteQuestMutation();
@@ -65,7 +66,8 @@ export function QuestForm({
       const body = questPayload(values);
       try {
         if (quest) {
-          const saved = await updateRecord({ id: quest.id, body }).unwrap();
+          const saved = await updateRecord({ id: quest.id, body: { ...body, revision } }).unwrap();
+          setRevision(saved.revision);
           form.reset(questValues(saved));
           toast.success("Dəyişikliklər yadda saxlanıldı.");
         } else {
@@ -101,49 +103,52 @@ export function QuestForm({
       {quest ? <SubmissionsSection quest={quest} /> : null}
       <form id="quest-form" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormAlert message={formError} />
-        <fieldset disabled={!canManage} className="min-w-0">
-          <div className="grid items-start gap-4 lg:grid-cols-3">
-            <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-              <FormSection title="Əsas məlumat">
-                <LocalizedFields
-                  control={form.control}
-                  fields={textFields}
-                  errors={errors}
-                  locale={locale}
-                  onLocaleChange={setLocale}
-                />
+        <div className="grid items-start gap-4 lg:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+            <FormSection title="Əsas məlumat">
+              <LocalizedFields
+                control={form.control}
+                fields={textFields}
+                errors={errors}
+                locale={locale}
+                onLocaleChange={setLocale}
+                disabled={!canManage}
+              />
+              <fieldset disabled={!canManage} className="min-w-0">
                 <SlugInput control={form.control} />
-              </FormSection>
-              <FormSection title="Bonus və vaxt">
-                <p className="text-xs text-muted-foreground">Bütün vaxtlar Bakı vaxtı ilədir.</p>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <TextField
-                    control={form.control}
-                    name="reward"
-                    label="Bonus"
-                    hint="1 bonus 1 AZN-dir. Dəyişiklik artıq göndərilmiş cavablara təsir etmir."
-                    required
-                    inputMode="decimal"
-                  />
-                  <TextField
-                    control={form.control}
-                    name="maxWinners"
-                    label="Neçə müştəri bonus ala bilər"
-                    hint="Boş buraxsanız, limit yoxdur."
-                    inputMode="numeric"
-                  />
-                  <DateTimeField control={form.control} name="opensAt" label="Başlayır" />
-                  <DateTimeField control={form.control} name="closesAt" label="Bitir" />
-                </div>
-              </FormSection>
-            </div>
+              </fieldset>
+            </FormSection>
+            <FormSection title="Bonus və vaxt">
+              <p className="text-xs text-muted-foreground">Bütün vaxtlar Bakı vaxtı ilədir.</p>
+              <fieldset disabled={!canManage} className="grid min-w-0 gap-4 sm:grid-cols-2">
+                <TextField
+                  control={form.control}
+                  name="reward"
+                  label="Bonus"
+                  hint="1 bonus 1 AZN-dir. Dəyişiklik artıq göndərilmiş cavablara təsir etmir."
+                  required
+                  inputMode="decimal"
+                />
+                <TextField
+                  control={form.control}
+                  name="maxWinners"
+                  label="Neçə müştəri bonus ala bilər"
+                  hint="Boş buraxsanız, limit yoxdur."
+                  inputMode="numeric"
+                />
+                <DateTimeField control={form.control} name="opensAt" label="Başlayır" />
+                <DateTimeField control={form.control} name="closesAt" label="Bitir" />
+              </fieldset>
+            </FormSection>
+          </div>
+          <fieldset disabled={!canManage} className="min-w-0">
             <LookSection
               control={form.control}
               activeHint="Söndürülsə, tapşırıq saytda görünmür."
               onUploading={setUploading}
             />
-          </div>
-        </fieldset>
+          </fieldset>
+        </div>
       </form>
       {deleting && quest ? (
         <DeleteRecordDialog

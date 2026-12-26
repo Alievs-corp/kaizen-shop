@@ -34,7 +34,8 @@ public final class AdminQuestDtos {
             @NotNull Instant opensAt,
             @NotNull Instant closesAt,
             @Min(1) @Max(100_000) Integer maxWinners,
-            @NotNull Boolean active) {
+            @NotNull Boolean active,
+            Integer revision) {
     }
 
     public record AdminQuest(
@@ -51,6 +52,7 @@ public final class AdminQuestDtos {
             int approvedCount,
             long pendingCount,
             boolean active,
+            int revision,
             Instant updatedAt) {
 
         static AdminQuest from(Quest quest, long pendingCount) {
@@ -68,6 +70,7 @@ public final class AdminQuestDtos {
                     quest.getApprovedCount(),
                     pendingCount,
                     quest.isActive(),
+                    quest.getRevision(),
                     quest.getUpdatedAt());
         }
     }

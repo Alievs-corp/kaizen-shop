@@ -22,7 +22,10 @@ export function showSaveError<Values extends FieldValues>(
     }
   }
   const entries = Object.entries(error.fields);
-  if (entries.length === 0) return describeError(error);
+  if (entries.length === 0) {
+    const translated = translateServerMessage(error.message);
+    return error.status === 409 && translated !== error.message ? translated : describeError(error);
+  }
   const unmapped: string[] = [];
   for (const [key, message] of entries) {
     const path = fieldPath(key);

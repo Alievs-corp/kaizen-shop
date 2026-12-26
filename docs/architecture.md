@@ -82,10 +82,10 @@ Activity. Reads are public and texts come in the requested language; everything 
 | `GET /activity/giveaways/{slug}/entry` | signed in. `{ entered, answer, result }`, `result` is `PENDING`, `WON` or `LOST`, null without an entry |
 | `POST /activity/giveaways/{slug}/entry` | signed in. Body `{ answer }`, required for a contest. `409` for a second entry or when entries are closed |
 | `GET /me/giveaway-entries` | signed in. Page of `{ id, giveaway: Giveaway, answer, result, createdAt }` |
-| `GET /activity/quests` | page of `Quest`, latest closing first |
+| `GET /activity/quests` | page of `Quest`: open ones that end soonest first, then upcoming, full and closed ones |
 | `GET /activity/quests/{slug}` | `{ quest: Quest, description }` |
 | `GET`, `POST /activity/quests/{slug}/submission` | signed in. `{ status, answer, reward, reason, submittedAt }`, all null before the first answer. `POST` takes `{ answer }`. `status` is `PENDING`, `APPROVED` or `REJECTED`; only a rejected answer can be sent again. `409` when the quest is not `OPEN` |
-| `GET /me/quest-submissions` | signed in. Page of `{ id, quest: Quest, submission }`, newest first |
+| `GET /me/quest-submissions` | signed in. Page of `{ id, quest: Quest, available, submission }`, newest first. `available` is false when the team has hidden the quest, so it has no page |
 | `GET /activity/news`, `GET /activity/news/{slug}` | page of `{ id, slug, title, summary, accent, imageUrl, publishedAt }`, newest first; one post is `{ post, body }` |
 
 `Event`: `{ id, slug, kind, title, summary, place, accent, imageUrl, startsAt, endsAt, registrationClosesAt, capacity, remaining, registration }`. `kind` is `MEETUP`, `FESTIVAL` or `SCREENING`; `capacity` and `remaining` are null without a limit; `registration` is `OPEN`, `FULL`, `CLOSED` or `CANCELLED`.
@@ -240,7 +240,7 @@ Admin (`STAFF` or `ADMIN`):
 | `GET`, `POST /admin/activity/giveaways`, `PUT`, `DELETE /admin/activity/giveaways/{id}` | `{ id, slug, kind, title, prize, rules, accent, imageUrl, opensAt, closesAt, drawnAt, winnerCount, entryCount, active, updatedAt }`. Changing answers `409` after the draw, deleting answers `409` while it has entries |
 | `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
 | `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
-| `GET`, `POST /admin/activity/quests`, `PUT`, `DELETE /admin/activity/quests/{id}` | `{ id, slug, title, description, accent, imageUrl, reward, opensAt, closesAt, maxWinners, approvedCount, pendingCount, active, updatedAt }`. Changes are for `ADMIN` only. Deleting answers `409` once there are answers |
+| `GET`, `POST /admin/activity/quests`, `PUT`, `DELETE /admin/activity/quests/{id}` | `{ id, slug, title, description, accent, imageUrl, reward, opensAt, closesAt, maxWinners, approvedCount, pendingCount, active, revision, updatedAt }`. Changes are for `ADMIN` only. `PUT` needs the `revision` that was read and answers `409` when somebody has saved the quest since. Deleting answers `409` once there are answers |
 | `GET /admin/activity/quests/{id}/submissions` | page of `{ id, name, phone, answer, reward, status, revision, reason, reviewerName, reviewedAt, submittedAt }`, oldest first. Query: `q`, `status`, `sort` (`submitted`, `status`, `reward`), `page`, `size` |
 | `PATCH /admin/activity/quests/{id}/submissions/{submissionId}/status` | body `{ status, revision, reason }`, a reason is required for `REJECTED`. `409` when the answer has changed since it was read, the rewards are taken, the programme is off or the answer is the reviewer's own |
 | `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
@@ -324,7 +324,7 @@ The browser never holds a token. Next.js route handlers under `/api/session` cal
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, Mystery Boxes, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 
-- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
+- `/sitemap.xml` lists the home page, catalogue, wishlist, activity with its events, giveaways, quests and news, categories and anime universes that have products, products, branches and contact, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy
 - The catalogue address without search, sorting and stock is the canonical one. Search results, the cart and the account are not indexed
 
 - `/sitemap.xml` lists the home page, catalogue, categories and anime universes that have products, products, branches, contact and support, in all three languages. It answers `500` when the API is down, so a search engine keeps the previous copy

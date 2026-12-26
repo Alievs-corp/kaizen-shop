@@ -56,6 +56,9 @@ public class Quest extends BaseEntity {
     private int approvedCount;
 
     @Column(nullable = false)
+    private int revision;
+
+    @Column(nullable = false)
     private boolean active;
 
     public boolean full() {

@@ -126,6 +126,10 @@ class PromoCodeTest extends PromotionTest {
                 .andExpect(jsonPath("$.data.content[0].code").value("SPRING-1"))
                 .andExpect(jsonPath("$.data.content[0].customer.phone").value(owner.getPhone()));
         create(CODES, with(code("AUTUMN", "PERCENT", "10"), "note", "Leaves"));
+        mvc.perform(as(Role.STAFF, get(CODES).param("q", "Spring-1")))
+                .andExpect(jsonPath("$.data.totalElements").value(1));
+        mvc.perform(as(Role.STAFF, get(CODES).param("q", "%")))
+                .andExpect(jsonPath("$.data.totalElements").value(0));
         mvc.perform(as(Role.STAFF, get(CODES).param("q", "leaves")))
                 .andExpect(jsonPath("$.data.totalElements").value(1))
                 .andExpect(jsonPath("$.data.content[0].code").value("AUTUMN"));
@@ -152,7 +156,7 @@ class PromoCodeTest extends PromotionTest {
         String audited = jdbc.queryForObject(
                 "select after_json from audit_logs where action = 'PROMO_CODE_CREATE' and entity_id = ?",
                 String.class,
-                id.toString());
+                id);
         assertThat(audited).contains(owner.getId().toString()).doesNotContain(owner.getPhone());
         UUID unused = id(create(CODES, code("UNUSED", "PERCENT", "5")));
         mvc.perform(as(Role.ADMIN, delete(CODES + "/" + unused))).andExpect(status().isOk());
