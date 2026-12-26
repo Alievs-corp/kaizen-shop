@@ -7,9 +7,10 @@ import { z } from "zod";
 import { FormAlert, FormField, useZodForm } from "@/components/admin/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCountdown } from "@/hooks/use-countdown";
 import { isStaffRole, loginErrorMessage, roleLabels } from "@/lib/admin/auth";
 import { callSession } from "@/lib/admin/session-client";
-import type { User } from "@/lib/api/types";
+import type { CodeRequest, User } from "@/lib/api/types";
 import { normalizePhone } from "@/lib/phone";
 
 const phoneSchema = z.object({
@@ -21,7 +22,7 @@ const codeSchema = z.object({
 });
 
 function requestCode(phone: string) {
-  return callSession<null>("/api/session/otp", "POST", { phone });
+  return callSession<CodeRequest>("/api/session/otp", "POST", { phone });
 }
 
 function PhoneStep({
@@ -31,7 +32,7 @@ function PhoneStep({
 }: {
   initialPhone: string;
   notice: string | null;
-  onSent: (phone: string) => void;
+  onSent: (phone: string, resendAfter: number) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
   const form = useZodForm(phoneSchema, { defaultValues: { phone: initialPhone } });
@@ -41,7 +42,7 @@ function PhoneStep({
     if (!phone) return;
     setError(null);
     const result = await requestCode(phone);
-    if (result.ok) onSent(phone);
+    if (result.ok) onSent(phone, result.data?.resendAfterSeconds ?? 0);
     else setError(loginErrorMessage("phone", result.status));
   });
 
@@ -76,11 +77,15 @@ function PhoneStep({
 function CodeStep({
   phone,
   next,
+  resendIn,
+  onResent,
   onBack,
   onRejected,
 }: {
   phone: string;
   next: string;
+  resendIn: number;
+  onResent: (resendAfter: number) => void;
   onBack: () => void;
   onRejected: (notice: string) => void;
 }) {
@@ -113,8 +118,12 @@ function CodeStep({
     setError(null);
     const result = await requestCode(phone);
     setResending(false);
-    if (result.ok) toast.success("Kod yenidən göndərildi.");
-    else setError(loginErrorMessage("phone", result.status));
+    if (!result.ok) {
+      setError(loginErrorMessage("phone", result.status));
+      return;
+    }
+    onResent(result.data?.resendAfterSeconds ?? 0);
+    toast.success("Kod yenidən göndərildi.");
   }
 
   return (
@@ -148,8 +157,8 @@ function CodeStep({
         <Button variant="link" className="px-0" disabled={busy} onClick={onBack}>
           Nömrəni dəyiş
         </Button>
-        <Button variant="link" className="px-0" disabled={busy || resending} onClick={resend}>
-          Kodu yenidən göndər
+        <Button variant="link" className="px-0" disabled={busy || resending || resendIn > 0} onClick={resend}>
+          {resendIn > 0 ? `Yenidən göndər: ${resendIn} san` : "Kodu yenidən göndər"}
         </Button>
       </div>
     </form>
@@ -159,6 +168,7 @@ function CodeStep({
 export function LoginForm({ next, signedInPhone }: { next: string; signedInPhone: string | null }) {
   const [phone, setPhone] = useState("");
   const [codeSent, setCodeSent] = useState(false);
+  const { left: resendIn, start: startCountdown } = useCountdown();
   const [notice, setNotice] = useState<string | null>(
     signedInPhone
       ? `Hazırda ${signedInPhone} nömrəli hesabla daxil olmusunuz. Bu hesabın admin panelinə icazəsi yoxdur. Əməkdaş nömrəsi ilə daxil olun.`
@@ -170,6 +180,8 @@ export function LoginForm({ next, signedInPhone }: { next: string; signedInPhone
       <CodeStep
         phone={phone}
         next={next}
+        resendIn={resendIn}
+        onResent={startCountdown}
         onBack={() => setCodeSent(false)}
         onRejected={(message) => {
           setNotice(message);
@@ -183,7 +195,8 @@ export function LoginForm({ next, signedInPhone }: { next: string; signedInPhone
     <PhoneStep
       initialPhone={phone}
       notice={notice}
-      onSent={(sent) => {
+      onSent={(sent, resendAfter) => {
+        startCountdown(resendAfter);
         setPhone(sent);
         setNotice(null);
         setCodeSent(true);

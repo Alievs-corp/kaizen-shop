@@ -6,7 +6,6 @@ import az.kaizenshop.auth.SessionService;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.ColumnSort;
 import az.kaizenshop.common.PageResponse;
-import az.kaizenshop.common.SearchText;
 import az.kaizenshop.security.Permission;
 import az.kaizenshop.security.Role;
 import az.kaizenshop.user.AdminStaffDtos.StaffCreate;
@@ -158,12 +157,7 @@ public class AdminStaffService {
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
             }
-            if (query != null && !query.isBlank()) {
-                Predicate name = cb.like(SearchText.folded(cb, root.get("name")), SearchText.contains(query));
-                String digits = query.replaceAll("\\D", "");
-                predicates.add(
-                        digits.isEmpty() ? name : cb.or(name, cb.like(root.get("phone"), "%" + digits + "%")));
-            }
+            UserSearch.nameOrPhone(root, cb, query).ifPresent(predicates::add);
             return cb.and(predicates.toArray(Predicate[]::new));
         };
     }

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { MyBoxesView } from "@/components/store/my-boxes-view";
 import { PageHero } from "@/components/store/page-hero";
+import { SignInDialog } from "@/components/store/sign-in-dialog";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account/mystery-boxes">): Promise<Metadata> {
   const { locale } = await params;
@@ -20,6 +21,7 @@ export default async function MyBoxesPage({ params }: PageProps<"/[locale]/accou
       <div className="wrap py-8 sm:py-12">
         <MyBoxesView />
       </div>
+      <SignInDialog />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { accountStatusLabels, type AccountStatus } from "@/lib/admin/accounts";
 import { broadcastStatusLabels, type BroadcastStatus } from "@/lib/admin/broadcasts";
 import { conversationStatusLabels, type ConversationStatus } from "@/lib/admin/support";
 import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
@@ -23,6 +24,10 @@ const broadcastVariants = { DRAFT: "neutral", SENDING: "warning", SENT: "success
 
 export function BroadcastStatusBadge({ status }: { status: BroadcastStatus }) {
   return <Badge variant={broadcastVariants[status]}>{broadcastStatusLabels[status]}</Badge>;
+}
+
+export function AccountStatusBadge({ status }: { status: AccountStatus }) {
+  return <Badge variant={status === "ACTIVE" ? "success" : "danger"}>{accountStatusLabels[status]}</Badge>;
 }
 
 export function VisibilityBadge({ active }: { active: boolean }) {

@@ -116,7 +116,48 @@ export type CartQuote = { lines: CartLine[]; subtotal: string; total: string; cu
 
 export type Role = "CUSTOMER" | "SELLER" | "STAFF" | "ADMIN";
 
-export type User = { id: string; phone: string; name: string | null; role: Role; locale: string };
+export type Permission =
+  | "CATALOG"
+  | "MYSTERY_BOXES"
+  | "WISHLIST"
+  | "REVIEWS"
+  | "ACTIVITY"
+  | "SUPPORT"
+  | "BROADCASTS"
+  | "BRANCHES"
+  | "CUSTOMERS";
+
+export type User = {
+  id: string;
+  phone: string;
+  name: string | null;
+  role: Role;
+  locale: string;
+  permissions: Permission[];
+};
+
+export type AddressInput = {
+  label: string | null;
+  recipientName: string;
+  phone: string;
+  city: string;
+  line: string;
+  note: string | null;
+  isDefault: boolean;
+};
+
+export type Address = AddressInput & { id: string };
+
+export type AccountSession = {
+  id: string;
+  userAgent: string | null;
+  ip: string | null;
+  current: boolean;
+  createdAt: string;
+  lastUsedAt: string;
+};
+
+export type CodeRequest = { resendAfterSeconds: number };
 
 export type AuthResponse = {
   accessToken: string;

@@ -6,8 +6,9 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { syncFavourites } from "@/components/store/favourites-store";
 import { cancelSignIn, completeSignIn, useSignInRequest } from "@/components/store/session-store";
+import { useCountdown } from "@/hooks/use-countdown";
 import { useRouter } from "@/i18n/navigation";
-import type { User } from "@/lib/api/types";
+import type { CodeRequest, User } from "@/lib/api/types";
 import { request, statusOf } from "@/lib/backend";
 import { normalizePhone } from "@/lib/phone";
 
@@ -27,6 +28,8 @@ function SignIn() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [lastSentTo, setLastSentTo] = useState<string | null>(null);
+  const { left: resendIn, start: startCountdown } = useCountdown();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [resent, setResent] = useState(false);
@@ -34,7 +37,9 @@ function SignIn() {
 
   useEffect(() => {
     const node = dialog.current;
-    if (node && !node.open) node.showModal();
+    if (!node || node.open) return;
+    node.showModal();
+    node.querySelector("input")?.focus();
   }, []);
 
   async function run(rejected: Problem, task: () => Promise<void>) {
@@ -51,7 +56,13 @@ function SignIn() {
   }
 
   async function sendCode(to: string) {
-    await request<null>("/api/session/otp", { method: "POST", body: { phone: to }, locale });
+    const { resendAfterSeconds } = await request<CodeRequest>("/api/session/otp", {
+      method: "POST",
+      body: { phone: to },
+      locale,
+    });
+    startCountdown(resendAfterSeconds);
+    setLastSentTo(to);
     setSentTo(to);
   }
 
@@ -61,6 +72,10 @@ function SignIn() {
     if (sentTo === null) {
       const to = normalizePhone(phone);
       if (!to) return setProblem("phoneInvalid");
+      if (to === lastSentTo && resendIn > 0) {
+        setProblem(null);
+        return setSentTo(to);
+      }
       return void run("phoneInvalid", () => sendCode(to));
     }
     if (!/^\d{4,8}$/.test(code.trim())) return setProblem("codeInvalid");
@@ -96,7 +111,7 @@ function SignIn() {
       ref={dialog}
       aria-labelledby={`${id}-title`}
       onClose={cancelSignIn}
-      className="cel m-auto w-[min(100%-2rem,27rem)] bg-paper p-6 text-ink backdrop:bg-veil"
+      className="rise cel m-auto w-[min(100%-2rem,27rem)] bg-paper p-6 text-ink backdrop:bg-veil max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
     >
       <form onSubmit={submit} noValidate className="space-y-4">
         <div className="flex items-start justify-between gap-4">
@@ -160,10 +175,10 @@ function SignIn() {
                 await sendCode(sentTo);
                 setResent(true);
               })}
-              disabled={busy}
-              className="min-h-11 cursor-pointer underline"
+              disabled={busy || resendIn > 0}
+              className="min-h-11 cursor-pointer underline disabled:cursor-not-allowed disabled:text-ink-soft disabled:no-underline"
             >
-              {t("resend")}
+              {resendIn > 0 ? t("resendIn", { seconds: resendIn }) : t("resend")}
             </button>
             <p role="status" className="w-full text-ink-soft">
               {resent && t("resent")}

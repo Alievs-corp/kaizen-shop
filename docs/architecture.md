@@ -198,12 +198,15 @@ Admin (`ADMIN`, or `STAFF` with the permission):
 | `SUPPORT` | conversations, FAQ, being assigned a conversation |
 | `BROADCASTS` | broadcasts |
 | `BRANCHES` | branches |
+| `CUSTOMERS` | reading customer profiles and addresses |
 
 The dashboard and reading the settings are open to all staff. Changing the settings and managing staff are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
 
 | Method and path | Data |
 |---|---|
 | `GET /admin/dashboard` | `{ productCount, activeProductCount, outOfStockCount, lowStockCount, categoryCount, franchiseCount, customerCount }` |
+| `GET /admin/customers` | page of `{ id, phone, name, status, locale, createdAt }`, customers only, newest first. Query: `q`, `status`, `sort` (`name`, `phone`, `status`, `created`), `page`, `size` |
+| `GET /admin/customers/{id}` | `{ id, phone, name, status, locale, createdAt, addresses: [Address] }` |
 | `GET /admin/staff` | page of `StaffMember`. Query: `q`, `role`, `status`, `sort` (`name`, `phone`, `role`, `status`, `created`), `page`, `size` |
 | `POST /admin/staff` | body `{ phone, name, role, permissions }`, `role` is `STAFF` or `ADMIN`. Promotes the customer with that phone or creates an account. `409` for a staff, seller or blocked account |
 | `GET`, `PUT`, `DELETE /admin/staff/{id}` | body `{ name, role, status, permissions }`. `BLOCKED` also closes every session. `DELETE` turns the account into a customer. `409` for your own account |

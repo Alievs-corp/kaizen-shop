@@ -1,34 +1,27 @@
 import type { Metadata } from "next";
-import { Box1, Heart, Ticket } from "iconsax-reactjs";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { ComingSoon } from "@/components/store/coming-soon";
-import { TransitionLink } from "@/components/store/transition-link";
+import { AccountOverview } from "@/components/store/account-overview";
+import { PageHero } from "@/components/store/page-hero";
+import { SignInDialog } from "@/components/store/sign-in-dialog";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/account">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "soon.account" });
+  const t = await getTranslations({ locale, namespace: "account" });
   return { title: t("title"), robots: { index: false } };
 }
 
 export default async function AccountPage({ params }: PageProps<"/[locale]/account">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations();
+  const t = await getTranslations("account");
   return (
-    <ComingSoon page="account" accent="cobalt" kana="マイページ">
-      <TransitionLink href="/favourites" className="btn btn-sun mt-8 mr-4" transitionLabel="お気に入り">
-        <Heart size={20} />
-        {t("nav.favourites")}
-      </TransitionLink>
-      <TransitionLink href="/account/mystery-boxes" className="btn btn-sun mt-8 mr-4" transitionLabel="マイボックス">
-        <Box1 size={20} />
-        {t("mysteryBox.mine")}
-      </TransitionLink>
-      <TransitionLink href="/account/activity" className="btn btn-sun mt-8 mr-4" transitionLabel="マイページ">
-        <Ticket size={20} />
-        {t("myActivity.title")}
-      </TransitionLink>
-    </ComingSoon>
+    <>
+      <PageHero title={t("title")} text={t("text")} kana="マイページ" accent="cobalt" />
+      <div className="wrap py-8 sm:py-12">
+        <AccountOverview />
+      </div>
+      <SignInDialog />
+    </>
   );
 }

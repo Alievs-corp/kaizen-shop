@@ -12,7 +12,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { findNavItem, navigation, type NavItem } from "@/lib/admin/navigation";
+import { navigationFor } from "@/lib/admin/access";
+import { findNavItem, type NavItem } from "@/lib/admin/navigation";
+import type { User } from "@/lib/api/types";
 
 import { Brand } from "./brand";
 
@@ -31,7 +33,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
-export function AppSidebar() {
+export function AppSidebar({ user }: { user: User }) {
   const activeHref = findNavItem(usePathname())?.item.href;
   const { setOpenMobile } = useSidebar();
 
@@ -48,7 +50,7 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        {navigation.map((group) => (
+        {navigationFor(user).map((group) => (
           <SidebarGroup key={group.label ?? "home"} label={group.label}>
             {group.items.map((item) => (
               <NavLink key={item.href} item={item} active={item.href === activeHref} />

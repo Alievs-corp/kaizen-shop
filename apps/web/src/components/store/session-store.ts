@@ -57,6 +57,15 @@ export function askToSignIn(afterSignIn: () => void) {
   change({ user: null, afterSignIn });
 }
 
+export function updateUser(user: User) {
+  change({ user });
+}
+
+export async function signOut() {
+  await request<null>("/api/session", { method: "DELETE" });
+  endSession();
+}
+
 export function endSession() {
   change({ user: null });
 }
