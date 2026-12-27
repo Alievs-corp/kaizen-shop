@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findPendingModule, pendingModules } from "./modules";
-import { crumbsFor, navigation } from "./navigation";
+import { crumbsFor, findNavItem } from "./navigation";
 
 describe("crumbsFor", () => {
   it("builds the trail of a list and of its detail pages", () => {
@@ -13,18 +12,10 @@ describe("crumbsFor", () => {
     ]);
     expect(crumbsFor("/admin/categories/42").at(-1)).toEqual({ label: "Redaktə" });
   });
-});
 
-describe("pending modules", () => {
-  it("are all reachable from the sidebar", () => {
-    const hrefs = navigation.flatMap((group) => group.items.map((item) => item.href));
-    for (const slug of Object.keys(pendingModules)) expect(hrefs).toContain(`/admin/${slug}`);
-  });
-
-  it("match only their own address", () => {
-    expect(findPendingModule(["sellers"])?.title).toBe("Satıcılar");
-    expect(findPendingModule(["sellers", "42"])).toBeNull();
-    expect(findPendingModule(["toString"])).toBeNull();
-    expect(findPendingModule([])).toBeNull();
+  it("tells the seller area from the list of sellers", () => {
+    expect(findNavItem("/admin/sellers/42")?.item.href).toBe("/admin/sellers");
+    expect(findNavItem("/admin/seller/products/42")?.item.href).toBe("/admin/seller/products");
+    expect(crumbsFor("/admin/seller/orders").at(-1)).toEqual({ label: "Sifarişlər", href: "/admin/seller/orders" });
   });
 });

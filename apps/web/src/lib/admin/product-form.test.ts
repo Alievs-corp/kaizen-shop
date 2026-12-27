@@ -10,6 +10,7 @@ const product: AdminProduct = {
   description: { az: "", ru: "", en: "" },
   categoryId: "c1",
   franchiseId: null,
+  seller: { id: "s1", name: "Otaku Art" },
   status: "ACTIVE",
   isNew: false,
   images: ["/demo/a.webp"],
@@ -51,6 +52,15 @@ describe("product form", () => {
     expect(variants[0]).toMatchObject({ id: "v1", price: "1049.90", compareAtPrice: null, stock: 3, previousStock: 3 });
   });
 
+  it("mentions the seller only when it was changed", () => {
+    const values = productValues(product);
+    expect(productPayload(values)).not.toHaveProperty("sellerId");
+    expect(productPayload({ ...values, sellerId: "s2" }).sellerId).toBe("s2");
+    expect(productPayload({ ...values, sellerId: "" }).sellerId).toBeNull();
+    expect(productPayload(productValues({ ...product, seller: null }))).not.toHaveProperty("sellerId");
+    expect(productPayload(productValues(null))).not.toHaveProperty("sellerId");
+  });
+
   it("starts a new product as a draft with one variant", () => {
     const values = productValues(null);
     expect(values.status).toBe("DRAFT");
@@ -74,7 +84,7 @@ describe("product form", () => {
   });
 
   it("recognises the fields the server can point at", () => {
-    for (const key of ["name.az", "variants[3].sku", "attributes[0].value.ru", "images"]) {
+    for (const key of ["name.az", "variants[3].sku", "attributes[0].value.ru", "images", "sellerId"]) {
       expect(isProductField(key)).toBe(true);
     }
     for (const key of ["variants[0].id", "images[1]", "toString"]) expect(isProductField(key)).toBe(false);

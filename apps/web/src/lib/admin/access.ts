@@ -1,6 +1,7 @@
 import type { Permission, User } from "@/lib/api/types";
 
-import { findNavItem, navigation, type NavGroup } from "./navigation";
+import { isSellerPath } from "./auth";
+import { findNavItem, navigation, sellerNavigation, type NavGroup } from "./navigation";
 
 export const permissionLabels: Record<Permission, { label: string; hint: string }> = {
   CATALOG: { label: "Kataloq", hint: "Məhsullar, kateqoriyalar, anime kainatları və şəkillər" },
@@ -22,13 +23,14 @@ export const permissions = Object.keys(permissionLabels) as Permission[];
 type Holder = Pick<User, "role" | "permissions">;
 
 export function canOpen(user: Holder, pathname: string): boolean {
+  if (user.role === "SELLER" || isSellerPath(pathname)) return user.role === "SELLER" && isSellerPath(pathname);
   const access = findNavItem(pathname)?.item.access;
   if (!access || user.role === "ADMIN") return true;
   return access !== "ADMIN" && user.permissions.includes(access);
 }
 
 export function navigationFor(user: Holder): NavGroup[] {
-  return navigation
+  return (user.role === "SELLER" ? sellerNavigation : navigation)
     .map((group) => ({ ...group, items: group.items.filter((item) => canOpen(user, item.href)) }))
     .filter((group) => group.items.length > 0);
 }

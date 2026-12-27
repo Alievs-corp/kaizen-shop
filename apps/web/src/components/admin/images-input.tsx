@@ -4,6 +4,7 @@ import { ArrowLeft2, ArrowRight2, GalleryAdd, Refresh2, Trash } from "iconsax-re
 import Image from "next/image";
 import { useRef, useState } from "react";
 
+import { useViewer } from "@/components/admin/viewer";
 import { Button } from "@/components/ui/button";
 import { useUploadImageMutation } from "@/lib/admin/api/media";
 import { describeUploadError, imageTypes, rejectImage } from "@/lib/admin/uploads";
@@ -26,6 +27,7 @@ export function ImagesInput({
   onBusyChange: (busy: boolean) => void;
   describedBy?: string;
 }) {
+  const { role } = useViewer();
   const [uploadImage] = useUploadImageMutation();
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
@@ -45,9 +47,9 @@ export function ImagesInput({
         continue;
       }
       try {
-        onAdd((await uploadImage(file).unwrap()).url);
+        onAdd((await uploadImage({ file, role }).unwrap()).url);
       } catch (error) {
-        failures.push(describeUploadError(file.name, error));
+        failures.push(describeUploadError(file.name, error, role));
       }
     }
     setProblems(failures);

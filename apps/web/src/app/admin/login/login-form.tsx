@@ -8,7 +8,7 @@ import { FormAlert, FormField, useZodForm } from "@/components/admin/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCountdown } from "@/hooks/use-countdown";
-import { isStaffRole, loginErrorMessage, roleLabels } from "@/lib/admin/auth";
+import { canEnterPanel, landingPath, loginErrorMessage, roleLabels } from "@/lib/admin/auth";
 import { callSession } from "@/lib/admin/session-client";
 import type { CodeRequest, User } from "@/lib/api/types";
 import { normalizePhone } from "@/lib/phone";
@@ -102,15 +102,15 @@ function CodeStep({
       setError(loginErrorMessage("code", result.status));
       return;
     }
-    if (!isStaffRole(result.data.role)) {
+    if (!canEnterPanel(result.data.role)) {
       await callSession<null>("/api/session", "DELETE");
       onRejected(
-        `Bu hesabın admin panelinə icazəsi yoxdur. Hesabın rolu: ${roleLabels[result.data.role]}. Giriş yalnız əməkdaş və administrator hesabları üçündür.`,
+        `Bu hesabın admin panelinə icazəsi yoxdur. Hesabın rolu: ${roleLabels[result.data.role]}. Giriş yalnız əməkdaş, administrator və satıcı hesabları üçündür.`,
       );
       return;
     }
     setEntering(true);
-    window.location.assign(next);
+    window.location.assign(landingPath(result.data.role, next));
   });
 
   async function resend() {
@@ -171,7 +171,7 @@ export function LoginForm({ next, signedInPhone }: { next: string; signedInPhone
   const { left: resendIn, start: startCountdown } = useCountdown();
   const [notice, setNotice] = useState<string | null>(
     signedInPhone
-      ? `Hazırda ${signedInPhone} nömrəli hesabla daxil olmusunuz. Bu hesabın admin panelinə icazəsi yoxdur. Əməkdaş nömrəsi ilə daxil olun.`
+      ? `Hazırda ${signedInPhone} nömrəli hesabla daxil olmusunuz. Bu hesabın admin panelinə icazəsi yoxdur. Əməkdaş və ya satıcı nömrəsi ilə daxil olun.`
       : null,
   );
 

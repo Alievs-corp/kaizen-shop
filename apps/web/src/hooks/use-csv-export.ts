@@ -14,6 +14,7 @@ export function useCsvExport<Row>(
   name: string,
   loadPage: (page: number, size: number) => Promise<Page<Row>>,
   toRows: (rows: Row[]) => CsvValue[][],
+  describe: (error: unknown) => string = describeError,
 ) {
   const [exporting, setExporting] = useState(false);
 
@@ -23,7 +24,7 @@ export function useCsvExport<Row>(
       const rows = await collectPages((page) => loadPage(page, exportPageSize));
       downloadCsv(`${name}-${dateStamp()}.csv`, toCsv(toRows(rows)));
     } catch (failure) {
-      toast.error(describeError(failure));
+      toast.error(describe(failure));
     } finally {
       setExporting(false);
     }

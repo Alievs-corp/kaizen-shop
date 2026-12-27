@@ -18,6 +18,7 @@ import {
   NotificationBing,
   Profile2User,
   Setting2,
+  Shop,
   ShoppingBag,
   Star1,
   TaskSquare,
@@ -30,17 +31,11 @@ import {
 
 import type { Permission } from "@/lib/api/types";
 
-import { pendingModules, type PendingModule } from "./modules";
-
 export type NavItem = { title: string; href: string; icon: Icon; access?: Permission | "ADMIN" };
 
 export type NavGroup = { label: string | null; items: NavItem[] };
 
 export type Crumb = { label: string; href?: string };
-
-function moduleItem({ slug, title, icon }: PendingModule): NavItem {
-  return { title, icon, href: `/admin/${slug}` };
-}
 
 export const navigation: NavGroup[] = [
   { label: null, items: [{ title: "İdarə paneli", href: "/admin", icon: Element4 }] },
@@ -93,7 +88,7 @@ export const navigation: NavGroup[] = [
   {
     label: "Mağaza",
     items: [
-      moduleItem(pendingModules.sellers),
+      { title: "Satıcılar", href: "/admin/sellers", icon: Shop, access: "ADMIN" },
       { title: "Filiallar", href: "/admin/branches", icon: Building, access: "BRANCHES" },
     ],
   },
@@ -107,8 +102,18 @@ export const navigation: NavGroup[] = [
   },
 ];
 
+export const sellerNavigation: NavGroup[] = [
+  {
+    label: "Satıcı bölməsi",
+    items: [
+      { title: "Məhsullar", href: "/admin/seller/products", icon: Box1 },
+      { title: "Sifarişlər", href: "/admin/seller/orders", icon: ShoppingBag },
+    ],
+  },
+];
+
 export function findNavItem(pathname: string): { item: NavItem; group: string | null } | null {
-  for (const group of navigation) {
+  for (const group of [...navigation, ...sellerNavigation]) {
     for (const item of group.items) {
       const matches =
         item.href === "/admin"

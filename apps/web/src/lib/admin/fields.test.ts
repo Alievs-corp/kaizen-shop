@@ -13,6 +13,7 @@ describe("server errors", () => {
 
   it("translates known messages and keeps the rest", () => {
     expect(translateServerMessage("Stock out of range for A-1")).toContain("SKU: A-1");
+    expect(translateServerMessage("Seller not found")).toBe("Satıcı tapılmadı");
     expect(translateServerMessage("toString")).toBe("toString");
   });
 

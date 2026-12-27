@@ -13,17 +13,20 @@ import { FilterSelect } from "@/components/admin/filter-select";
 import { PageHeader } from "@/components/admin/page-header";
 import { EmptyState, ErrorState } from "@/components/admin/states";
 import { ProductStatusBadge, StockBadge } from "@/components/admin/status-badge";
+import { useViewer } from "@/components/admin/viewer";
 import { Button } from "@/components/ui/button";
 import { useListState } from "@/hooks/use-list-state";
 import { useGetCategoriesQuery } from "@/lib/admin/api/categories";
 import { describeError } from "@/lib/admin/api/errors";
 import { productsApi, useGetProductsQuery } from "@/lib/admin/api/products";
+import { useGetAllSellersQuery } from "@/lib/admin/api/sellers";
 import { bulkLimit } from "@/lib/admin/bulk";
 import { categoryOptions } from "@/lib/admin/categories";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
 import { dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
 import { collectPages, productCsv, productStatuses, productStatusLabels } from "@/lib/admin/products";
+import { sellerChoices } from "@/lib/admin/sellers";
 import { useAppDispatch } from "@/lib/admin/store";
 import { textOf } from "@/lib/admin/text";
 import type { AdminProductRow, ProductFilter, ProductStatus } from "@/lib/admin/types";
@@ -76,6 +79,13 @@ const columns: DataTableColumn<AdminProductRow>[] = column.columns([
     meta: { label: "Anime", className: "max-xl:hidden" },
     cell: ({ row }) => textOf(row.original.franchiseName) || "—",
   }),
+  column.accessor((row) => row.seller?.name ?? "", {
+    id: "seller",
+    header: "Satıcı",
+    meta: { label: "Satıcı", className: "max-lg:hidden" },
+    enableSorting: false,
+    cell: ({ row }) => <span className="break-words">{row.original.seller?.name ?? "Kaizen"}</span>,
+  }),
   column.accessor("price", {
     header: "Qiymət",
     meta: { label: "Qiymət", className: "text-right whitespace-nowrap tabular-nums" },
@@ -109,17 +119,20 @@ const noProducts: AdminProductRow[] = [];
 
 const nothingSelected: ReadonlySet<string> = new Set();
 
-export function ProductsView() {
+export function ProductsView({ initialSeller }: { initialSeller: string }) {
+  const admin = useViewer().role === "ADMIN";
   const dispatch = useAppDispatch();
   const list = useListState();
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState<ProductStatus | "">("");
+  const [sellerId, setSellerId] = useState(admin ? initialSeller : "");
   const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState(nothingSelected);
   const [updating, setUpdating] = useState(false);
   const [changing, setChanging] = useState<AdminProductRow | null>(null);
   const { data: categories } = useGetCategoriesQuery();
-  const filter: ProductFilter = { q: list.query, category, status };
+  const { data: sellers } = useGetAllSellersQuery(undefined, { skip: !admin });
+  const filter: ProductFilter = { q: list.query, category, status, sellerId };
   const sort = list.sorting[0] ?? null;
   const { data, error, isLoading, isFetching, refetch } = useGetProductsQuery({
     ...filter,
@@ -149,7 +162,7 @@ export function ProductsView() {
     }
   }
 
-  const filtered = Boolean(filter.q || category || status);
+  const filtered = Boolean(filter.q || category || status || sellerId);
 
   return (
     <>
@@ -236,6 +249,18 @@ export function ProductsView() {
                 }}
                 className="sm:w-44"
               />
+              {admin ? (
+                <FilterSelect
+                  label="Satıcı"
+                  allLabel="Bütün satıcılar"
+                  value={sellerId}
+                  options={sellerChoices(sellers ?? [], null)}
+                  onChange={(value) => {
+                    setSellerId(value);
+                    list.resetPage();
+                  }}
+                />
+              ) : null}
             </>
           }
           empty={
