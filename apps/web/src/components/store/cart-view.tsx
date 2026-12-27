@@ -196,7 +196,7 @@ export function CartView() {
                 {line.quantity >= line.availableQuantity && line.availableQuantity > 0 && (
                   <p className="text-sakura-deep text-xs font-bold">{t("capped")}</p>
                 )}
-                <div className="mt-auto flex items-center justify-between gap-2">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
                   <div className="border-ink flex h-10 items-center rounded-full border-2">
                     <button
                       type="button"
@@ -218,7 +218,7 @@ export function CartView() {
                       <Add size={16} />
                     </button>
                   </div>
-                  <p className="display text-2xl sm:text-3xl">{formatPrice(line.lineTotal)}</p>
+                  <p className="display text-2xl whitespace-nowrap sm:text-3xl">{formatPrice(line.lineTotal)}</p>
                 </div>
               </div>
               <button
