@@ -39,6 +39,12 @@ function NotificationCard({ notification }: { notification: StoreNotification })
       </p>
       <h3 className="mt-1 text-lg font-extrabold wrap-anywhere">{heading}</h3>
       {text && <p className="mt-1 font-medium wrap-anywhere whitespace-pre-wrap">{text}</p>}
+      {order && (
+        <TransitionLink href={`/account/orders/${order.id}`} transitionLabel="マイページ" className="chip mt-3">
+          {t("openOrder")}
+          <ArrowRight size={16} />
+        </TransitionLink>
+      )}
       {product?.active && (
         <TransitionLink href={`/product/${product.slug}`} className="chip mt-3">
           {t("open")}

@@ -18,7 +18,9 @@ import az.kaizenshop.config.AppProperties;
 import az.kaizenshop.delivery.DeliveryDtos.DeliveryOption;
 import az.kaizenshop.delivery.DeliveryService;
 import az.kaizenshop.order.OrderDtos.DeliveryTarget;
+import az.kaizenshop.order.OrderDtos.OrderPreview;
 import az.kaizenshop.order.OrderDtos.PlaceOrder;
+import az.kaizenshop.order.OrderDtos.PreviewRequest;
 import az.kaizenshop.user.UserService;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -29,6 +31,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +70,17 @@ public class CheckoutService {
         this.users = users;
         this.settings = properties.orders();
         this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public OrderPreview preview(UUID userId, PreviewRequest request) {
+        Quote quote = quotes.quote(request.cart().items(), request.cart().offers(), userId);
+        Order order = new Order();
+        price(order, quote);
+        BigDecimal fee = request.zoneId() == null
+                ? Money.zero()
+                : delivery.option(request.zoneId(), order.goodsTotal()).fee();
+        return new OrderPreview(quote, fee, quote.total().add(fee));
     }
 
     @Transactional
@@ -156,7 +170,9 @@ public class CheckoutService {
                     .orElseThrow(() -> ApiException.invalid("branchId", "Choose another branch"));
             order.setBranchId(branch.id());
             order.setBranchName(branch.name());
-            order.setBranchAddress(branch.city() + ", " + branch.address());
+            order.setBranchAddress(Stream.of(branch.city(), branch.address())
+                    .filter(part -> !part.isBlank())
+                    .collect(Collectors.joining(", ")));
             order.setDeliveryFee(Money.zero());
             return;
         }

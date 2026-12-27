@@ -1,6 +1,7 @@
 package az.kaizenshop.order;
 
 import az.kaizenshop.cart.CartDtos.Offers;
+import az.kaizenshop.cart.CartDtos.Quote;
 import az.kaizenshop.cart.CartDtos.QuoteItem;
 import az.kaizenshop.cart.CartDtos.QuoteRequest;
 import az.kaizenshop.common.Money;
@@ -37,6 +38,12 @@ public final class OrderDtos {
         Offers offers() {
             return new QuoteRequest(items, promoCode, bonuses, certificateCode).offers();
         }
+    }
+
+    public record PreviewRequest(@NotNull @Valid QuoteRequest cart, UUID zoneId) {
+    }
+
+    public record OrderPreview(Quote quote, BigDecimal deliveryFee, BigDecimal total) {
     }
 
     public record DeliveryTarget(

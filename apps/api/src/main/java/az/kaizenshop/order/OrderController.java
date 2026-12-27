@@ -4,8 +4,10 @@ import az.kaizenshop.cart.OfferCodeGuard;
 import az.kaizenshop.common.ApiResponse;
 import az.kaizenshop.common.PageResponse;
 import az.kaizenshop.order.OrderDtos.OrderDetail;
+import az.kaizenshop.order.OrderDtos.OrderPreview;
 import az.kaizenshop.order.OrderDtos.OrderRow;
 import az.kaizenshop.order.OrderDtos.PlaceOrder;
+import az.kaizenshop.order.OrderDtos.PreviewRequest;
 import az.kaizenshop.security.CurrentUser;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -31,6 +33,13 @@ public class OrderController {
         this.checkout = checkout;
         this.orders = orders;
         this.codes = codes;
+    }
+
+    @PostMapping("/orders/preview")
+    public ApiResponse<OrderPreview> preview(@Valid @RequestBody PreviewRequest request) {
+        UUID userId = CurrentUser.id();
+        codes.check(request.cart().offers(), userId.toString());
+        return ApiResponse.ok(checkout.preview(userId, request));
     }
 
     @PostMapping("/orders")

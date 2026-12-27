@@ -89,6 +89,13 @@ const serverMessages: Record<string, string> = {
   "Must be in the future": "Gələcək vaxt seçin",
   "This certificate was already issued":
     "Bu sertifikat artıq yaradılıb, amma kodu bu səhifəyə çatmayıb. Siyahıda onu söndürün və yenisini yaradın.",
+  "Only a paid order can be refunded": "Yalnız ödənilmiş sifarişin pulu qaytarıla bilər",
+  "Another refund of this order is not finished yet": "Bu sifarişin əvvəlki geri qaytarması hələ bitməyib",
+  "Another refund was made meanwhile, check the order again":
+    "Bu arada başqa geri qaytarma edilib. Sifarişi yenidən yoxlayın",
+  "The order has no payment to refund": "Bu sifarişdə qaytarılacaq kart ödənişi yoxdur",
+  "This request was already used for another refund": "Bu sorğu artıq işlədilib. Pəncərəni bağlayıb yenidən açın",
+  "Enter an amount": "Qaytarılacaq məbləği yazın",
   "An SMS can have 300 characters at most": "SMS ən çox 300 simvol ola bilər",
 };
 

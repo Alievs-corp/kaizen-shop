@@ -17,9 +17,11 @@ import {
   NotificationBing,
   Profile2User,
   Setting2,
+  ShoppingBag,
   Star1,
   TaskSquare,
   TicketDiscount,
+  TruckFast,
   UserSquare,
   WalletMoney,
   type Icon,
@@ -52,7 +54,8 @@ export const navigation: NavGroup[] = [
   {
     label: "Satış",
     items: [
-      moduleItem(pendingModules.orders),
+      { title: "Sifarişlər", href: "/admin/orders", icon: ShoppingBag, access: "ORDERS" },
+      { title: "Çatdırılma", href: "/admin/delivery-zones", icon: TruckFast, access: "ORDERS" },
       { title: "Müştərilər", href: "/admin/customers", icon: Profile2User, access: "CUSTOMERS" },
       { title: "Mystery Box", href: "/admin/mystery-box", icon: Box, access: "MYSTERY_BOXES" },
     ],
@@ -117,6 +120,7 @@ export function findNavItem(pathname: string): { item: NavItem; group: string | 
 }
 
 const detailLabels: Record<string, string> = {
+  "/admin/orders": "Sifariş",
   "/admin/support": "Yazışma",
   "/admin/notifications": "Bildiriş",
   "/admin/customers": "Müştəri",

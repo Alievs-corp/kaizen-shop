@@ -40,6 +40,7 @@ class CheckoutTest extends OrderTest {
         assertThat(placed.get("status").asString()).isEqualTo("PENDING_PAYMENT");
         assertThat(placed.get("number").asLong()).isGreaterThan(10_000);
         assertThat(placed.at("/branch/name").asString()).isEqualTo("Mərkəz");
+        assertThat(placed.at("/branch/address").asString()).doesNotStartWith(",").doesNotEndWith(", ");
         assertThat(placed.get("contactPhone").asString()).isEqualTo("+994501112233");
         assertThat(placed.get("reservedUntil").isNull()).isFalse();
         assertThat(stock(figure)).isEqualTo(3);
@@ -68,6 +69,36 @@ class CheckoutTest extends OrderTest {
 
         jdbc.update("update delivery_zones set active = false");
         rejected(delivery(zone, "45.00", Map.of(figure, 1)), 400, "delivery.zoneId");
+    }
+
+    @Test
+    void thePreviewShowsTheTotalThatTheOrderExpects() throws Exception {
+        UUID figure = item("figure", "40.00", 9);
+        UUID zone = zone("5.00", "100.00");
+        Map<String, Object> cart = Map.of("items", List.of(Map.of("variantId", figure, "quantity", 1)));
+
+        JsonNode picked = preview(Map.of("cart", cart));
+        assertThat(picked.get("deliveryFee").asString()).isEqualTo("0.00");
+        assertThat(picked.get("total").asString()).isEqualTo("40.00");
+
+        JsonNode delivered = preview(Map.of("cart", cart, "zoneId", zone));
+        assertThat(delivered.get("deliveryFee").asString()).isEqualTo("5.00");
+        assertThat(delivered.at("/quote/total").asString()).isEqualTo("40.00");
+        String total = delivered.get("total").asString();
+        assertThat(place(aysel, delivery(zone, total, Map.of(figure, 1))).get("total").asString()).isEqualTo(total);
+
+        Map<String, Object> large = Map.of("items", List.of(Map.of("variantId", figure, "quantity", 3)));
+        assertThat(preview(Map.of("cart", large, "zoneId", zone)).get("total").asString()).isEqualTo("120.00");
+
+        long placed = count("orders");
+        data(by(aysel, body(post(ORDERS + "/preview"), Map.of("cart", cart, "zoneId", UUID.randomUUID()))), 400);
+        mvc.perform(body(post(ORDERS + "/preview"), Map.of("cart", cart))).andExpect(status().isUnauthorized());
+        assertThat(count("orders")).isEqualTo(placed);
+        assertThat(stock(figure)).isEqualTo(8);
+    }
+
+    private JsonNode preview(Map<String, Object> request) throws Exception {
+        return data(by(aysel, body(post(ORDERS + "/preview"), request)), 200);
     }
 
     @Test

@@ -35,7 +35,7 @@ export default async function BoxPage({ params }: PageProps<"/[locale]/mystery-b
   const detail = await getMysteryBox(locale, slug);
   if (!detail) notFound();
   const { box, description, possibleItems } = detail;
-  const [t, cart] = await Promise.all([getTranslations("mysteryBox"), getTranslations("cart")]);
+  const t = await getTranslations("mysteryBox");
   const state = boxState(box);
   const theme = box.theme?.name ?? t("mixed");
 
@@ -99,7 +99,7 @@ export default async function BoxPage({ params }: PageProps<"/[locale]/mystery-b
             ))}
           </dl>
 
-          {state === "available" && <p className="font-bold">{cart("checkoutSoon")}</p>}
+          {state === "available" && <p className="font-bold">{t("orderSoon")}</p>}
 
           {description && (
             <section className="border-t-2 border-ink pt-6">

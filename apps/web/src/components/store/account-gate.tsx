@@ -12,10 +12,15 @@ import type { User } from "@/lib/api/types";
 
 const pages = [
   { href: "/account", key: "overview" },
+  { href: "/account/orders", key: "orders" },
   { href: "/account/bonuses", key: "bonuses" },
   { href: "/account/profile", key: "profile" },
   { href: "/account/addresses", key: "addresses" },
 ] as const;
+
+function isCurrent(pathname: string, href: string): boolean {
+  return pathname === href || (href !== "/account" && pathname.startsWith(`${href}/`));
+}
 
 function AccountNav() {
   const t = useTranslations("account");
@@ -27,7 +32,7 @@ function AccountNav() {
           key={href}
           href={href}
           transitionLabel="マイページ"
-          aria-current={pathname === href ? "true" : undefined}
+          aria-current={isCurrent(pathname, href) ? "true" : undefined}
           className="chip min-h-11"
         >
           {t(`pages.${key}`)}
@@ -37,15 +42,23 @@ function AccountNav() {
   );
 }
 
-export function useOwn<T>(path: string): Loaded<T> {
-  const loaded = useBackend<T>(path);
+export function useOwn<T>(path: string, refreshEvery?: (data: T) => number): Loaded<T> {
+  const loaded = useBackend<T>(path, refreshEvery);
   useEffect(() => {
     if (loaded.failure === 401) endSession();
   }, [loaded.failure]);
   return loaded;
 }
 
-export function AccountGate({ children }: { children: (user: User) => ReactNode }) {
+export function AccountGate({
+  children,
+  signedOut,
+  nav = true,
+}: {
+  children: (user: User) => ReactNode;
+  signedOut?: string;
+  nav?: boolean;
+}) {
   const t = useTranslations("account");
   const user = useSession();
 
@@ -63,7 +76,7 @@ export function AccountGate({ children }: { children: (user: User) => ReactNode 
     return (
       <div className="flex flex-col items-center gap-4 py-8 text-center">
         <Image src="/brand/mascot.webp" alt="" width={150} height={304} />
-        <p className="max-w-md text-lg font-extrabold text-balance">{t("signedOut")}</p>
+        <p className="max-w-md text-lg font-extrabold text-balance">{signedOut ?? t("signedOut")}</p>
         <button type="button" onClick={() => askToSignIn(() => undefined)} className="btn btn-sun">
           {t("signIn")}
         </button>
@@ -73,7 +86,7 @@ export function AccountGate({ children }: { children: (user: User) => ReactNode 
 
   return (
     <div key={user.id}>
-      <AccountNav />
+      {nav && <AccountNav />}
       {children(user)}
     </div>
   );

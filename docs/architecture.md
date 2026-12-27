@@ -132,6 +132,7 @@ Orders (signed in unless marked public):
 | Method and path | Data |
 |---|---|
 | `GET /delivery/zones` | public. `[{ id, name, fee, freeFrom }]`, active only. Without a zone the shop offers pickup only |
+| `POST /orders/preview` | body `{ cart: { items, promoCode, bonuses, certificateCode }, zoneId }`, data `{ quote, deliveryFee, total }`. Prices the order without placing it; `total` is the `expectedTotal` of `POST /orders`. No `zoneId` means pickup |
 | `POST /orders` | body `{ requestId, items: [{ variantId, quantity }], promoCode, bonuses, certificateCode, contactName, contactPhone, fulfilment, branchId, delivery: { zoneId, city, line, note }, expectedTotal }`, data `Order`. `fulfilment` is `PICKUP` with a `branchId` or `DELIVERY` with `delivery` |
 | `GET /me/orders` | page of `{ id, number, status, fulfilment, total, itemCount, images, createdAt }`, newest first |
 | `GET /me/orders/{id}` | `Order`. Somebody else's order answers `404` |
@@ -388,6 +389,8 @@ Votes go through `createVoteStore` in `apps/web/src/lib/votes.ts`: the screen ch
 The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. It passes `X-Forwarded-For` on, so limits for guests count the visitor and not the web server. Server components call the API directly through `API_URL`.
 
 The cart page prices through `/api/backend/cart/quote`, so a signed-in shopper is quoted with their own balance, rank and personal codes. The promo code, the bonus amount and the certificate code live in `sessionStorage` beside the cart (`useCartOffers`), because a certificate code is worth money and must not stay on a shared device. They are stored with the id of their owner, and after a reload only the same person, or somebody who entered them as a guest and then signed in, gets them back. The checkout reads the same values.
+
+`/checkout` has three steps: contact, pickup or delivery, payment. Every amount on it comes from `POST /orders/preview`, and the shown `total` goes back as `expectedTotal`, so a changed price is refused instead of charged. The `requestId` stays the same while the order does, so a repeated click or a lost answer places one order. Payriff returns the shopper to `/checkout/result`, which reads the order again until the payment is settled.
 
 ## 7. Search engines and link previews
 

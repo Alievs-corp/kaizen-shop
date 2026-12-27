@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { accountStatusLabels, type AccountStatus } from "@/lib/admin/accounts";
 import { broadcastStatusLabels, type BroadcastStatus } from "@/lib/admin/broadcasts";
+import { orderStatusLabels } from "@/lib/admin/orders";
 import { conversationStatusLabels, type ConversationStatus } from "@/lib/admin/support";
 import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
 import { productRequestStatusLabels } from "@/lib/admin/product-requests";
@@ -8,7 +9,7 @@ import { submissionStatusLabels } from "@/lib/admin/quests";
 import { reviewStatusLabels } from "@/lib/admin/reviews";
 import type { SubmissionStatus } from "@/lib/admin/activity-types";
 import type { ProductStatus } from "@/lib/admin/types";
-import type { ProductRequestStatus, ReviewStatus } from "@/lib/api/types";
+import type { OrderStatus, ProductRequestStatus, ReviewStatus } from "@/lib/api/types";
 
 const productVariants = { DRAFT: "warning", ACTIVE: "success", ARCHIVED: "neutral" } as const;
 
@@ -20,6 +21,22 @@ const conversationVariants = { OPEN: "warning", WAITING: "success", CLOSED: "neu
 
 export function ConversationStatusBadge({ status }: { status: ConversationStatus }) {
   return <Badge variant={conversationVariants[status]}>{conversationStatusLabels[status]}</Badge>;
+}
+
+const orderVariants = {
+  PENDING_PAYMENT: "neutral",
+  PAID: "warning",
+  PREPARING: "warning",
+  SHIPPED: "success",
+  READY: "success",
+  COMPLETED: "success",
+  CANCELLED: "danger",
+  EXPIRED: "neutral",
+  REFUNDED: "danger",
+} as const;
+
+export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+  return <Badge variant={orderVariants[status]}>{orderStatusLabels[status]}</Badge>;
 }
 
 const broadcastVariants = { DRAFT: "neutral", SENDING: "warning", SENT: "success", CANCELLED: "danger" } as const;

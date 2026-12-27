@@ -159,7 +159,8 @@ export type Permission =
   | "BROADCASTS"
   | "BRANCHES"
   | "LOYALTY"
-  | "CUSTOMERS";
+  | "CUSTOMERS"
+  | "ORDERS";
 
 export type Rank = "KOHAI" | "SENPAI" | "SENSEI" | "SHOGUN";
 
@@ -440,3 +441,70 @@ export type NewsPost = {
 };
 
 export type NewsDetail = { post: NewsPost; body: string };
+
+export type Fulfilment = "PICKUP" | "DELIVERY";
+
+export type DeliveryZone = { id: string; name: string; fee: string; freeFrom: string | null };
+
+export type OrderPreview = { quote: CartQuote; deliveryFee: string; total: string };
+
+export type OrderRow = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  fulfilment: Fulfilment;
+  total: string;
+  itemCount: number;
+  images: string[];
+  createdAt: string;
+};
+
+export type OrderItem = {
+  id: string;
+  variantId: string;
+  productId: string;
+  slug: string;
+  name: string;
+  variantName: string;
+  imageUrl: string | null;
+  unitPrice: string;
+  quantity: number;
+  lineTotal: string;
+  discount: string;
+};
+
+export type Order = {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  fulfilment: Fulfilment;
+  contactName: string;
+  contactPhone: string;
+  branch: { id: string; name: string; address: string } | null;
+  delivery: { zone: string; city: string; line: string; note: string | null } | null;
+  items: OrderItem[];
+  subtotal: string;
+  campaignDiscount: string;
+  promoCode: string | null;
+  promoDiscount: string;
+  bonusesUsed: string;
+  certificateUsed: string;
+  deliveryFee: string;
+  total: string;
+  currency: string;
+  reservedUntil: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  history: { status: OrderStatus; at: string }[];
+};
+
+export type OrderStatus =
+  | "PENDING_PAYMENT"
+  | "PAID"
+  | "PREPARING"
+  | "SHIPPED"
+  | "READY"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "REFUNDED";
