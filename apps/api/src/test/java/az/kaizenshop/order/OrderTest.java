@@ -14,7 +14,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
-abstract class OrderTest extends CustomerTest {
+public abstract class OrderTest extends CustomerTest {
 
     protected static final String ORDERS = "/orders";
     protected static final String MINE = "/me/orders";

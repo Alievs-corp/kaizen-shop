@@ -43,7 +43,8 @@ export type OrderStatus =
   | "READY"
   | "COMPLETED"
   | "CANCELLED"
-  | "EXPIRED";
+  | "EXPIRED"
+  | "REFUNDED";
 
 export type StoreNotification = {
   id: string;

@@ -11,9 +11,12 @@ public enum OrderStatus {
     READY,
     COMPLETED,
     CANCELLED,
-    EXPIRED;
+    EXPIRED,
+    REFUNDED;
 
     static final Set<OrderStatus> BOUGHT = EnumSet.of(PAID, PREPARING, SHIPPED, READY, COMPLETED);
+
+    static final Set<OrderStatus> IN_THE_SHOP = EnumSet.of(PAID, PREPARING, READY);
 
     public boolean bought() {
         return BOUGHT.contains(this);
@@ -22,10 +25,11 @@ public enum OrderStatus {
     boolean canBecome(OrderStatus next, Fulfilment fulfilment) {
         return switch (this) {
             case PENDING_PAYMENT -> next == PAID || next == CANCELLED || next == EXPIRED;
-            case PAID -> next == PREPARING;
-            case PREPARING -> next == (fulfilment == Fulfilment.DELIVERY ? SHIPPED : READY);
-            case SHIPPED, READY -> next == COMPLETED;
-            case COMPLETED, CANCELLED, EXPIRED -> false;
+            case PAID -> next == PREPARING || next == REFUNDED;
+            case PREPARING -> next == (fulfilment == Fulfilment.DELIVERY ? SHIPPED : READY) || next == REFUNDED;
+            case SHIPPED, READY -> next == COMPLETED || next == REFUNDED;
+            case COMPLETED -> next == REFUNDED;
+            case CANCELLED, EXPIRED, REFUNDED -> false;
         };
     }
 }

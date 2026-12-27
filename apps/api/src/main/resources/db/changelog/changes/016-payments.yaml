@@ -1,0 +1,201 @@
+databaseChangeLog:
+  - changeSet:
+      id: 016-payments
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: payments
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_payments
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_payments_order
+                    references: orders(id)
+              - column:
+                  name: request_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_payments_request
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reference
+                  type: varchar(100)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uq_payments_reference
+              - column:
+                  name: url
+                  type: varchar(1000)
+              - column:
+                  name: paid_at
+                  type: timestamp with time zone
+              - column:
+                  name: next_check_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_order
+            columns:
+              - column:
+                  name: order_id
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_status_check
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: next_check_at
+        - sql:
+            sql: alter table payments add constraint ck_payments_amount check (amount > 0)
+      rollback:
+        - dropTable:
+            tableName: payments
+  - changeSet:
+      id: 016-payment-refunds
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: payment_refunds
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_payment_refunds
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_payment_refunds_order
+                    references: orders(id)
+              - column:
+                  name: payment_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_payment_refunds_payment
+                    references: payments(id)
+              - column:
+                  name: request_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: goods
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: delivery
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: money
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: bonuses
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: certificate
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(500)
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_payment_refunds_actor
+                    references: users(id)
+              - column:
+                  name: problem
+                  type: varchar(500)
+              - column:
+                  name: next_check_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: payment_refunds
+            indexName: uq_payment_refunds_request
+            unique: true
+            columns:
+              - column:
+                  name: order_id
+              - column:
+                  name: request_id
+        - createIndex:
+            tableName: payment_refunds
+            indexName: idx_payment_refunds_status_check
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: next_check_at
+        - sql:
+            sql: alter table payment_refunds add constraint ck_payment_refunds_amounts check (goods >= 0 and delivery >= 0 and money >= 0 and bonuses >= 0 and certificate >= 0)
+      rollback:
+        - dropTable:
+            tableName: payment_refunds

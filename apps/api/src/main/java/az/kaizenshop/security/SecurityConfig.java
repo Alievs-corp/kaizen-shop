@@ -66,7 +66,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_READS)
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/cart/quote", "/support/assistant")
+                        .requestMatchers(HttpMethod.POST, "/cart/quote", "/support/assistant", "/payments/*/callback")
                         .permitAll()
                         .requestMatchers("/admin/**")
                         .hasAnyRole(Role.STAFF.name(), Role.ADMIN.name())
