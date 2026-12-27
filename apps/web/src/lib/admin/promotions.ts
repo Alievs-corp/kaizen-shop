@@ -352,6 +352,7 @@ export type AdminCertificate = {
   expiresAt: string | null;
   active: boolean;
   note: string;
+  purchased: boolean;
   createdAt: string;
 };
 
@@ -412,11 +413,20 @@ export function certificateEntryLabel({
   amount,
   orderId,
 }: Pick<AdminCertificateEntry, "amount" | "orderId">): string {
-  if (!orderId) return "Yaradılıb";
+  if (!orderId) return amount.startsWith("-") ? "Karta qaytarılıb" : "Yaradılıb";
   return amount.startsWith("-") ? "Sifariş ödənilib" : "Sifarişdən qayıdıb";
 }
 
-export type CertificateListArgs = PagedQuery & { active: Toggle | "" };
+export const certificateSourceOptions = [
+  { value: "true", label: "Onlayn alınıb" },
+  { value: "false", label: "Əməkdaş yaradıb" },
+] as const;
+
+export function certificateSource({ purchased }: Pick<AdminCertificate, "purchased">): string {
+  return certificateSourceOptions[purchased ? 0 : 1].label;
+}
+
+export type CertificateListArgs = PagedQuery & { active: Toggle | ""; purchased: Toggle | "" };
 
 const certificateColumns = {
   amount: "amount",
@@ -425,18 +435,23 @@ const certificateColumns = {
   createdAt: "created",
 };
 
-export function certificateParams({ active, ...paged }: CertificateListArgs) {
-  return { ...pagedParams(paged, certificateColumns), ...(active ? { active } : {}) };
+export function certificateParams({ active, purchased, ...paged }: CertificateListArgs) {
+  return {
+    ...pagedParams(paged, certificateColumns),
+    ...(active ? { active } : {}),
+    ...(purchased ? { purchased } : {}),
+  };
 }
 
 export function certificateCsv(rows: readonly AdminCertificate[], now: number): CsvValue[][] {
   return [
-    ["Kodun sonu", "Məbləğ (AZN)", "Qalıq (AZN)", "Son vaxt", "Qeyd", "Status", "Yaradılıb"],
+    ["Kodun sonu", "Məbləğ (AZN)", "Qalıq (AZN)", "Son vaxt", "Mənbə", "Qeyd", "Status", "Yaradılıb"],
     ...rows.map((row) => [
       row.ending,
       row.amount,
       row.balance,
       row.expiresAt ? formatDateTime(row.expiresAt) : "",
+      certificateSource(row),
       row.note,
       certificateStatus(row, now).label,
       formatDateTime(row.createdAt),

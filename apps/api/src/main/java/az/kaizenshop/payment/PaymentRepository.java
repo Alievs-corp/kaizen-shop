@@ -15,6 +15,8 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findFirstByOrderIdAndStatus(UUID orderId, PaymentStatus status);
 
+    Optional<Payment> findFirstByPurchaseIdAndStatus(UUID purchaseId, PaymentStatus status);
+
     @Query("select p.id from Payment p where p.status in (STARTING, PENDING) and p.nextCheckAt <= :now "
             + "order by p.nextCheckAt")
     List<UUID> findDue(@Param("now") Instant now, Pageable limit);

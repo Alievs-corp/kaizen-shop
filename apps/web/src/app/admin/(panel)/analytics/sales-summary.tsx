@@ -23,6 +23,12 @@ function Tiles({ report }: { report: SalesReport }) {
     ["Geri qaytarılıb", formatPrice(report.refundedGoods), "Bu dövrdə qaytarılan məhsul pulu"],
     ["Kartla ödənilib", formatPrice(report.paidByCard), "Çatdırılma ilə, bonus və sertifikatsız"],
     ["Çatdırılma haqqı", formatPrice(report.deliveryFees), "Satışa daxil deyil"],
+    [
+      "Onlayn sertifikat",
+      formatPrice(report.certificates.amount),
+      `Satışa daxil deyil, ${formatCount(report.certificates.count)} alış`,
+    ],
+    ["Sertifikat geri qaytarması", formatPrice(report.certificates.refunded), "Bu dövrdə karta qaytarılıb"],
   ] as const;
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">

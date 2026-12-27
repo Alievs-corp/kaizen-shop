@@ -196,10 +196,12 @@ describe("gift certificates", () => {
     expect(certificateStatus({ ...certificate, active: false }, june).id).toBe("off");
     expect(certificateEntryLabel({ amount: "50.00", orderId: null })).toBe("Yaradılıb");
     expect(certificateEntryLabel({ amount: "-5.00", orderId: "order" })).toBe("Sifariş ödənilib");
+    expect(certificateEntryLabel({ amount: "-50.00", orderId: null })).toBe("Karta qaytarılıb");
   });
 
   it("maps the expiry column to the API sort", () => {
-    const args = { q: "", active: "" as const, sort: { id: "expiresAt", desc: true }, page: 0, size: 20 };
+    const args = { q: "", active: "" as const, purchased: "" as const, sort: { id: "expiresAt", desc: true }, page: 0, size: 20 };
     expect(certificateParams(args)).toEqual({ page: 0, size: 20, sort: "expires_desc" });
+    expect(certificateParams({ ...args, purchased: "true" })).toMatchObject({ purchased: "true" });
   });
 });

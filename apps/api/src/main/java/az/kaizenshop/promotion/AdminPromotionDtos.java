@@ -142,6 +142,7 @@ public final class AdminPromotionDtos {
             Instant expiresAt,
             boolean active,
             String note,
+            boolean purchased,
             Instant createdAt) {
 
         static AdminCertificate from(GiftCertificate certificate) {
@@ -153,6 +154,7 @@ public final class AdminPromotionDtos {
                     certificate.getExpiresAt(),
                     certificate.isActive(),
                     certificate.getNote(),
+                    certificate.isPurchased(),
                     certificate.getCreatedAt());
         }
     }

@@ -29,6 +29,7 @@ Coolify builds both images on the server, so give it at least 4 GB of RAM with 4
 | `SERVICE_PASSWORD_POSTGRES` | Coolify | Do not change it after the first start: the database keeps the password it was created with |
 | `SERVICE_PASSWORD_REDIS` | Coolify | |
 | `SERVICE_BASE64_64_JWT` | Coolify | Changing it signs everyone out |
+| `SERVICE_BASE64_64_CERTIFICATE` | Coolify | Encrypts the codes of gift certificates bought online. Back it up: after a change or a loss the certificates still work, but their buyers cannot open the codes again. Without it none are sold online |
 
 ## What a deployment does
 

@@ -62,6 +62,7 @@ export const adminApi = createApi({
     "Campaign",
     "PromoCode",
     "Certificate",
+    "CertificateSales",
     "Order",
     "DeliveryZone",
     "Analytics",

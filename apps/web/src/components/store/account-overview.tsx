@@ -3,6 +3,7 @@
 import {
   ArrowRight2,
   Box1,
+  Gift,
   Heart,
   LogoutCurve,
   Medal,
@@ -26,8 +27,9 @@ import type { BonusStanding, User } from "@/lib/api/types";
 import { formatAmount, formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-const entries: { key: "orders" | "favourites" | "boxes" | "activity" | "notifications"; href: string; icon: Icon; tone: string; label: string }[] = [
+const entries: { key: "orders" | "certificates" | "favourites" | "boxes" | "activity" | "notifications"; href: string; icon: Icon; tone: string; label: string }[] = [
   { key: "orders", href: "/account/orders", icon: ShoppingBag, tone: "bg-sun", label: "マイページ" },
+  { key: "certificates", href: "/account/certificates", icon: Gift, tone: "bg-sakura", label: "マイページ" },
   { key: "favourites", href: "/favourites", icon: Heart, tone: "bg-sakura", label: "お気に入り" },
   { key: "boxes", href: "/account/mystery-boxes", icon: Box1, tone: "bg-cobalt text-paper", label: "マイボックス" },
   { key: "activity", href: "/account/activity", icon: Ticket, tone: "bg-mint", label: "マイページ" },

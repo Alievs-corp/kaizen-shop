@@ -1,5 +1,11 @@
 import type { Category, Franchise, NamedRef, Page, ProductSummary } from "@/lib/api/types";
 
+import type {
+  CertificateBuy,
+  CertificateRefundPayload,
+  CertificateSales,
+  CertificateSalesPayload,
+} from "../certificate-sales";
 import {
   certificateParams,
   promoCodeParams,
@@ -101,6 +107,22 @@ export const promotionsApi = adminApi.injectEndpoints({
       query: (body) => ({ url: "admin/certificates", method: "POST", body }),
       invalidatesTags: ["Certificate"],
     }),
+    getCertificatePurchase: build.query<CertificateBuy | null, string>({
+      query: (id) => `${certificate(id)}/purchase`,
+      providesTags: ["Certificate"],
+    }),
+    refundCertificate: build.mutation<CertificateBuy, { id: string; body: CertificateRefundPayload }>({
+      query: ({ id, body }) => ({ url: `${certificate(id)}/refund`, method: "POST", body, timeout: 45_000 }),
+      invalidatesTags: ["Certificate"],
+    }),
+    getCertificateSales: build.query<CertificateSales, void>({
+      query: () => "admin/certificate-sales",
+      providesTags: ["CertificateSales"],
+    }),
+    updateCertificateSales: build.mutation<CertificateSales, CertificateSalesPayload>({
+      query: (body) => ({ url: "admin/certificate-sales", method: "PUT", body }),
+      invalidatesTags: ["CertificateSales"],
+    }),
     changeCertificateStatus: build.mutation<AdminCertificate, { id: string; active: boolean }>({
       query: ({ id, active }) => ({ url: `${certificate(id)}/status`, method: "PATCH", body: { active } }),
       invalidatesTags: ["Certificate"],
@@ -122,4 +144,8 @@ export const {
   useGetCertificateEntriesQuery,
   useIssueCertificateMutation,
   useChangeCertificateStatusMutation,
+  useGetCertificatePurchaseQuery,
+  useRefundCertificateMutation,
+  useGetCertificateSalesQuery,
+  useUpdateCertificateSalesMutation,
 } = promotionsApi;

@@ -18,3 +18,5 @@ app:
     worker: false
   payments:
     worker: false
+  certificates:
+    secret: test-only-certificate-secret-0123456789

@@ -1,7 +1,7 @@
 "use client";
 
 import { createColumnHelper } from "@tanstack/react-table";
-import { Add, Card, Eye } from "iconsax-reactjs";
+import { Add, Card, Eye, Setting2 } from "iconsax-reactjs";
 import { useMemo, useState } from "react";
 
 import { DataTable, type DataTableColumn, type DataTableFeatures } from "@/components/admin/data-table";
@@ -21,6 +21,8 @@ import { formatDateTime } from "@/lib/admin/format";
 import {
   activeOptions,
   certificateCsv,
+  certificateSource,
+  certificateSourceOptions,
   certificateStatus,
   type AdminCertificate,
   type Toggle,
@@ -30,6 +32,7 @@ import { formatPrice } from "@/lib/money";
 
 import { CertificateSheet } from "./certificate-sheet";
 import { IssueSheet } from "./issue-sheet";
+import { SalesSheet } from "./sales-sheet";
 
 const column = createColumnHelper<DataTableFeatures, AdminCertificate>();
 
@@ -44,6 +47,9 @@ const baseColumns: DataTableColumn<AdminCertificate>[] = column.columns([
         <span translate="no" className="font-bold">
           {original.ending}
         </span>
+        {original.purchased ? (
+          <span className="text-muted-foreground">{certificateSource(original)}</span>
+        ) : null}
         {original.note ? <span className="text-muted-foreground break-words">{original.note}</span> : null}
       </span>
     ),
@@ -78,13 +84,16 @@ export function CertificatesView() {
   const list = useListState({ sorting: [{ id: "createdAt", desc: true }] });
   const now = useNow();
   const [active, setActive] = useState<Toggle | "">("");
+  const [purchased, setPurchased] = useState<Toggle | "">("");
   const [issuing, setIssuing] = useState(false);
-  const [opened, setOpened] = useState<AdminCertificate | null>(null);
-  const filter = { q: list.query, active, sort: list.sorting[0] ?? null };
+  const [selling, setSelling] = useState(false);
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  const filter = { q: list.query, active, purchased, sort: list.sorting[0] ?? null };
   const { data, error, isLoading, isFetching, refetch } = useGetCertificatesQuery(
     { ...filter, page: list.pagination.pageIndex, size: list.pagination.pageSize },
     { refetchOnMountOrArgChange: true },
   );
+  const opened = data?.content.find(({ id }) => id === openedId);
   const { exporting, exportCsv } = useCsvExport(
     "sertifikatlar",
     (page, size) =>
@@ -115,21 +124,27 @@ export function CertificatesView() {
     [now],
   );
 
-  const filtered = Boolean(filter.q || active);
+  const filtered = Boolean(filter.q || active || purchased);
 
   return (
     <>
       <PageHeader
         title="Hədiyyə sertifikatları"
-        description="Sertifikatın tam kodu yalnız yaradılanda bir dəfə göstərilir, burada son 4 simvolu qalır."
+        description="Burada kodun yalnız son 4 simvolu görünür. Onlayn alınan sertifikatın kodunu yalnız alıcısı açır."
         actions={
           <>
             <ExportButton onClick={exportCsv} pending={exporting} disabled={!data?.totalElements} />
             {canManage ? (
-              <Button onClick={() => setIssuing(true)}>
-                <Add />
-                Yeni sertifikat
-              </Button>
+              <>
+                <Button variant="outline" onClick={() => setSelling(true)}>
+                  <Setting2 />
+                  Onlayn satış
+                </Button>
+                <Button onClick={() => setIssuing(true)}>
+                  <Add />
+                  Yeni sertifikat
+                </Button>
+              </>
             ) : null}
           </>
         }
@@ -147,23 +162,35 @@ export function CertificatesView() {
           fetching={isFetching}
           searchPlaceholder="Kodun son 4 simvolu və ya qeyd"
           toolbar={
-            <FilterSelect
-              label="Vəziyyət"
-              allLabel="Aktiv və söndürülmüş"
-              value={active}
-              options={activeOptions}
-              onChange={(value) => {
-                setActive(value);
-                list.resetPage();
-              }}
-            />
+            <>
+              <FilterSelect
+                label="Mənbə"
+                allLabel="Bütün mənbələr"
+                value={purchased}
+                options={certificateSourceOptions}
+                onChange={(value) => {
+                  setPurchased(value);
+                  list.resetPage();
+                }}
+              />
+              <FilterSelect
+                label="Vəziyyət"
+                allLabel="Aktiv və söndürülmüş"
+                value={active}
+                options={activeOptions}
+                onChange={(value) => {
+                  setActive(value);
+                  list.resetPage();
+                }}
+              />
+            </>
           }
           rowActions={(row) => (
             <Button
               variant="outline"
               size="sm"
               aria-label={`Sertifikata bax: ${row.ending}`}
-              onClick={() => setOpened(row)}
+              onClick={() => setOpenedId(row.id)}
             >
               <Eye />
               Bax
@@ -180,12 +207,13 @@ export function CertificatesView() {
         />
       )}
       {issuing ? <IssueSheet onClose={() => setIssuing(false)} /> : null}
+      {selling ? <SalesSheet onClose={() => setSelling(false)} /> : null}
       {opened ? (
         <CertificateSheet
           key={opened.id}
           certificate={opened}
           canManage={canManage}
-          onClose={() => setOpened(null)}
+          onClose={() => setOpenedId(null)}
         />
       ) : null}
     </>

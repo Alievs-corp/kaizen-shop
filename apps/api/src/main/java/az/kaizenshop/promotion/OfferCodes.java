@@ -28,6 +28,10 @@ final class OfferCodes {
                 .collect(Collectors.joining());
     }
 
+    static String grouped(String code) {
+        return code.replaceAll("(.{4})(?!$)", "$1-");
+    }
+
     static String hash(String code) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")

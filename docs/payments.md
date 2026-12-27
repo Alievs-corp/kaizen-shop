@@ -34,6 +34,8 @@ It listens on `http://localhost:4010/api/v3`, and its README gives the secret ke
 3. The API reads the payment from Payriff. An approved payment with the right amount and currency makes the order `PAID`, once. Any other amount becomes `REVIEW` and the order stays as it is
 4. `PaymentWorker` reads unfinished payments again: every minute at first, then less often, and stops after 24 hours. A callback still works after that
 
+A gift certificate is paid for in the same way. `POST /me/certificates` opens the page, the browser goes on to `/checkout/result?certificate={purchase id}`, and an approved payment issues the certificate once.
+
 A payment that arrives for a cancelled, expired or already paid order is returned to the card without anybody asking.
 
 No call to Payriff runs inside a database transaction. The state is saved before and after it, under a lock on the order.
@@ -65,6 +67,7 @@ A payment can be refunded for 30 days, and the commission is not returned. A lat
 - When an order has a seller's goods, staff choose the returned items, because the seller's share and the commission shrink with them
 - An order has one unfinished refund at a time. Bonuses and stock change only after Payriff confirms
 - When Payriff does not answer, the refund stays `SENDING` and is never sent again blindly. The worker reads the payment and decides. Payriff's SDK does not document a refunded amount, so without one a second partial refund cannot be told from the first: it stays `SENDING` and has to be checked in the Payriff cabinet
+- A gift certificate bought online is refunded as a whole, and only while nothing is spent from it. It is switched off before the request goes to Payriff, so it cannot be spent meanwhile. If Payriff refuses, it works again; while Payriff has not confirmed, it stays off
 
 ## Seller payouts
 

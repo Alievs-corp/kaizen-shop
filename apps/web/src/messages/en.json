@@ -18,7 +18,8 @@
     "skip": "Skip to content",
     "favourites": "Favourites",
     "support": "Support",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "certificates": "Gift certificate"
   },
   "home": {
     "eyebrow": "Anime store",
@@ -220,7 +221,8 @@
       "orders": "My orders",
       "bonuses": "Bonuses",
       "profile": "My details",
-      "addresses": "Addresses"
+      "addresses": "Addresses",
+      "certificates": "My certificates"
     },
     "signedOut": "Sign in with your phone number to see your profile.",
     "signIn": "Sign in",
@@ -245,7 +247,9 @@
       "activity": "My activity",
       "activityText": "Events and giveaways",
       "notifications": "Notifications",
-      "notificationsText": "News and your choices"
+      "notificationsText": "News and your choices",
+      "certificates": "My certificates",
+      "certificatesText": "Gift certificates you bought and their codes"
     },
     "bonusBalance": "{amount} bonus",
     "nextRank": "Spend {amount} more to reach {rank}.",
@@ -298,7 +302,8 @@
     "editNamed": "Edit the address: {name}",
     "remove": "Remove",
     "removeNamed": "Remove the address: {name}",
-    "removeQuestion": "Remove this address?"
+    "removeQuestion": "Remove this address?",
+    "certificatesText": "The gift certificates you bought, their codes and what is left on them."
   },
   "bonuses": {
     "balance": "Bonus balance",
@@ -1081,6 +1086,69 @@
       "CANCELLED": "The order is cancelled. The bonuses and codes you used are back.",
       "EXPIRED": "The payment did not arrive in time. You can put the items in the cart again.",
       "REFUNDED": "The money went back to the card. Depending on the bank it can take a few days."
+    }
+  },
+  "certificates": {
+    "title": "Gift certificate",
+    "description": "Buy a Kaizen Shop gift certificate online: the code appears in your account at once.",
+    "text": "Let your friend choose what they love. The code appears in your account right after you pay.",
+    "choose": "Choose an amount",
+    "validUntil": "Valid for {months, plural, one {# month} other {# months}}: if you buy now, until {date}.",
+    "pay": "Pay {amount}",
+    "signIn": "Sign in to buy",
+    "wait": "One moment",
+    "payriff": "You enter your card on Payriff's page. We never see or store it.",
+    "terms": "Terms",
+    "termCode": "Anyone who has the code can use it, so give it only to the person it is for.",
+    "termParts": "Enter the code in the cart. The amount can be spent in parts, and the rest is kept until the certificate expires.",
+    "termCard": "A certificate is paid for by card only: bonuses and promo codes do not apply, and buying one earns no bonuses.",
+    "termRefund": "If it has never been used, the money can go back to the card within 30 days. Write to support to ask for it.",
+    "mine": "See my certificates",
+    "notOnSale": "Certificates are not sold online right now.",
+    "offerFailed": "The certificates could not be loaded. Refresh the page a little later.",
+    "problem": {
+      "changed": "This certificate is already paid for, or its terms have changed. Check your certificates and the new terms.",
+      "tooMany": "Too many attempts. Try again in an hour.",
+      "closed": "Online payment is not working right now. Try again a little later.",
+      "failed": "The payment page could not be opened. Try again a little later."
+    },
+    "show": "Show the code",
+    "showNamed": "Show the code ending {ending}",
+    "copy": "Copy",
+    "copied": "The code is copied.",
+    "copyFailed": "It could not be copied. Select the code and copy it yourself.",
+    "codeFailed": "The code could not be shown. Try again a little later, and write to support if it still fails.",
+    "use": "Use in the cart",
+    "balance": "Left",
+    "expires": "Valid until",
+    "bought": "Bought",
+    "expiresOn": "Valid until {date}",
+    "named": "Gift certificate, {amount}",
+    "loading": "Loading",
+    "none": "You have not bought a certificate yet.",
+    "toShop": "Buy a certificate",
+    "buyMore": "Buy another",
+    "listFailed": "The certificates could not be loaded.",
+    "missing": "There is no such certificate.",
+    "retry": "Try again",
+    "more": "Show more",
+    "state": {
+      "waiting": "Waiting for payment",
+      "ready": "Ready",
+      "empty": "Used up",
+      "expired": "Expired",
+      "off": "Switched off",
+      "refunding": "Being refunded",
+      "refunded": "Refunded"
+    },
+    "explain": {
+      "waiting": "The payment is not confirmed yet. If you were charged, this page updates on its own. If the card was not accepted, pay again.",
+      "ready": "Thank you. Show the code, copy it and give it away.",
+      "empty": "The whole amount of this certificate is spent.",
+      "expired": "This certificate has expired.",
+      "off": "This certificate is switched off. Support can tell you why.",
+      "refunding": "The code does not work until the bank answers.",
+      "refunded": "The money went back to the card and the code no longer works. Your bank may need a few days."
     }
   }
 }

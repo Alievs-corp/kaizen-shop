@@ -14,10 +14,23 @@ public interface PaymentRefundRepository extends JpaRepository<PaymentRefund, UU
 
     List<PaymentRefund> findByOrderIdOrderByCreatedAtDesc(UUID orderId);
 
+    List<PaymentRefund> findByPurchaseIdOrderByCreatedAtDesc(UUID purchaseId);
+
+    List<PaymentRefund> findByPaymentIdAndStatus(UUID paymentId, RefundStatus status);
+
+    Optional<PaymentRefund> findByPurchaseIdAndRequestId(UUID purchaseId, UUID requestId);
+
     Optional<PaymentRefund> findByOrderIdAndRequestId(UUID orderId, UUID requestId);
 
     @Query("select r.orderId from PaymentRefund r where r.id = :id")
     Optional<UUID> findOrderId(@Param("id") UUID id);
+
+    @Query("select r.purchaseId from PaymentRefund r where r.id = :id")
+    Optional<UUID> findPurchaseId(@Param("id") UUID id);
+
+    @Query("select coalesce(sum(r.money), 0) from PaymentRefund r where r.purchaseId is not null and r.kind = STAFF "
+            + "and r.status = DONE and r.createdAt >= :from and r.createdAt < :to")
+    BigDecimal sumCertificates(@Param("from") Instant from, @Param("to") Instant to);
 
     @Query("select coalesce(sum(r.goods), 0) from PaymentRefund r where r.kind = STAFF and r.status = DONE "
             + "and r.createdAt >= :from and r.createdAt < :to")
