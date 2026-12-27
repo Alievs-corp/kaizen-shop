@@ -4,5 +4,6 @@ public enum NotificationKind {
     BACK_IN_STOCK,
     REQUEST_FULFILLED,
     NEWS,
-    NEW_PRODUCT
+    NEW_PRODUCT,
+    ORDER_STATUS
 }

@@ -1,11 +1,13 @@
 package az.kaizenshop.wishlist;
 
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,8 +20,9 @@ public interface StockAlertRepository extends JpaRepository<StockAlert, UUID> {
     @Query("select distinct a.productId from StockAlert a where a.productId in :productIds")
     Set<UUID> findAwaited(@Param("productIds") Collection<UUID> productIds);
 
-    @Query("select a.userId from StockAlert a where a.productId = :productId")
-    List<UUID> findSubscribers(@Param("productId") UUID productId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from StockAlert a where a.productId = :productId order by a.id")
+    List<StockAlert> lockSubscribers(@Param("productId") UUID productId);
 
     @Modifying
     @Query(

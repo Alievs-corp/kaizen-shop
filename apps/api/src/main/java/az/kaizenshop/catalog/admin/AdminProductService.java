@@ -209,7 +209,7 @@ public class AdminProductService {
             variant.setName(item.name() == null ? LocalizedText.empty() : item.name().toText());
             variant.setPrice(Money.of(item.price()));
             variant.setCompareAtPrice(Money.nullable(item.compareAtPrice()));
-            variant.setStock(item.stock());
+            applyStock(variant, item, path);
             variant.setActive(item.enabled());
             if (item.id() == null) {
                 product.addVariant(variant);
@@ -218,6 +218,17 @@ public class AdminProductService {
         }
         product.getVariants().sort(Comparator.comparingInt(ProductVariant::getPosition));
         product.refreshPrice();
+    }
+
+    private static void applyStock(ProductVariant variant, AdminProductRequest.Variant item, String path) {
+        boolean untouched = item.id() != null && item.stock().equals(item.previousStock());
+        if (untouched || (item.id() != null && item.stock() == variant.getStock())) {
+            return;
+        }
+        if (item.id() != null && !Integer.valueOf(variant.getStock()).equals(item.previousStock())) {
+            throw ApiException.invalid(path + "stock", "Stock has changed meanwhile");
+        }
+        variant.setStock(item.stock());
     }
 
     private String generatedSku(

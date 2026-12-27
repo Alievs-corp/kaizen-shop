@@ -22,6 +22,8 @@ spring:
       password: ${REDIS_PASSWORD:}
   task:
     scheduling:
+      pool:
+        size: 4
       shutdown:
         await-termination: true
         await-termination-period: 20s
@@ -89,4 +91,15 @@ app:
     sender: ${BREVO_SMS_SENDER:}
     timeout: 15s
   broadcasts:
+    worker: true
+  orders:
+    reservation: 30m
+    max-unpaid: 3
+    worker: true
+  payments:
+    base-url: ${PAYRIFF_BASE_URL:https://api.payriff.com/api/v3}
+    secret-key: ${PAYRIFF_SECRET_KEY:}
+    site-url: ${SITE_URL:http://localhost:3000}
+    timeout: 20s
+    refund-window: 30d
     worker: true

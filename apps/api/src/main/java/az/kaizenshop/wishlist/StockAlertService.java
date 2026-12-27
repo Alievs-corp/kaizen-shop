@@ -55,7 +55,9 @@ public class StockAlertService {
     public void onProductChanged(ProductChanged change) {
         Set<UUID> awaited = alerts.findAwaited(change.productIds());
         for (UUID productId : catalog.inStock(awaited)) {
-            List<UUID> subscribers = alerts.findSubscribers(productId);
+            List<UUID> subscribers = alerts.lockSubscribers(productId).stream()
+                    .map(StockAlert::getUserId)
+                    .toList();
             notifications.send(subscribers, NotificationKind.BACK_IN_STOCK, productId);
             alerts.removeAll(productId, subscribers);
         }

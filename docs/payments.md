@@ -27,9 +27,43 @@ It listens on `http://localhost:4010/api/v3`, and its README gives the secret ke
 - Every answer is an envelope with a `code`; `00000` means success
 - Card details are entered on Payriff's page and never reach our servers
 
+## How it works
+
+1. `POST /me/orders/{id}/payment` saves an attempt with its own RRN, opens a Payriff order and answers the address of the payment page. An order has at most one open attempt
+2. Payriff calls `SITE_URL/api/payments/callback/{payment id}`. The web route drops the body and asks the API to check that payment. A browser goes on to `/checkout/result?order={order id}`; without `order` when the payment could not be checked
+3. The API reads the payment from Payriff. An approved payment with the right amount and currency makes the order `PAID`, once. Any other amount becomes `REVIEW` and the order stays as it is
+4. `PaymentWorker` reads unfinished payments again: every minute at first, then less often, and stops after 24 hours. A callback still works after that
+
+A payment that arrives for a cancelled, expired or already paid order is returned to the card without anybody asking.
+
+No call to Payriff runs inside a database transaction. The state is saved before and after it, under a lock on the order.
+
+## Settings
+
+| Variable | Notes |
+|---|---|
+| `PAYRIFF_SECRET_KEY` | Without it the payment endpoint answers `503`. The `local` profile uses the emulator's key |
+| `PAYRIFF_BASE_URL` | Defaults to `https://api.payriff.com/api/v3`, in the `local` profile to the emulator |
+| `SITE_URL` | Public address of the web app, used for the callback |
+
+## Test against the emulator
+
+With the emulator running:
+
+```bash
+PAYRIFF_EMULATOR_URL=http://localhost:4010 ./gradlew test --tests '*PayriffEmulatorTest'
+```
+
+These tests reset the emulator. Without the variable they are left out; CI always runs them.
+
 ## Refunds
 
 A payment can be refunded for 30 days, and the commission is not returned. A later attempt answers HTTP 400 with code `01000`. The admin panel says so instead of offering a refund that will fail.
+
+- Staff name the value of the goods and, separately, a part of the delivery fee. Bonuses and a gift certificate get their share back, the rest goes to the card
+- When all goods are refunded the order becomes `REFUNDED`. Its items return to stock if they had not been shipped or handed over. A partial refund never changes the stock
+- An order has one unfinished refund at a time. Bonuses and stock change only after Payriff confirms
+- When Payriff does not answer, the refund stays `SENDING` and is never sent again blindly. The worker reads the payment and decides. Payriff's SDK does not document a refunded amount, so without one a second partial refund cannot be told from the first: it stays `SENDING` and has to be checked in the Payriff cabinet
 
 ## Seller payouts
 

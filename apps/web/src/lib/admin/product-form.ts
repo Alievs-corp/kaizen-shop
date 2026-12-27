@@ -63,6 +63,7 @@ export const productFormSchema = z
           price: priceField,
           compareAtPrice: optionalPrice,
           stock: stockField,
+          previousStock: z.number().nullable(),
           active: z.boolean(),
         }),
       )
@@ -113,6 +114,7 @@ export const emptyVariant: VariantFormValues = {
   price: "",
   compareAtPrice: "",
   stock: "0",
+  previousStock: null,
   active: true,
 };
 
@@ -143,6 +145,7 @@ export function productValues(product: AdminProduct | null): ProductFormValues {
           price: variant.price,
           compareAtPrice: variant.compareAtPrice ?? "",
           stock: String(variant.stock),
+          previousStock: variant.stock,
           active: variant.active,
         }))
       : [emptyVariant],
@@ -167,6 +170,7 @@ export function productPayload(values: ProductFormValues): ProductPayload {
       price: normalizePrice(variant.price),
       compareAtPrice: variant.compareAtPrice ? normalizePrice(variant.compareAtPrice) : null,
       stock: Number.parseInt(variant.stock, 10),
+      previousStock: variant.previousStock,
       active: variant.active,
     })),
   };

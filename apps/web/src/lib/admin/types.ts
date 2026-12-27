@@ -97,6 +97,7 @@ export type ProductPayload = {
     price: string;
     compareAtPrice: string | null;
     stock: number;
+    previousStock: number | null;
     active: boolean;
   }[];
 };

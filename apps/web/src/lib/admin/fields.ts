@@ -48,6 +48,7 @@ export function localizedValues(value?: LocalizedText | null): LocalizedValues {
 
 const serverMessages: Record<string, string> = {
   "SKU already in use": "Bu SKU artıq istifadə olunur",
+  "Stock has changed meanwhile": "Bu müddətdə say dəyişib. Səhifəni yeniləyib təzədən yazın",
   "Must be higher than the price": "Köhnə qiymət cari qiymətdən yüksək olmalıdır",
   "Category not found": "Kateqoriya tapılmadı",
   "Anime universe not found": "Anime kainatı tapılmadı",

@@ -63,7 +63,9 @@ class AdminProductApiTest extends ApiTest {
         String id = created.get("id").asString();
         String medium = created.get("variants").get(1).get("id").asString();
 
-        update(id, payload(category, item(medium, "M", "15.00", 7), item(null, "S", "9.00", 4)))
+        Map<String, Object> restocked = item(medium, "M", "15.00", 7);
+        restocked.put("previousStock", 2);
+        update(id, payload(category, restocked, item(null, "S", "9.00", 4)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.variants.length()").value(2))
                 .andExpect(jsonPath("$.data.variants[0].id").value(medium))
@@ -119,6 +121,34 @@ class AdminProductApiTest extends ApiTest {
         Map<String, Object> taken = payload(category, item(null, "A", "5.00", 1));
         taken.put("slug", "other");
         update(id, taken).andExpect(status().isConflict());
+    }
+
+    @Test
+    void savingAnOldFormDoesNotBringSoldStockBack() throws Exception {
+        Category category = category("figures", null);
+        JsonNode saved = data(create(payload(category, item(null, "A", "5.00", 3))));
+        String id = saved.get("id").asString();
+        String variant = saved.at("/variants/0/id").asString();
+        jdbc.update("update product_variants set stock = 1");
+
+        Map<String, Object> untouched = item(variant, "A", "6.00", 3);
+        untouched.put("previousStock", 3);
+        update(id, payload(category, untouched))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.variants[0].stock").value(1))
+                .andExpect(jsonPath("$.data.variants[0].price").value("6.00"));
+
+        Map<String, Object> stale = item(variant, "A", "6.00", 10);
+        stale.put("previousStock", 3);
+        update(id, payload(category, stale))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.data['variants[0].stock']").exists());
+        update(id, payload(category, item(variant, "A", "6.00", 10))).andExpect(status().isBadRequest());
+
+        stale.put("previousStock", 1);
+        update(id, payload(category, stale))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.variants[0].stock").value(10));
     }
 
     @Test

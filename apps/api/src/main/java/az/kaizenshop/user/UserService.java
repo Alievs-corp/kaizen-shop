@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -61,6 +62,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public User get(UUID id) {
         return users.findById(id).orElseThrow(() -> ApiException.notFound("User not found"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lock(UUID id) {
+        users.lockById(id).orElseThrow(() -> ApiException.notFound("User not found"));
     }
 
     @Transactional(readOnly = true)

@@ -98,7 +98,7 @@ public class PromoCodeService {
         }
         BigDecimal discount = code.discountOn(code.isWithCampaigns() ? basis.total() : basis.regularTotal());
         return discount.signum() > 0
-                ? new PromoOutcome(code.getCode(), discount, null)
+                ? new PromoOutcome(code.getCode(), discount, null, code.isWithCampaigns())
                 : PromoOutcome.refused(code.getCode(), OfferProblem.NOTHING_TO_DISCOUNT);
     }
 
