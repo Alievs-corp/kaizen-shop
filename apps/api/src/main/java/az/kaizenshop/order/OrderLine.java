@@ -34,6 +34,9 @@ public class OrderLine extends BaseEntity {
     @Column(name = "product_id", nullable = false, updatable = false)
     private UUID productId;
 
+    @Column(name = "seller_id", updatable = false)
+    private UUID sellerId;
+
     @Column(nullable = false, updatable = false, length = 280)
     private String slug;
 

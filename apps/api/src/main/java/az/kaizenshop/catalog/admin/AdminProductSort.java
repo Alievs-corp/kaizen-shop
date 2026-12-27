@@ -3,14 +3,12 @@ package az.kaizenshop.catalog.admin;
 import az.kaizenshop.catalog.Franchise;
 import az.kaizenshop.catalog.Product;
 import az.kaizenshop.catalog.ProductSpecifications;
-import az.kaizenshop.catalog.ProductVariant;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.data.jpa.domain.Specification;
@@ -93,11 +91,7 @@ public record AdminProductSort(Field field, boolean descending) {
         STOCK {
             @Override
             Expression<?> key(Root<Product> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
-                Subquery<Long> total = query.subquery(Long.class);
-                Root<ProductVariant> variant = total.from(ProductVariant.class);
-                total.select(cb.coalesce(cb.sumAsLong(variant.get("stock")), 0L))
-                        .where(cb.equal(variant.get("product"), root), cb.isTrue(variant.get("active")));
-                return total;
+                return ProductSpecifications.totalStock(root, query, cb);
             }
         },
         STATUS {

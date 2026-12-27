@@ -214,6 +214,7 @@ public class CheckoutService {
             OrderLine line = new OrderLine();
             line.setVariantId(priced.variantId());
             line.setProductId(priced.productId());
+            line.setSellerId(variant.sellerId());
             line.setSlug(priced.slug());
             line.setProductName(variant.productName());
             line.setVariantName(variant.variantName());

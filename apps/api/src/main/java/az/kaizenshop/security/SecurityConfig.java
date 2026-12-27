@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -52,7 +53,11 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(
-            HttpSecurity http, JwtService jwtService, AccountAccess access, ObjectMapper mapper) {
+            HttpSecurity http,
+            JwtService jwtService,
+            AccountAccess access,
+            SellerAccess sellers,
+            ObjectMapper mapper) {
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -70,6 +75,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/admin/**")
                         .hasAnyRole(Role.STAFF.name(), Role.ADMIN.name())
+                        .requestMatchers("/seller/**")
+                        .access((authentication, context) -> new AuthorizationDecision(isActiveSeller(sellers)))
                         .anyRequest()
                         .authenticated())
                 .exceptionHandling(exceptions -> exceptions
@@ -95,6 +102,13 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
+    }
+
+    private static boolean isActiveSeller(SellerAccess sellers) {
+        return CurrentUser.find()
+                .filter(user -> user.role() == Role.SELLER)
+                .filter(user -> sellers.isActiveSeller(user.id()))
+                .isPresent();
     }
 
     private static void write(ObjectMapper mapper, HttpServletResponse response, HttpStatus status, String message)

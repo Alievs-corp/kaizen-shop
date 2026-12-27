@@ -38,6 +38,9 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
     @Query("select l from OrderLine l where l.order.id in :ids order by l.position")
     List<OrderLine> findLines(@Param("ids") Collection<UUID> ids);
 
+    @Query("select l from OrderLine l where l.order.id in :ids and l.sellerId = :sellerId order by l.position")
+    List<OrderLine> findLinesSoldBy(@Param("sellerId") UUID sellerId, @Param("ids") Collection<UUID> ids);
+
     @Query("select count(l) > 0 from OrderLine l where l.order.userId = :userId and l.productId = :productId "
             + "and l.order.status in :statuses")
     boolean hasBought(

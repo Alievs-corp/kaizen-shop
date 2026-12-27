@@ -2,6 +2,7 @@ package az.kaizenshop.catalog.admin;
 
 import az.kaizenshop.catalog.ProductStatus;
 import az.kaizenshop.common.LocalizedText;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -22,6 +23,7 @@ public record AdminProductRequest(
         @Valid Description description,
         @NotNull UUID categoryId,
         UUID franchiseId,
+        @Schema(type = "string", format = "uuid", nullable = true) SellerChoice sellerId,
         @NotNull ProductStatus status,
         boolean isNew,
         @Size(max = 12) List<@NotBlank @Size(max = 500) @Pattern(regexp = IMAGE_ADDRESS) String> images,
@@ -31,11 +33,30 @@ public record AdminProductRequest(
     public static final int MAX_STOCK = 1_000_000;
     public static final String MIN_PRICE = "0.01";
 
-    static final String IMAGE_ADDRESS = "https?://\\S+|/(?!/)\\S*";
+    public static final String IMAGE_ADDRESS = "https?://\\S+|/(?!/)\\S*";
 
     public AdminProductRequest {
         images = images == null ? List.of() : images;
         attributes = attributes == null ? List.of() : attributes;
+    }
+
+    public AdminProductRequest(
+            Name name,
+            Description description,
+            UUID categoryId,
+            UUID franchiseId,
+            ProductState state,
+            List<String> images,
+            List<Attribute> attributes,
+            List<Variant> variants) {
+        this(
+                state.slug(), name, description, categoryId, franchiseId, null, state.status(), state.isNew(), images,
+                attributes, variants);
+    }
+
+    public record ProductState(String slug, ProductStatus status, boolean isNew) {
+
+        public static final ProductState DRAFT = new ProductState(null, ProductStatus.DRAFT, false);
     }
 
     public record Name(

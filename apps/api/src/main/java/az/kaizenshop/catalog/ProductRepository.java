@@ -44,6 +44,10 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     Optional<Product> findBySlug(String slug);
 
+    boolean existsByIdAndSellerId(UUID id, UUID sellerId);
+
+    Optional<Product> findByIdAndSellerId(UUID id, UUID sellerId);
+
     long countByStatus(ProductStatus status);
 
     @Query("select new az.kaizenshop.catalog.IdCount(p.category.id, count(p)) from Product p group by p.category.id")

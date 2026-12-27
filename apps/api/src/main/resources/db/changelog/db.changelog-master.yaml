@@ -33,3 +33,5 @@ databaseChangeLog:
       file: db/changelog/changes/016-payments.yaml
   - include:
       file: db/changelog/changes/017-order-line-campaign.yaml
+  - include:
+      file: db/changelog/changes/018-order-line-seller.yaml
