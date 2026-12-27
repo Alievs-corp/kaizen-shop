@@ -22,6 +22,16 @@ async function forward(request: Request, path: string[], token: string | undefin
   return fetch(target, { method: request.method, headers, body, cache: "no-store" });
 }
 
+async function renew(refreshToken: string) {
+  try {
+    return (await refreshSession(refreshToken)).accessToken;
+  } catch (error) {
+    if (!(error instanceof ApiError && (error.status === 401 || error.status === 403))) return null;
+    await clearSession();
+    return undefined;
+  }
+}
+
 async function handle(request: Request, context: Context) {
   if (!isSameOrigin(request)) return fail(403, "Forbidden");
   const { path } = await context.params;
@@ -32,18 +42,11 @@ async function handle(request: Request, context: Context) {
   const body = request.method === "GET" || request.method === "HEAD" ? null : await request.arrayBuffer();
   const { accessToken, refreshToken } = await readTokens();
 
-  let response = await forward(request, path, accessToken, body).catch(() => null);
-  if (response?.status === 401 && refreshToken) {
-    const auth = await refreshSession(refreshToken).catch((error: unknown) => {
-      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return "rejected" as const;
-      return "unavailable" as const;
-    });
-    if (auth === "unavailable") return fail(502, "Service unavailable");
-    if (auth === "rejected") {
-      await clearSession();
-      return fail(401, "Session expired");
-    }
-    response = await forward(request, path, auth.accessToken, body).catch(() => null);
+  let response = accessToken ? await forward(request, path, accessToken, body).catch(() => null) : undefined;
+  if (response === undefined || (response?.status === 401 && refreshToken)) {
+    const token = refreshToken ? await renew(refreshToken) : undefined;
+    if (token === null) return fail(502, "Service unavailable");
+    response = await forward(request, path, token, body).catch(() => null);
   }
   if (!response) return fail(502, "Service unavailable");
 

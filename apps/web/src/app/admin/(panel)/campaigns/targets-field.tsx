@@ -14,18 +14,42 @@ import { useGetFranchisesQuery } from "@/lib/admin/api/franchises";
 import { useGetProductsQuery } from "@/lib/admin/api/products";
 import { useGetTargetNamesQuery } from "@/lib/admin/api/promotions";
 import { categoryOptions } from "@/lib/admin/categories";
-import { maxTargets, type TargetScope } from "@/lib/admin/promotions";
+import { maxTargets, missingTargets, type TargetScope } from "@/lib/admin/promotions";
 import { fold, textOf } from "@/lib/admin/text";
 
 type Option = { value: string; label: string };
 
 const unnamed = "Saytda görünməyən seçim";
 
+const deleted = "Silinmiş seçim";
+
+const chosenListClass =
+  "divide-border border-border flex max-h-72 flex-col divide-y overflow-y-auto rounded-md border";
+
 function Status({ error, busy }: { error: unknown; busy: boolean }) {
   return (
     <p role="status" className="text-xs font-bold empty:hidden">
       {error ? describeError(error) : busy ? "Yüklənir" : null}
     </p>
+  );
+}
+
+function ChosenRow({ name, onRemove }: { name: string; onRemove?: () => void }) {
+  return (
+    <li className="flex min-h-10 items-center justify-between gap-3 px-3 py-1">
+      <span className="min-w-0 break-words">{name}</span>
+      {onRemove ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-destructive"
+          aria-label={`Seçimdən sil: ${name}`}
+          onClick={onRemove}
+        >
+          <Trash />
+        </Button>
+      ) : null}
+    </li>
   );
 }
 
@@ -41,9 +65,24 @@ function OptionList({
   const id = useId();
   const [text, setText] = useState("");
   const shown = options.filter((option) => fold(option.label).includes(fold(text)));
+  const missing = missingTargets(value, options);
 
   return (
     <div className="flex flex-col gap-2">
+      {missing.length > 0 ? (
+        <>
+          <p className="font-bold">Bunlar artıq mövcud deyil. Kampaniyanı saxlamaq üçün onları silin.</p>
+          <ul className={chosenListClass}>
+            {missing.map((target) => (
+              <ChosenRow
+                key={target}
+                name={deleted}
+                onRemove={() => onChange(value.filter((item) => item !== target))}
+              />
+            ))}
+          </ul>
+        </>
+      ) : null}
       <Input
         type="search"
         value={text}
@@ -129,25 +168,10 @@ function ChosenList({
   return (
     <>
       <Status error={error} busy={isLoading} />
-      <ul className="divide-border border-border flex max-h-72 flex-col divide-y overflow-y-auto rounded-md border">
+      <ul className={chosenListClass}>
         {value.map((id) => {
           const name = known[id] ?? data?.[id] ?? (isLoading ? "Yüklənir" : unnamed);
-          return (
-            <li key={id} className="flex min-h-10 items-center justify-between gap-3 px-3 py-1">
-              <span className="min-w-0 break-words">{name}</span>
-              {onRemove ? (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-destructive"
-                  aria-label={`Seçimdən sil: ${name}`}
-                  onClick={() => onRemove(id)}
-                >
-                  <Trash />
-                </Button>
-              ) : null}
-            </li>
-          );
+          return <ChosenRow key={id} name={name} onRemove={onRemove ? () => onRemove(id) : undefined} />;
         })}
       </ul>
     </>

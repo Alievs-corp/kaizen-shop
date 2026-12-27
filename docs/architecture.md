@@ -352,7 +352,7 @@ Votes go through `createVoteStore` in `apps/web/src/lib/votes.ts`: the screen ch
 
 The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. It passes `X-Forwarded-For` on, so limits for guests count the visitor and not the web server. Server components call the API directly through `API_URL`.
 
-The cart page prices through `/api/backend/cart/quote`, so a signed-in shopper is quoted with their own balance, rank and personal codes. The promo code, the bonus amount and the certificate code live in `sessionStorage` beside the cart (`useCartOffers`), because a certificate code is worth money and must not stay on a shared device. They are dropped when the signed-in person leaves or changes. The checkout reads the same values.
+The cart page prices through `/api/backend/cart/quote`, so a signed-in shopper is quoted with their own balance, rank and personal codes. The promo code, the bonus amount and the certificate code live in `sessionStorage` beside the cart (`useCartOffers`), because a certificate code is worth money and must not stay on a shared device. They are stored with the id of their owner, and after a reload only the same person, or somebody who entered them as a guest and then signed in, gets them back. The checkout reads the same values.
 
 ## 7. Search engines and link previews
 

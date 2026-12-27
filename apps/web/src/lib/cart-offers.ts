@@ -1,7 +1,9 @@
-import type { LoyaltyProgramme, OfferProblem, QuoteBonuses } from "@/lib/api/types";
-import { comparePrices } from "@/lib/money";
+import type { CartQuote, LoyaltyProgramme, OfferProblem } from "@/lib/api/types";
+import { comparePrices, qepikOf } from "@/lib/money";
 
 export type CartOffers = { promoCode: string; bonuses: string; certificateCode: string };
+
+export type OwnedOffers = { owner: string | null; offers: CartOffers };
 
 export const noOffers: CartOffers = { promoCode: "", bonuses: "", certificateCode: "" };
 
@@ -16,19 +18,39 @@ function readCode(value: unknown): string {
   return typeof value === "string" ? value.trim().slice(0, maxCodeLength) : "";
 }
 
-export function parseOffers(raw: string | null): CartOffers {
+const unowned: OwnedOffers = { owner: null, offers: noOffers };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function parseOwnedOffers(raw: string | null): OwnedOffers {
   try {
     const value: unknown = JSON.parse(raw ?? "null");
-    if (typeof value !== "object" || value === null) return noOffers;
-    const { promoCode, bonuses, certificateCode } = value as Record<string, unknown>;
+    if (!isRecord(value) || !isRecord(value.offers)) return unowned;
+    const { owner } = value;
+    if (owner !== null && typeof owner !== "string") return unowned;
+    const { promoCode, bonuses, certificateCode } = value.offers;
     return {
-      promoCode: readCode(promoCode),
-      bonuses: (typeof bonuses === "string" && readBonusAmount(bonuses)) || "",
-      certificateCode: readCode(certificateCode),
+      owner,
+      offers: {
+        promoCode: readCode(promoCode),
+        bonuses: (typeof bonuses === "string" && readBonusAmount(bonuses)) || "",
+        certificateCode: readCode(certificateCode),
+      },
     };
   } catch {
-    return noOffers;
+    return unowned;
   }
+}
+
+export function offersFor(stored: OwnedOffers, person: string | null): OwnedOffers {
+  if (stored.owner === person) return stored;
+  return { owner: person, offers: stored.owner === null ? stored.offers : noOffers };
+}
+
+export function lostSession(quote: Pick<CartQuote, "bonuses">, person: string | null): boolean {
+  return person !== null && quote.bonuses === null;
 }
 
 export function hasOffers(offers: CartOffers): boolean {
@@ -67,16 +89,20 @@ export function certificateProblemKey(problem: OfferProblem): CertificateProblem
 export type BonusNote = "debt" | "none" | "belowMinimum" | "closed" | "capped" | null;
 
 export function bonusNote(
-  { balance, available, used }: QuoteBonuses,
+  { total, bonuses, certificate }: Pick<CartQuote, "total" | "bonuses" | "certificate">,
   wanted: string,
-  programme: Pick<LoyaltyProgramme, "active" | "maxSpendPercent" | "minSpendTotal"> | null,
+  programme: Pick<LoyaltyProgramme, "active" | "maxSpendPercent" | "minSpendTotal"> | null | undefined,
 ): BonusNote {
+  if (!programme || !bonuses) return null;
+  const { balance, available, used } = bonuses;
   const sign = comparePrices(balance, "0");
   if (sign < 0) return "debt";
   if (sign === 0) return "none";
   if (comparePrices(available, "0") === 0) {
-    const open = programme?.active === true && comparePrices(programme.maxSpendPercent, "0") > 0;
-    return open && comparePrices(programme.minSpendTotal, "0") > 0 ? "belowMinimum" : "closed";
+    const due = qepikOf(total) + qepikOf(certificate?.used ?? "0") + qepikOf(used);
+    if (due === 0n) return null;
+    if (!programme.active || comparePrices(programme.maxSpendPercent, "0") === 0) return "closed";
+    return due < qepikOf(programme.minSpendTotal) ? "belowMinimum" : null;
   }
   return wanted && comparePrices(wanted, used) > 0 ? "capped" : null;
 }

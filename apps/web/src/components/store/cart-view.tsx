@@ -18,10 +18,17 @@ import { StoreImage } from "@/components/store/store-image";
 import { TransitionLink } from "@/components/store/transition-link";
 import type { CartItemInput, CartQuote } from "@/lib/api/types";
 import { request, statusOf } from "@/lib/backend";
-import { hasOffers, offersBody, quoteFailure, type CartOffers, type QuoteFailure } from "@/lib/cart-offers";
+import {
+  hasOffers,
+  lostSession,
+  offersBody,
+  quoteFailure,
+  type CartOffers,
+  type QuoteFailure,
+} from "@/lib/cart-offers";
 import { comparePrices, formatAmount, formatPrice } from "@/lib/money";
 
-type Priced = { quote: CartQuote; offers: CartOffers };
+type Priced = { quote: CartQuote; offers: CartOffers; person: string | null };
 
 function askForQuote(items: CartItemInput[], offers: CartOffers, locale: string) {
   return request<CartQuote>("/api/backend/cart/quote", {
@@ -29,16 +36,6 @@ function askForQuote(items: CartItemInput[], offers: CartOffers, locale: string)
     body: { items, ...offersBody(offers) },
     locale,
   });
-}
-
-async function fetchQuote(items: CartItemInput[], offers: CartOffers, locale: string) {
-  try {
-    return await askForQuote(items, offers, locale);
-  } catch (error) {
-    if (statusOf(error) !== 401) throw error;
-    endSession();
-    return askForQuote(items, offers, locale);
-  }
 }
 
 function Empty() {
@@ -112,10 +109,14 @@ export function CartView() {
   useEffect(() => {
     if (items.length === 0 || person === undefined) return;
     let active = true;
-    fetchQuote(items, offers, locale).then(
+    askForQuote(items, offers, locale).then(
       (quote) => {
         if (!active) return;
-        setPriced({ quote, offers });
+        if (lostSession(quote, person)) {
+          endSession();
+          return;
+        }
+        setPriced({ quote, offers, person });
         setFailure(null);
         keepOnly(quote.lines.map((line) => line.variantId));
         for (const line of quote.lines) {
@@ -124,7 +125,9 @@ export function CartView() {
         }
       },
       (error: unknown) => {
-        if (active) setFailure(quoteFailure(statusOf(error), offers));
+        if (!active) return;
+        if (statusOf(error) === 401 && person !== null) endSession();
+        else setFailure(quoteFailure(statusOf(error), offers));
       },
     );
     return () => {
@@ -154,7 +157,7 @@ export function CartView() {
     );
   }
 
-  if (!priced) {
+  if (!priced || priced.person !== person) {
     return (
       <div className="space-y-3" aria-busy="true">
         {items.map((item) => (

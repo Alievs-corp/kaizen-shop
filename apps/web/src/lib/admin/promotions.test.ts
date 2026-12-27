@@ -10,6 +10,7 @@ import {
   certificateParams,
   certificatePayload,
   certificateStatus,
+  missingTargets,
   promoCodeFormSchema,
   promoCodeParams,
   promoCodePayload,
@@ -95,6 +96,10 @@ describe("campaign form", () => {
   it("wants targets and an end after the start", () => {
     expect(campaignProblems({ scope: "PRODUCT" })).toEqual(["targetIds"]);
     expect(campaignProblems({ endsAt: campaignValues(campaign).startsAt })).toEqual(["endsAt"]);
+  });
+
+  it("finds chosen targets that were deleted", () => {
+    expect(missingTargets(["figures", "gone"], [{ value: "figures" }, { value: "books" }])).toEqual(["gone"]);
   });
 
   it("names the state of a campaign", () => {

@@ -55,6 +55,11 @@ export const campaignScopeLabels: Record<CampaignScope, string> = {
 
 export const maxTargets = 200;
 
+export function missingTargets(chosen: readonly string[], options: readonly { value: string }[]): string[] {
+  const known = new Set(options.map((option) => option.value));
+  return chosen.filter((id) => !known.has(id));
+}
+
 export type AdminCampaign = {
   id: string;
   name: LocalizedText;

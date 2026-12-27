@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useCsvExport } from "@/hooks/use-csv-export";
 import { fieldOf } from "@/lib/admin/activity";
-import { describeError, isAdminApiError } from "@/lib/admin/api/errors";
+import { describeError } from "@/lib/admin/api/errors";
 import { loyaltyApi, useAdjustBonusesMutation, useGetBonusEntriesQuery } from "@/lib/admin/api/loyalty";
 import { formatDateTime } from "@/lib/admin/format";
 import {
@@ -25,7 +25,7 @@ import {
   type AdminBonusEntry,
   type BonusCustomer,
 } from "@/lib/admin/loyalty";
-import { showSaveError } from "@/lib/admin/save-errors";
+import { conflictText, saveConflict, showSaveError } from "@/lib/admin/save-errors";
 import { useAppDispatch } from "@/lib/admin/store";
 import { formatChange } from "@/lib/loyalty";
 import { formatAmount } from "@/lib/money";
@@ -162,14 +162,17 @@ export function AccountSheet({
       setRequestId(crypto.randomUUID());
       toast.success(`Düzəliş yazıldı. Yeni balans: ${formatAmount(standing.balance)}.`);
     } catch (error) {
-      if (isAdminApiError(error) && error.status === 409) {
+      const conflict = saveConflict(error, "Reference already used");
+      if (conflict === "written") {
         setRequestId(crypto.randomUUID());
         setFormError(
           "Əvvəlki göndəriş artıq yazılıb. Aşağıdakı hərəkətlərə baxın və yalnız lazım olsa yenidən göndərin.",
         );
         return;
       }
-      setFormError(showSaveError(error, form.setError, fieldOf(values)));
+      setFormError(
+        conflict === "retry" ? conflictText : showSaveError(error, form.setError, fieldOf(values)),
+      );
     }
   });
 

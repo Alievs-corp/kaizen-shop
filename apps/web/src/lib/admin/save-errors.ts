@@ -9,6 +9,15 @@ export function describeRefusal(error: unknown): string {
   return translateServerMessage(reason);
 }
 
+export type SaveConflict = "written" | "retry" | null;
+
+export function saveConflict(error: unknown, writtenMessage: string): SaveConflict {
+  if (!isAdminApiError(error) || error.status !== 409) return null;
+  return error.message === writtenMessage ? "written" : "retry";
+}
+
+export const conflictText = "Yadda saxlanılmadı. Yenidən cəhd edin.";
+
 export function showSaveError<Values extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<Values>,

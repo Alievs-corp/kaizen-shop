@@ -5,13 +5,12 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { User } from "@/lib/api/types";
 import { request } from "@/lib/backend";
 
-type PersonListener = (previous: User | null) => void;
-
 type State = { user: User | null | undefined; afterSignIn: (() => void) | null };
 
 const unknown: State = { user: undefined, afterSignIn: null };
 const listeners = new Set<() => void>();
-const personListeners = new Set<PersonListener>();
+const knownListeners = new Set<(user: User | null) => void>();
+const personListeners = new Set<() => void>();
 
 let state = unknown;
 let loading = false;
@@ -19,8 +18,9 @@ let loading = false;
 function change(next: Partial<State>) {
   const before = state.user;
   state = { ...state, ...next };
-  if (before !== undefined && before?.id !== state.user?.id) {
-    for (const listener of personListeners) listener(before);
+  if (before !== undefined && before?.id !== state.user?.id) for (const listener of personListeners) listener();
+  if (state.user !== undefined && (before === undefined || before?.id !== state.user?.id)) {
+    for (const listener of knownListeners) listener(state.user);
   }
   for (const listener of listeners) listener();
 }
@@ -30,9 +30,14 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function onPersonChange(listener: PersonListener) {
+export function onPersonChange(listener: () => void) {
   personListeners.add(listener);
   return () => personListeners.delete(listener);
+}
+
+export function onPersonKnown(listener: (user: User | null) => void) {
+  knownListeners.add(listener);
+  return () => knownListeners.delete(listener);
 }
 
 async function load() {
@@ -59,6 +64,10 @@ export function useSession() {
 
 export function currentUser() {
   return state.user ?? null;
+}
+
+export function knownUser() {
+  return state.user;
 }
 
 export function useSignInRequest() {

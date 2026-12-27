@@ -28,6 +28,7 @@ function OfferField({
   read,
   invalid,
   onApply,
+  shortcut,
   children,
 }: {
   label: string;
@@ -39,6 +40,7 @@ function OfferField({
   read: (value: string) => string | null;
   invalid: string;
   onApply: (value: string) => void;
+  shortcut?: { label: string; value: string };
   children?: ReactNode;
 }) {
   const t = useTranslations("cart");
@@ -67,6 +69,14 @@ function OfferField({
       return;
     }
     acted.current = true;
+    onApply(value);
+  }
+
+  function applyShortcut(value: string) {
+    if (busy) return;
+    acted.current = true;
+    setDraft(value);
+    setWrong(false);
     onApply(value);
   }
 
@@ -132,6 +142,16 @@ function OfferField({
         </p>
       )}
       {children}
+      {shortcut && !isApplied && (
+        <button
+          type="button"
+          onClick={() => applyShortcut(shortcut.value)}
+          aria-disabled={busy}
+          className="chip min-h-11 cursor-pointer"
+        >
+          {shortcut.label}
+        </button>
+      )}
     </div>
   );
 }
@@ -159,7 +179,7 @@ export function CartOffersPanel({
   const certificate = settled("certificateCode") ? quote.certificate : null;
   const { bonuses } = quote;
   const spending = bonuses !== null && settled("bonuses") && comparePrices(bonuses.used, "0") > 0;
-  const note = bonuses && bonusNote(bonuses, settled("bonuses") ? offers.bonuses : "", programme);
+  const note = bonusNote(quote, settled("bonuses") ? offers.bonuses : "", programme);
   const spendable = bonuses !== null && comparePrices(bonuses.available, "0") > 0;
 
   return (
@@ -190,6 +210,10 @@ export function CartOffersPanel({
           read={readBonusAmount}
           invalid={t("bonusInvalid")}
           onApply={(amount) => setCartOffers({ bonuses: amount })}
+          shortcut={{
+            label: t("useAllBonuses", { amount: formatAmount(bonuses.available) }),
+            value: bonuses.available,
+          }}
         >
           <p className="text-ink-soft text-sm font-medium">
             {t("bonusBalance", {
@@ -197,15 +221,6 @@ export function CartOffersPanel({
               available: formatAmount(bonuses.available),
             })}
           </p>
-          {!spending && (
-            <button
-              type="button"
-              onClick={() => setCartOffers({ bonuses: bonuses.available })}
-              className="chip min-h-11 cursor-pointer"
-            >
-              {t("useAllBonuses", { amount: formatAmount(bonuses.available) })}
-            </button>
-          )}
         </OfferField>
       )}
       {bonuses && note && (

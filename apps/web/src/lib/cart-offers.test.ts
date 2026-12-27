@@ -5,9 +5,11 @@ import {
   bonusNote,
   certificateProblemKey,
   hasOffers,
+  lostSession,
   noOffers,
   offersBody,
-  parseOffers,
+  offersFor,
+  parseOwnedOffers,
   promoProblemKey,
   quoteFailure,
   readBonusAmount,
@@ -57,13 +59,25 @@ describe("quote problems", () => {
 
 describe("chosen offers", () => {
   it("reads only usable values from storage", () => {
-    expect(parseOffers(null)).toEqual(noOffers);
-    expect(parseOffers("not json")).toEqual(noOffers);
-    expect(parseOffers('{"promoCode":7,"bonuses":"-5","certificateCode":" ABCD-1234 "}')).toEqual({
-      promoCode: "",
-      bonuses: "",
-      certificateCode: "ABCD-1234",
-    });
+    const nothing = { owner: null, offers: noOffers };
+    expect(parseOwnedOffers(null)).toEqual(nothing);
+    expect(parseOwnedOffers("not json")).toEqual(nothing);
+    expect(parseOwnedOffers('{"promoCode":"OLD"}')).toEqual(nothing);
+    expect(parseOwnedOffers('{"offers":{"promoCode":"NO-OWNER"}}')).toEqual(nothing);
+    expect(
+      parseOwnedOffers(
+        '{"owner":"a","offers":{"promoCode":7,"bonuses":"-5","certificateCode":" ABCD-1234 "}}',
+      ),
+    ).toEqual({ owner: "a", offers: { promoCode: "", bonuses: "", certificateCode: "ABCD-1234" } });
+  });
+
+  it("belong to the same person or pass from a guest to a person", () => {
+    const offers = { ...noOffers, promoCode: "KAIZEN" };
+    expect(offersFor({ owner: "a", offers }, "a").offers).toEqual(offers);
+    expect(offersFor({ owner: null, offers }, null).offers).toEqual(offers);
+    expect(offersFor({ owner: null, offers }, "a")).toEqual({ owner: "a", offers });
+    expect(offersFor({ owner: "a", offers }, "b")).toEqual({ owner: "b", offers: noOffers });
+    expect(offersFor({ owner: "a", offers }, null)).toEqual({ owner: null, offers: noOffers });
   });
 
   it("sends only what was chosen", () => {
@@ -80,24 +94,51 @@ describe("chosen offers", () => {
   });
 });
 
+describe("lostSession", () => {
+  it("is a quote without bonuses for somebody who signed in", () => {
+    const bonuses = { balance: "0.00", available: "0.00", used: "0.00" };
+    expect(lostSession({ bonuses: null }, "a")).toBe(true);
+    expect(lostSession({ bonuses: null }, null)).toBe(false);
+    expect(lostSession({ bonuses }, "a")).toBe(false);
+  });
+});
+
 describe("bonusNote", () => {
   const programme = { active: true, maxSpendPercent: "30.00", minSpendTotal: "20.00" };
-  const bonuses = { balance: "10.00", available: "6.00", used: "0.00" };
+  const quote = (bonuses: { balance?: string; available?: string; used?: string }, total = "15.00") => ({
+    total,
+    bonuses: { balance: "10.00", available: "0.00", used: "0.00", ...bonuses },
+    certificate: null,
+  });
 
   it("explains why bonuses cannot be used", () => {
-    expect(bonusNote({ ...bonuses, balance: "-3.50", available: "0.00" }, "", programme)).toBe("debt");
-    expect(bonusNote({ ...bonuses, balance: "0.00", available: "0.00" }, "", programme)).toBe("none");
-    expect(bonusNote({ ...bonuses, available: "0.00" }, "", programme)).toBe("belowMinimum");
-    expect(bonusNote({ ...bonuses, available: "0.00" }, "", { ...programme, active: false })).toBe("closed");
-    expect(bonusNote({ ...bonuses, available: "0.00" }, "", { ...programme, maxSpendPercent: "0.00" })).toBe(
-      "closed",
-    );
-    expect(bonusNote({ ...bonuses, available: "0.00" }, "", null)).toBe("closed");
+    expect(bonusNote(quote({ balance: "-3.50" }), "", programme)).toBe("debt");
+    expect(bonusNote(quote({ balance: "0.00" }), "", programme)).toBe("none");
+    expect(bonusNote(quote({}), "", programme)).toBe("belowMinimum");
+    expect(bonusNote(quote({}), "", { ...programme, active: false })).toBe("closed");
+    expect(bonusNote(quote({}), "", { ...programme, maxSpendPercent: "0.00" })).toBe("closed");
+  });
+
+  it("says nothing before the programme is known or without bonuses", () => {
+    expect(bonusNote(quote({}), "", null)).toBeNull();
+    expect(bonusNote(quote({ balance: "0.00" }), "", undefined)).toBeNull();
+    expect(bonusNote({ ...quote({}), bonuses: null }, "", programme)).toBeNull();
+  });
+
+  it("says nothing when a promo code leaves nothing to pay", () => {
+    expect(bonusNote(quote({}, "0.00"), "", { ...programme, minSpendTotal: "0.00" })).toBeNull();
+    expect(bonusNote(quote({}, "0.00"), "", programme)).toBeNull();
+  });
+
+  it("counts what a certificate pays towards the minimum", () => {
+    const certificate = { ending: "1234", used: "15.00", balance: "0.00", problem: null };
+    expect(bonusNote({ ...quote({}, "4.99"), certificate }, "", programme)).toBe("belowMinimum");
+    expect(bonusNote({ ...quote({}, "5.00"), certificate }, "", programme)).toBeNull();
   });
 
   it("says when the server used less than was asked", () => {
-    expect(bonusNote({ ...bonuses, used: "6.00" }, "9", programme)).toBe("capped");
-    expect(bonusNote({ ...bonuses, used: "6.00" }, "6", programme)).toBeNull();
-    expect(bonusNote(bonuses, "", programme)).toBeNull();
+    expect(bonusNote(quote({ available: "6.00", used: "6.00" }), "9", programme)).toBe("capped");
+    expect(bonusNote(quote({ available: "6.00", used: "6.00" }), "6", programme)).toBeNull();
+    expect(bonusNote(quote({ available: "6.00" }), "", programme)).toBeNull();
   });
 });

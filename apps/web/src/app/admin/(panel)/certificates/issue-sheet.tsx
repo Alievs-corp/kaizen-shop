@@ -9,9 +9,8 @@ import { FormSheet } from "@/components/admin/form-sheet";
 import { Button } from "@/components/ui/button";
 import { fieldOf } from "@/lib/admin/activity";
 import { useIssueCertificateMutation } from "@/lib/admin/api/promotions";
-import { isAdminApiError } from "@/lib/admin/api/errors";
 import { certificateFormSchema, certificatePayload, type IssuedCertificate } from "@/lib/admin/promotions";
-import { showSaveError } from "@/lib/admin/save-errors";
+import { conflictText, saveConflict, showSaveError } from "@/lib/admin/save-errors";
 import { formatPrice } from "@/lib/money";
 
 function IssuedCode({ issued, onClose }: { issued: IssuedCertificate; onClose: () => void }) {
@@ -62,8 +61,11 @@ export function IssueSheet({ onClose }: { onClose: () => void }) {
     try {
       setIssued(await issue(certificatePayload(values, requestId)).unwrap());
     } catch (error) {
-      setFormError(showSaveError(error, form.setError, fieldOf(values)));
-      if (isAdminApiError(error) && error.status === 409) setRequestId(crypto.randomUUID());
+      const conflict = saveConflict(error, "This certificate was already issued");
+      setFormError(
+        conflict === "retry" ? conflictText : showSaveError(error, form.setError, fieldOf(values)),
+      );
+      if (conflict === "written") setRequestId(crypto.randomUUID());
     }
   });
 
