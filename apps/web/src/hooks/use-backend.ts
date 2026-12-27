@@ -10,7 +10,7 @@ export type Loaded<T> = {
   reload: () => void;
 };
 
-export function useBackend<T>(path: string, refreshEvery = 0): Loaded<T> {
+export function useBackend<T>(path: string, refreshEvery: number | ((data: T) => number) = 0): Loaded<T> {
   const locale = useLocale();
   const [state, setState] = useState<{ data: T | null; failure: number | null }>({ data: null, failure: null });
   const [attempt, setAttempt] = useState(0);
@@ -20,12 +20,14 @@ export function useBackend<T>(path: string, refreshEvery = 0): Loaded<T> {
     const controller = new AbortController();
     let timer: number | undefined;
     let started = false;
+    let latest: T | null = null;
 
     async function load() {
       if (!started || document.visibilityState === "visible") {
         started = true;
         try {
           const data = await backend<T>(path, { locale, signal: controller.signal });
+          latest = data;
           if (!controller.signal.aborted) setState({ data, failure: null });
         } catch (error) {
           if (controller.signal.aborted) return;
@@ -33,7 +35,9 @@ export function useBackend<T>(path: string, refreshEvery = 0): Loaded<T> {
           if (statusOf(error) === 401) return;
         }
       }
-      if (refreshEvery > 0 && !controller.signal.aborted) timer = window.setTimeout(load, refreshEvery);
+      const wait =
+        typeof refreshEvery === "number" ? refreshEvery : latest === null ? 0 : refreshEvery(latest);
+      if (wait > 0 && !controller.signal.aborted) timer = window.setTimeout(load, wait);
     }
 
     void load();

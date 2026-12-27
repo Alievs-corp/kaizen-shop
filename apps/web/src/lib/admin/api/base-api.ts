@@ -58,6 +58,8 @@ export const adminApi = createApi({
     "Campaign",
     "PromoCode",
     "Certificate",
+    "Order",
+    "DeliveryZone",
   ],
   endpoints: () => ({}),
 });

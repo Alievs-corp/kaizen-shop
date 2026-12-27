@@ -26,19 +26,19 @@ import type { BonusStanding, User } from "@/lib/api/types";
 import { formatAmount, formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-const entries: { key: "favourites" | "boxes" | "activity" | "notifications"; href: string; icon: Icon; tone: string; label: string }[] = [
+const entries: { key: "orders" | "favourites" | "boxes" | "activity" | "notifications"; href: string; icon: Icon; tone: string; label: string }[] = [
+  { key: "orders", href: "/account/orders", icon: ShoppingBag, tone: "bg-sun", label: "マイページ" },
   { key: "favourites", href: "/favourites", icon: Heart, tone: "bg-sakura", label: "お気に入り" },
-  { key: "boxes", href: "/account/mystery-boxes", icon: Box1, tone: "bg-sun", label: "マイボックス" },
+  { key: "boxes", href: "/account/mystery-boxes", icon: Box1, tone: "bg-cobalt text-paper", label: "マイボックス" },
   { key: "activity", href: "/account/activity", icon: Ticket, tone: "bg-mint", label: "マイページ" },
   { key: "notifications", href: "/notifications", icon: NotificationBing, tone: "bg-mist-deep", label: "おしらせ" },
 ];
 
-type UpcomingSection = { key: "bonus" | "orders" | "promos"; href: string; icon: Icon; label: string };
+type UpcomingSection = { key: "bonus" | "promos"; href: string; icon: Icon; label: string };
 
 const bonusSection: UpcomingSection = { key: "bonus", href: "/notifications", icon: Medal, label: "おしらせ" };
 
 const upcoming: UpcomingSection[] = [
-  { key: "orders", href: "/catalog", icon: ShoppingBag, label: "カタログ" },
   { key: "promos", href: "/activity", icon: TicketDiscount, label: "イベント" },
 ];
 
@@ -192,7 +192,7 @@ function BonusCard() {
 
 function Sections() {
   return (
-    <ul className="grid gap-6 lg:grid-cols-3">
+    <ul className="grid gap-6 lg:grid-cols-2">
       <BonusCard />
       {upcoming.map((section) => (
         <UpcomingCard key={section.key} section={section} />

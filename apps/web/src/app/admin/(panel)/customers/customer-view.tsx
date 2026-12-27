@@ -8,16 +8,21 @@ import { FormSkeleton } from "@/components/admin/form-skeleton";
 import { PageHeader } from "@/components/admin/page-header";
 import { EmptyState, ErrorState } from "@/components/admin/states";
 import { AccountStatusBadge } from "@/components/admin/status-badge";
+import { useViewer } from "@/components/admin/viewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { canOpen } from "@/lib/admin/access";
 import { languageLabels } from "@/lib/admin/accounts";
 import { useGetCustomerQuery } from "@/lib/admin/api/customers";
 import { describeError, isAdminApiError } from "@/lib/admin/api/errors";
 import { formatDateTime } from "@/lib/admin/format";
 
+import { CustomerOrders } from "./customer-orders";
+
 const listPath = "/admin/customers";
 
 export function CustomerView({ id }: { id: string }) {
+  const viewer = useViewer();
   const { data, error, refetch } = useGetCustomerQuery(id, { refetchOnMountOrArgChange: true });
 
   const back = (
@@ -65,12 +70,7 @@ export function CustomerView({ id }: { id: string }) {
               </ul>
             )}
           </FormSection>
-          <FormSection title="Sifarişlər">
-            <p className="text-muted-foreground">
-              Sifariş tarixçəsi bu modul hazır olanda burada görünəcək. Bonus balansı və rütbə «Bonus hesabları»
-              bölməsindədir.
-            </p>
-          </FormSection>
+          {canOpen(viewer, "/admin/orders") ? <CustomerOrders userId={data.id} /> : null}
         </div>
         <FormSection title="Hesab">
           <dl className="flex flex-col gap-3">

@@ -1,7 +1,6 @@
 import {
   Chart2,
   Shop,
-  ShoppingBag,
   type Icon,
 } from "iconsax-reactjs";
 
@@ -13,17 +12,6 @@ export type PendingModule = {
 };
 
 export const pendingModules = {
-  orders: {
-    slug: "orders",
-    title: "Sifarişlər",
-    icon: ShoppingBag,
-    manages: [
-      "Sifarişlərin siyahısı və axtarışı",
-      "Sifariş statusunun dəyişdirilməsi",
-      "Çatdırılma və filialdan götürmə",
-      "Ödəniş vəziyyəti və geri qaytarmalar",
-    ],
-  },
   sellers: {
     slug: "sellers",
     title: "Satıcılar",

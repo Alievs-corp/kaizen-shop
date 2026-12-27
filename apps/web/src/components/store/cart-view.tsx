@@ -86,10 +86,9 @@ function Summary({ quote, guest }: { quote: CartQuote; guest: boolean }) {
           {t(guest ? "earnsGuest" : "earns", { amount: formatAmount(quote.earns) })}
         </p>
       )}
-      <button type="button" disabled className="btn w-full">
+      <TransitionLink href="/checkout" transitionLabel="レジ" className="btn btn-sun w-full">
         {t("checkout")}
-      </button>
-      <p className="text-sm font-medium">{t("checkoutSoon")}</p>
+      </TransitionLink>
     </aside>
   );
 }

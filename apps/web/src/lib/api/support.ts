@@ -1,4 +1,4 @@
-import type { StockStatus, StoreSettings, Branch } from "./types";
+import type { Branch, OrderStatus, StockStatus, StoreSettings } from "./types";
 
 export type FaqEntry = { id: string; question: string; answer: string };
 
@@ -34,17 +34,6 @@ export type Conversation = {
 };
 
 export type ChatMessage = { id: string; author: "CUSTOMER" | "STAFF"; text: string; createdAt: string };
-
-export type OrderStatus =
-  | "PENDING_PAYMENT"
-  | "PAID"
-  | "PREPARING"
-  | "SHIPPED"
-  | "READY"
-  | "COMPLETED"
-  | "CANCELLED"
-  | "EXPIRED"
-  | "REFUNDED";
 
 export type StoreNotification = {
   id: string;
