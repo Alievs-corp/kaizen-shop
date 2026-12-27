@@ -9,7 +9,7 @@ import { catalogHref, hiddenFields, priceRange, type CatalogFilters } from "@/li
 
 const pricePattern = "\\s*\\d{1,7}([.,]\\d{1,2})?\\s*";
 const priceField =
-  "h-11 w-24 rounded-full border-2 border-ink bg-paper px-4 text-sm font-bold focus-visible:outline-offset-1";
+  "h-11 w-24 rounded-full border-2 border-ink bg-paper px-4 text-base md:text-sm font-bold focus-visible:outline-offset-1";
 
 export function PriceFilter({ filters }: { filters: CatalogFilters }) {
   const t = useTranslations("catalog");
