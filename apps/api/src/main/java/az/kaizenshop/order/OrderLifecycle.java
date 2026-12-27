@@ -61,23 +61,31 @@ public class OrderLifecycle {
             throw ApiException.conflict(
                     "An order that is " + order.getStatus() + " cannot become " + next);
         }
+        OrderStatus before = order.getStatus();
         order.setStatus(next);
         switch (next) {
             case PAID -> {
                 order.setPaidAt(Instant.now(clock));
                 loyalty.purchaseCompleted(order.getUserId(), order.getId(), order.earningTotal());
             }
-            case CANCELLED, EXPIRED -> giveBack(order);
+            case CANCELLED, EXPIRED -> {
+                putBack(order);
+                settlement.release(order.getId());
+            }
+            case REFUNDED -> {
+                if (OrderStatus.IN_THE_SHOP.contains(before)) {
+                    putBack(order);
+                }
+            }
             default -> {
             }
         }
         record(order, actorId, note);
     }
 
-    private void giveBack(Order order) {
+    private void putBack(Order order) {
         stock.putBack(order.getLines().stream()
                 .collect(Collectors.toMap(OrderLine::getVariantId, OrderLine::getQuantity)));
-        settlement.release(order.getId());
     }
 
     private void record(Order order, UUID actorId, String note) {

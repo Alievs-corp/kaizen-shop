@@ -844,6 +844,7 @@
     "READY": "ready for pickup",
     "COMPLETED": "completed",
     "CANCELLED": "cancelled",
-    "EXPIRED": "payment time ran out"
+    "EXPIRED": "payment time ran out",
+    "REFUNDED": "refunded"
   }
 }

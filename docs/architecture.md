@@ -136,10 +136,12 @@ Orders (signed in unless marked public):
 | `GET /me/orders` | page of `{ id, number, status, fulfilment, total, itemCount, images, createdAt }`, newest first |
 | `GET /me/orders/{id}` | `Order`. Somebody else's order answers `404` |
 | `POST /me/orders/{id}/cancel` | `Order`. Only before payment, `409` afterwards. Can be repeated safely |
+| `POST /me/orders/{id}/payment` | `{ url }`, Payriff's page for this order. An open payment gives the same address again; after a declined card there is a new one. `409` when the order is not waiting for payment, `503` when payments are not set up or Payriff does not answer |
+| `POST /payments/{id}/callback` | public, `{ orderId }`. The body is ignored: the payment is read from Payriff. `503` when it cannot be read, so Payriff sends the callback again |
 
 `Order`: `{ id, number, status, fulfilment, contactName, contactPhone, branch: { id, name, address }, delivery: { zone, city, line, note }, items: [{ id, variantId, productId, slug, name, variantName, imageUrl, unitPrice, quantity, lineTotal, discount }], subtotal, campaignDiscount, promoCode, promoDiscount, bonusesUsed, certificateUsed, deliveryFee, total, currency, reservedUntil, paidAt, createdAt, history: [{ status, at }] }`. `reservedUntil` is null once the order is not waiting for payment.
 
-Order states: `PENDING_PAYMENT` → `PAID` → `PREPARING` → `SHIPPED` for delivery or `READY` for pickup → `COMPLETED`. An unpaid order can become `CANCELLED` or `EXPIRED`. An order with nothing left to pay is `PAID` at once.
+Order states: `PENDING_PAYMENT` → `PAID` → `PREPARING` → `SHIPPED` for delivery or `READY` for pickup → `COMPLETED`. An unpaid order can become `CANCELLED` or `EXPIRED`. A paid one becomes `REFUNDED` when all its goods are refunded, from any later state. An order with nothing left to pay is `PAID` at once.
 
 Order rules:
 
@@ -148,7 +150,7 @@ Order rules:
 - Names, prices, the branch, the zone and the fee are copied into the order, so later changes do not touch it. A promo discount is split over the lines it applied to, and the parts add up to the whole
 - Placing an order takes its stock and offers in one transaction. They are given back when the customer cancels or when `app.orders.reservation` passes (30 minutes by default). One customer can hold `app.orders.max-unpaid` unpaid orders (3 by default)
 - Rows are locked in one order everywhere: customer or order, variants by id, then offers
-- `OrderService.markPaid` is the only way to `PAID`. It answers false when the order was already cancelled or expired, and then the payment has to be returned
+- `OrderService.markPaid` is the only way to `PAID`. It answers false when the order was already cancelled or expired, and then the payment has to be returned. `payment` does that on its own, see `docs/payments.md`
 - Every change adds a row to the history and an in-app notification
 
 Every product has at least one variant. A product without sizes or colours has a single variant whose `name` is empty. Price and stock live on the variant.
@@ -330,6 +332,8 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 | `GET /admin/orders` | page of `{ id, number, status, fulfilment, contactName, contactPhone, place, itemCount, total, createdAt }`, newest first. Query: `q` (number, name, phone), `status`, `fulfilment`, `branchId`, `userId`, `from`, `to`, `sort` (`number`, `total`, `status`, `name`, `created`), `page`, `size` |
 | `GET /admin/orders/{id}` | `{ order: Order, userId, next, steps: [{ status, actorId, actorName, note, at }] }`. `next` lists the statuses staff can set now |
 | `PATCH /admin/orders/{id}/status` | body `{ status, note }`. `409` for a step the order cannot take, `400` for a status set by the payment |
+| `GET /admin/orders/{id}/payments` | `OrderPayments` |
+| `POST /admin/orders/{id}/refunds` | body `{ requestId, goods, delivery, reason }`, data `OrderPayments`. `goods` is the value of goods after discounts, `delivery` a part of the fee; one of them is above zero. The same `requestId` refunds once. Read the `status` of the refund: `201` also answers a refund that Payriff refused. `409` for an unpaid order, an unfinished refund or a payment older than 30 days |
 | `GET`, `POST /admin/delivery-zones`, `PUT`, `DELETE /admin/delivery-zones/{id}` | `{ id, name, fee, freeFrom, sortOrder, active, updatedAt }`. Delivery is free from a goods total of `freeFrom`. Writing is for `ADMIN` only |
 | `GET`, `PUT /admin/loyalty/rules` | same shape as `GET /loyalty`. `PUT` is for `ADMIN` only |
 | `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
@@ -339,6 +343,8 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 | `GET`, `POST /admin/promo-codes`, `PUT`, `DELETE /admin/promo-codes/{id}` | page of `{ id, code, note, userId, customer, discountType, discountValue, maxDiscount, minTotal, withCampaigns, startsAt, endsAt, maxUses, maxUsesPerUser, usedCount, active, createdAt }`. `userId` makes it a personal discount. Query: `q`, `active`, `personal`, `sort` (`created`, `code`, `used`, `ends`), `page`, `size`. Changes are for `ADMIN` only. Deleting a used code answers `409` |
 | `GET`, `POST /admin/certificates` | page of `{ id, ending, amount, balance, expiresAt, active, note, createdAt }`. `POST` is for `ADMIN` only, takes `{ requestId, amount, expiresAt, note }` and answers `{ code, certificate }`. The code is shown this once; only its hash is stored |
 | `GET /admin/certificates/{id}/entries`, `PATCH .../status` | what was paid with it and returned; body `{ active }`, `ADMIN` only |
+
+`OrderPayments`: `{ payments: [{ id, status, amount, reference, createdAt, paidAt }], refunds: [{ id, requestId, paymentId, kind, status, goods, delivery, money, bonuses, certificate, reason, problem, actorId, actorName, createdAt }], refundable: { open, goods, delivery, until } }`, newest first. A payment is `STARTING`, `PENDING`, `PAID`, `FAILED`, `RETURNED` (it came for an order that no longer needed it) or `REVIEW` (the amount or state does not match, a person has to look in the Payriff cabinet). A refund is `PENDING`, `SENDING` (not confirmed yet), `DONE` or `FAILED` with a `problem`; `kind` is `STAFF` or `UNUSED_PAYMENT`. `refundable` holds what is left, and `open` is false when a refund would be refused.
 
 `AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
 

@@ -44,10 +44,11 @@ class OrderLifecycleTest extends OrderTest {
         OrderStatus middle = fulfilment == Fulfilment.DELIVERY ? OrderStatus.SHIPPED : OrderStatus.READY;
         Map<OrderStatus, List<OrderStatus>> allowed = Map.of(
                 OrderStatus.PENDING_PAYMENT, List.of(OrderStatus.PAID, OrderStatus.CANCELLED, OrderStatus.EXPIRED),
-                OrderStatus.PAID, List.of(OrderStatus.PREPARING),
-                OrderStatus.PREPARING, List.of(middle),
-                OrderStatus.SHIPPED, List.of(OrderStatus.COMPLETED),
-                OrderStatus.READY, List.of(OrderStatus.COMPLETED));
+                OrderStatus.PAID, List.of(OrderStatus.PREPARING, OrderStatus.REFUNDED),
+                OrderStatus.PREPARING, List.of(middle, OrderStatus.REFUNDED),
+                OrderStatus.SHIPPED, List.of(OrderStatus.COMPLETED, OrderStatus.REFUNDED),
+                OrderStatus.READY, List.of(OrderStatus.COMPLETED, OrderStatus.REFUNDED),
+                OrderStatus.COMPLETED, List.of(OrderStatus.REFUNDED));
         for (OrderStatus from : OrderStatus.values()) {
             for (OrderStatus to : OrderStatus.values()) {
                 assertThat(from.canBecome(to, fulfilment))
@@ -139,6 +140,7 @@ class OrderLifecycleTest extends OrderTest {
         UUID id = id(place(aysel, pickup(branch, "20.00", Map.of(figure, 1))));
         move(id, "PREPARING", 409);
         move(id, "PAID", 400);
+        move(id, "REFUNDED", 400);
         orders.markPaid(id);
         assertThat(data(as(Role.STAFF, get(ADMIN + "/" + id)), 200).get("next").get(0).asString())
                 .isEqualTo("PREPARING");

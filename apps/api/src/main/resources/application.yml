@@ -96,3 +96,10 @@ app:
     reservation: 30m
     max-unpaid: 3
     worker: true
+  payments:
+    base-url: ${PAYRIFF_BASE_URL:https://api.payriff.com/api/v3}
+    secret-key: ${PAYRIFF_SECRET_KEY:}
+    site-url: ${SITE_URL:http://localhost:3000}
+    timeout: 20s
+    refund-window: 30d
+    worker: true

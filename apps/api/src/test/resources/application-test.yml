@@ -16,3 +16,5 @@ app:
     worker: false
   orders:
     worker: false
+  payments:
+    worker: false

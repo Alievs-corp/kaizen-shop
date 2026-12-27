@@ -67,6 +67,8 @@ public abstract class ApiTest {
             "quests",
             "news_posts",
             "notifications",
+            "payment_refunds",
+            "payments",
             "order_events",
             "order_lines",
             "orders",
@@ -120,6 +122,9 @@ public abstract class ApiTest {
     protected RecordingMediaStorage mediaStorage;
 
     @Autowired
+    protected FakePaymentProvider provider;
+
+    @Autowired
     protected JwtService jwt;
 
     @Autowired
@@ -139,6 +144,7 @@ public abstract class ApiTest {
         otpSender.clear();
         smsSender.clear();
         mediaStorage.clear();
+        provider.clear();
     }
 
     protected String accessToken(UUID userId, Role role) {

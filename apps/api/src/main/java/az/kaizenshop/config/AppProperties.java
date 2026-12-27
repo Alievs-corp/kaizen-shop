@@ -14,7 +14,8 @@ public record AppProperties(
         @DefaultValue Admin admin,
         @DefaultValue Media media,
         @DefaultValue Sms sms,
-        @DefaultValue Orders orders) {
+        @DefaultValue Orders orders,
+        @DefaultValue Payments payments) {
 
     public record Jwt(
             String secret,
@@ -67,6 +68,18 @@ public record AppProperties(
     }
 
     public record Orders(@DefaultValue("30m") Duration reservation, @DefaultValue("3") int maxUnpaid) {
+    }
+
+    public record Payments(
+            @DefaultValue("https://api.payriff.com/api/v3") String baseUrl,
+            String secretKey,
+            @DefaultValue("http://localhost:3000") String siteUrl,
+            @DefaultValue("20s") Duration timeout,
+            @DefaultValue("30d") Duration refundWindow) {
+
+        public boolean configured() {
+            return hasText(secretKey);
+        }
     }
 
     private static boolean hasText(String value) {

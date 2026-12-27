@@ -31,4 +31,10 @@ public class ApiTestBeans {
     public RecordingSmsSender recordingSmsSender() {
         return new RecordingSmsSender();
     }
+
+    @Bean
+    @Primary
+    public FakePaymentProvider fakePaymentProvider() {
+        return new FakePaymentProvider();
+    }
 }

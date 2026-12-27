@@ -844,6 +844,7 @@
     "READY": "götürməyə hazırdır",
     "COMPLETED": "tamamlandı",
     "CANCELLED": "ləğv edildi",
-    "EXPIRED": "ödəniş vaxtı bitdi"
+    "EXPIRED": "ödəniş vaxtı bitdi",
+    "REFUNDED": "pul qaytarıldı"
   }
 }
