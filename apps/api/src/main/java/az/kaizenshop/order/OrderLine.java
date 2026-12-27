@@ -64,6 +64,9 @@ public class OrderLine extends BaseEntity {
     @Column(name = "campaign_discount", nullable = false, updatable = false, precision = 12, scale = 2)
     private BigDecimal campaignDiscount;
 
+    @Column(name = "campaign_id", updatable = false)
+    private UUID campaignId;
+
     @Column(name = "promo_discount", nullable = false, updatable = false, precision = 12, scale = 2)
     private BigDecimal promoDiscount;
 

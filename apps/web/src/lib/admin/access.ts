@@ -6,6 +6,7 @@ export const permissionLabels: Record<Permission, { label: string; hint: string 
   CATALOG: { label: "Kataloq", hint: "Məhsullar, kateqoriyalar, anime kainatları və şəkillər" },
   CUSTOMERS: { label: "Müştərilər", hint: "Müştəri profillərinə və ünvanlarına baxmaq" },
   ORDERS: { label: "Sifarişlər", hint: "Sifarişlər, onların statusu, ödənişlər və geri qaytarma" },
+  ANALYTICS: { label: "Statistika", hint: "Satış, müştəri və kampaniya hesabatları" },
   MYSTERY_BOXES: { label: "Mystery Box", hint: "Qutular, onların tərkibi və şəkilləri" },
   WISHLIST: { label: "İstək siyahısı", hint: "Müştərilərin istədiyi məhsullar" },
   REVIEWS: { label: "Rəylər", hint: "Rəylərin yoxlanması və cavablar" },

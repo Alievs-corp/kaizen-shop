@@ -22,8 +22,8 @@ describe("pending modules", () => {
   });
 
   it("match only their own address", () => {
-    expect(findPendingModule(["analytics"])?.title).toBe("Statistika");
-    expect(findPendingModule(["analytics", "42"])).toBeNull();
+    expect(findPendingModule(["sellers"])?.title).toBe("Satıcılar");
+    expect(findPendingModule(["sellers", "42"])).toBeNull();
     expect(findPendingModule(["toString"])).toBeNull();
     expect(findPendingModule([])).toBeNull();
   });

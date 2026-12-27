@@ -252,6 +252,15 @@ public final class CatalogDtos {
         }
     }
 
+    public record ProductPlace(UUID productId, String name, UUID categoryId, String categoryName) {
+
+        static ProductPlace from(Product product) {
+            Category category = product.getCategory();
+            return new ProductPlace(
+                    product.getId(), product.getName().current(), category.getId(), category.getName().current());
+        }
+    }
+
     public record CatalogStats(
             long productCount,
             long activeProductCount,

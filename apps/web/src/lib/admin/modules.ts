@@ -1,5 +1,4 @@
 import {
-  Chart2,
   Shop,
   type Icon,
 } from "iconsax-reactjs";
@@ -17,17 +16,6 @@ export const pendingModules = {
     title: "Satıcılar",
     icon: Shop,
     manages: ["Satıcı hesabları", "Komissiya faizləri", "Satıcılara ödənişlər", "Satıcı statistikası"],
-  },
-  analytics: {
-    slug: "analytics",
-    title: "Statistika",
-    icon: Chart2,
-    manages: [
-      "Satış hesabatları",
-      "Müştəri və promo hesabatları",
-      "İstək siyahısı hesabatı",
-      "Hesabatların ixracı",
-    ],
   },
 } satisfies Record<string, PendingModule>;
 

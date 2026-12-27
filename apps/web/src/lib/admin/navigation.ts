@@ -1,4 +1,5 @@
 import {
+  Chart2,
   Box,
   Box1,
   Building,
@@ -99,7 +100,7 @@ export const navigation: NavGroup[] = [
   {
     label: "Sistem",
     items: [
-      moduleItem(pendingModules.analytics),
+      { title: "Statistika", href: "/admin/analytics", icon: Chart2, access: "ANALYTICS" },
       { title: "Əməkdaşlar", href: "/admin/staff", icon: UserSquare, access: "ADMIN" },
       { title: "Parametrlər", href: "/admin/settings", icon: Setting2 },
     ],

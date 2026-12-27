@@ -222,6 +222,7 @@ public class CheckoutService {
             line.setQuantity(priced.quantity());
             line.setLineTotal(priced.lineTotal());
             line.setCampaignDiscount(priced.discount());
+            line.setCampaignId(priced.campaignId());
             line.setPromoDiscount(shares.get(i));
             order.add(line);
         }

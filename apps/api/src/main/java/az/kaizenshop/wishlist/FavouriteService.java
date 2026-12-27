@@ -1,10 +1,12 @@
 package az.kaizenshop.wishlist;
 
 import az.kaizenshop.catalog.CatalogService;
+import az.kaizenshop.catalog.IdCount;
 import az.kaizenshop.common.ApiException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,11 @@ public class FavouriteService {
     @Transactional(readOnly = true)
     public List<UUID> list(UUID userId) {
         return favourites.findProductIds(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, Long> countByProduct() {
+        return IdCount.toMap(favourites.countByProduct());
     }
 
     @Transactional

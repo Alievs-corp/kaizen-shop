@@ -1,5 +1,6 @@
 package az.kaizenshop.wishlist;
 
+import az.kaizenshop.catalog.IdCount;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -12,6 +13,9 @@ public interface FavouriteRepository extends JpaRepository<Favourite, UUID> {
 
     @Query("select f.productId from Favourite f where f.userId = :userId order by f.createdAt desc, f.id")
     List<UUID> findProductIds(@Param("userId") UUID userId);
+
+    @Query("select new az.kaizenshop.catalog.IdCount(f.productId, count(f)) from Favourite f group by f.productId")
+    List<IdCount> countByProduct();
 
     @Modifying
     @Query(

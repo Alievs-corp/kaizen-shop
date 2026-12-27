@@ -1,6 +1,7 @@
 package az.kaizenshop.wishlist;
 
 import az.kaizenshop.catalog.CatalogService;
+import az.kaizenshop.catalog.IdCount;
 import az.kaizenshop.catalog.ProductChanged;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.notification.NotificationKind;
@@ -8,6 +9,7 @@ import az.kaizenshop.notification.NotificationService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.event.EventListener;
@@ -33,6 +35,11 @@ public class StockAlertService {
     @Transactional(readOnly = true)
     public List<UUID> list(UUID userId) {
         return alerts.findProductIds(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, Long> countByProduct() {
+        return IdCount.toMap(alerts.countByProduct());
     }
 
     @Transactional

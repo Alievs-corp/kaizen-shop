@@ -5,6 +5,7 @@ import az.kaizenshop.catalog.CatalogDtos.CategoryResponse;
 import az.kaizenshop.catalog.CatalogDtos.FranchiseResponse;
 import az.kaizenshop.catalog.CatalogDtos.NamedRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductDetail;
+import az.kaizenshop.catalog.CatalogDtos.ProductPlace;
 import az.kaizenshop.catalog.CatalogDtos.ProductRef;
 import az.kaizenshop.catalog.CatalogDtos.ProductSummary;
 import az.kaizenshop.catalog.CatalogDtos.PurchasableVariant;
@@ -191,6 +192,13 @@ public class CatalogService {
         }
         return products.findAllById(ids).stream()
                 .collect(Collectors.toMap(Product::getId, ProductRef::from));
+    }
+
+    public Map<UUID, ProductPlace> places(Set<UUID> ids) {
+        return ids.isEmpty()
+                ? Map.of()
+                : products.findAllById(ids).stream()
+                        .collect(Collectors.toMap(Product::getId, ProductPlace::from));
     }
 
     public Set<UUID> inStock(Set<UUID> ids) {
