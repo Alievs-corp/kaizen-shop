@@ -12,6 +12,7 @@ import type { User } from "@/lib/api/types";
 
 const pages = [
   { href: "/account", key: "overview" },
+  { href: "/account/bonuses", key: "bonuses" },
   { href: "/account/profile", key: "profile" },
   { href: "/account/addresses", key: "addresses" },
 ] as const;

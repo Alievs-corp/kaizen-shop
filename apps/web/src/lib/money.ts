@@ -9,10 +9,12 @@ export function formatPrice(value: string): string {
   return `${formatAmount(value)} ₼`;
 }
 
+export function qepikOf(value: string): bigint {
+  const [whole = "0", cents = ""] = value.split(".");
+  return BigInt(whole + cents.padEnd(2, "0"));
+}
+
 export function comparePrices(first: string, second: string): number {
-  const [firstWhole = "0", firstCents = ""] = first.split(".");
-  const [secondWhole = "0", secondCents = ""] = second.split(".");
-  const difference =
-    BigInt(firstWhole + firstCents.padEnd(2, "0")) - BigInt(secondWhole + secondCents.padEnd(2, "0"));
+  const difference = qepikOf(first) - qepikOf(second);
   return difference === 0n ? 0 : difference > 0n ? 1 : -1;
 }

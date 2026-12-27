@@ -108,11 +108,44 @@ export type CartLine = {
   unitPrice: string;
   quantity: number;
   lineTotal: string;
+  discount: string;
+  campaign: string | null;
   availableQuantity: number;
   stockStatus: StockStatus;
 };
 
-export type CartQuote = { lines: CartLine[]; subtotal: string; total: string; currency: "AZN" };
+export type OfferProblem =
+  | "UNKNOWN"
+  | "NOT_STARTED"
+  | "EXPIRED"
+  | "USED_UP"
+  | "ALREADY_USED"
+  | "BELOW_MINIMUM"
+  | "NOTHING_TO_DISCOUNT"
+  | "EMPTY";
+
+export type QuotePromo = { code: string; discount: string; problem: OfferProblem | null };
+
+export type QuoteBonuses = { balance: string; available: string; used: string };
+
+export type QuoteCertificate = {
+  ending: string | null;
+  balance: string;
+  used: string;
+  problem: OfferProblem | null;
+};
+
+export type CartQuote = {
+  lines: CartLine[];
+  subtotal: string;
+  campaignDiscount: string;
+  promo: QuotePromo | null;
+  bonuses: QuoteBonuses | null;
+  certificate: QuoteCertificate | null;
+  total: string;
+  earns: string;
+  currency: "AZN";
+};
 
 export type Role = "CUSTOMER" | "SELLER" | "STAFF" | "ADMIN";
 
@@ -138,6 +171,59 @@ export type BonusStanding = {
   earnPercent: string;
   nextRank: Rank | null;
   toNextRank: string | null;
+};
+
+export type RankStep = { rank: Rank; threshold: string | null; extraPercent: string };
+
+export type LoyaltyProgramme = {
+  active: boolean;
+  earnPercent: string;
+  maxSpendPercent: string;
+  minSpendTotal: string;
+  referrerBonus: string;
+  refereeBonus: string;
+  ranks: RankStep[];
+};
+
+export type BonusKind =
+  | "PURCHASE"
+  | "PURCHASE_REFUND"
+  | "SPEND"
+  | "SPEND_RETURN"
+  | "REFERRAL"
+  | "REFERRAL_RETURN"
+  | "QUEST"
+  | "QUEST_RETURN"
+  | "ADJUSTMENT";
+
+export type BonusEntry = {
+  id: string;
+  kind: BonusKind;
+  amount: string;
+  balanceAfter: string;
+  reference: string | null;
+  createdAt: string;
+};
+
+export type DiscountType = "PERCENT" | "AMOUNT";
+
+export type PersonalOffer = {
+  code: string;
+  discountType: DiscountType;
+  discountValue: string;
+  maxDiscount: string | null;
+  minTotal: string;
+  withCampaigns: boolean;
+  endsAt: string | null;
+};
+
+export type ReferralStatus = {
+  code: string;
+  invited: number;
+  rewarded: number;
+  invitedBySomeone: boolean;
+  referrerBonus: string;
+  refereeBonus: string;
 };
 
 export type User = {

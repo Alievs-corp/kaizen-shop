@@ -3,11 +3,14 @@ import {
   Box1,
   Building,
   Calendar,
+  Card,
   Category2,
+  DiscountShape,
   Element4,
   Gift,
   Heart,
   MagicStar,
+  Medal,
   MessageQuestion,
   Messages1,
   Note,
@@ -16,7 +19,9 @@ import {
   Setting2,
   Star1,
   TaskSquare,
+  TicketDiscount,
   UserSquare,
+  WalletMoney,
   type Icon,
 } from "iconsax-reactjs";
 
@@ -30,8 +35,8 @@ export type NavGroup = { label: string | null; items: NavItem[] };
 
 export type Crumb = { label: string; href?: string };
 
-function moduleItem({ slug, title, icon }: PendingModule, access?: Permission): NavItem {
-  return { title, icon, href: `/admin/${slug}`, access };
+function moduleItem({ slug, title, icon }: PendingModule): NavItem {
+  return { title, icon, href: `/admin/${slug}` };
 }
 
 export const navigation: NavGroup[] = [
@@ -49,9 +54,17 @@ export const navigation: NavGroup[] = [
     items: [
       moduleItem(pendingModules.orders),
       { title: "Müştərilər", href: "/admin/customers", icon: Profile2User, access: "CUSTOMERS" },
-      moduleItem(pendingModules.loyalty, "LOYALTY"),
-      moduleItem(pendingModules.campaigns, "LOYALTY"),
       { title: "Mystery Box", href: "/admin/mystery-box", icon: Box, access: "MYSTERY_BOXES" },
+    ],
+  },
+  {
+    label: "Bonus və endirimlər",
+    items: [
+      { title: "Bonus qaydaları", href: "/admin/loyalty", icon: Medal, access: "LOYALTY" },
+      { title: "Bonus hesabları", href: "/admin/bonus-accounts", icon: WalletMoney, access: "LOYALTY" },
+      { title: "Kampaniyalar", href: "/admin/campaigns", icon: DiscountShape, access: "LOYALTY" },
+      { title: "Promo kodlar", href: "/admin/promo-codes", icon: TicketDiscount, access: "LOYALTY" },
+      { title: "Sertifikatlar", href: "/admin/certificates", icon: Card, access: "LOYALTY" },
     ],
   },
   {

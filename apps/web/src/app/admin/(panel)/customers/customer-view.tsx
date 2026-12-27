@@ -65,9 +65,10 @@ export function CustomerView({ id }: { id: string }) {
               </ul>
             )}
           </FormSection>
-          <FormSection title="Sifarişlər və bonuslar">
+          <FormSection title="Sifarişlər">
             <p className="text-muted-foreground">
-              Sifariş tarixçəsi, bonus balansı və rütbə bu modullar hazır olanda burada görünəcək.
+              Sifariş tarixçəsi bu modul hazır olanda burada görünəcək. Bonus balansı və rütbə «Bonus hesabları»
+              bölməsindədir.
             </p>
           </FormSection>
         </div>

@@ -2,14 +2,18 @@
 
 import { useSyncExternalStore } from "react";
 
+import { knownUser, onPersonKnown } from "@/components/store/session-store";
 import type { CartItemInput } from "@/lib/api/types";
+import { noOffers, offersFor, parseOwnedOffers, type CartOffers, type OwnedOffers } from "@/lib/cart-offers";
 
 const storageKey = "kz_cart";
+const offersKey = "kz_cart_offers";
 const maxQuantity = 99;
 const empty: CartItemInput[] = [];
 const listeners = new Set<() => void>();
 
 let cache: CartItemInput[] | null = null;
+let offersCache: OwnedOffers | null = null;
 
 function isItem(value: unknown): value is CartItemInput {
   if (typeof value !== "object" || value === null) return false;
@@ -88,3 +92,42 @@ export function useCart() {
 export function useCartCount() {
   return useCart().reduce((total, item) => total + item.quantity, 0);
 }
+
+function ownedOffers() {
+  if (!offersCache) {
+    const user = knownUser();
+    const stored = parseOwnedOffers(window.sessionStorage.getItem(offersKey));
+    offersCache = user === undefined ? stored : offersFor(stored, user?.id ?? null);
+  }
+  return offersCache;
+}
+
+function offersSnapshot() {
+  return ownedOffers().offers;
+}
+
+function writeOffers(next: OwnedOffers) {
+  offersCache = next;
+  window.sessionStorage.setItem(offersKey, JSON.stringify(next));
+  for (const listener of listeners) listener();
+}
+
+export function setCartOffers(change: Partial<CartOffers>) {
+  const { owner, offers } = ownedOffers();
+  const user = knownUser();
+  writeOffers({ owner: user === undefined ? owner : (user?.id ?? null), offers: { ...offers, ...change } });
+}
+
+export function clearCartOffers() {
+  setCartOffers(noOffers);
+}
+
+export function useCartOffers() {
+  return useSyncExternalStore(subscribe, offersSnapshot, () => noOffers);
+}
+
+onPersonKnown((user) => {
+  const stored = parseOwnedOffers(window.sessionStorage.getItem(offersKey));
+  const next = offersFor(stored, user?.id ?? null);
+  if (next !== stored) writeOffers(next);
+});

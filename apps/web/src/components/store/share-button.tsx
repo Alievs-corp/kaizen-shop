@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 
 type State = "idle" | "copied" | "failed";
 
-export function ShareButton({ title }: { title: string }) {
+export function ShareButton({ title, path }: { title: string; path?: string }) {
   const t = useTranslations("product");
   const [state, setState] = useState<State>("idle");
   const reset = useRef(0);
@@ -18,7 +18,7 @@ export function ShareButton({ title }: { title: string }) {
   }
 
   async function share() {
-    const url = window.location.origin + window.location.pathname;
+    const url = window.location.origin + (path ?? window.location.pathname);
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url });
