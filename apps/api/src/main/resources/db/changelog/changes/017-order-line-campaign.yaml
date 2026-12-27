@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-order-line-campaign
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: order_lines
+            columns:
+              - column:
+                  name: campaign_id
+                  type: uuid
+        - createIndex:
+            tableName: orders
+            indexName: ix_orders_paid
+            columns:
+              - column:
+                  name: paid_at
+      rollback:
+        - dropIndex:
+            tableName: orders
+            indexName: ix_orders_paid
+        - dropColumn:
+            tableName: order_lines
+            columnName: campaign_id

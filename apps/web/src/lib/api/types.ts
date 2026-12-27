@@ -160,7 +160,8 @@ export type Permission =
   | "BRANCHES"
   | "LOYALTY"
   | "CUSTOMERS"
-  | "ORDERS";
+  | "ORDERS"
+  | "ANALYTICS";
 
 export type Rank = "KOHAI" | "SENPAI" | "SENSEI" | "SHOGUN";
 

@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +44,25 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
             @Param("userId") UUID userId,
             @Param("productId") UUID productId,
             @Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query("select o from Order o where o.paidAt >= :from and o.paidAt < :to order by o.paidAt, o.id")
+    List<Order> findPaid(@Param("from") Instant from, @Param("to") Instant to);
+
+    @Query("select new az.kaizenshop.order.OrderReports$ProductSale(l.productId, max(l.productName.az), "
+            + "count(distinct l.order.id), sum(l.quantity), "
+            + "sum(l.lineTotal - l.campaignDiscount - l.promoDiscount)) "
+            + "from OrderLine l where l.order.paidAt >= :from and l.order.paidAt < :to group by l.productId")
+    List<OrderReports.ProductSale> sumByProduct(@Param("from") Instant from, @Param("to") Instant to);
+
+    @Query("select new az.kaizenshop.order.OrderReports$CampaignSale(l.campaignId, "
+            + "count(distinct l.order.id), sum(l.quantity), "
+            + "sum(l.lineTotal - l.campaignDiscount - l.promoDiscount), sum(l.campaignDiscount)) "
+            + "from OrderLine l where l.order.paidAt >= :from and l.order.paidAt < :to "
+            + "and l.campaignId is not null group by l.campaignId")
+    List<OrderReports.CampaignSale> sumByCampaign(@Param("from") Instant from, @Param("to") Instant to);
+
+    @Query("select distinct o.userId from Order o where o.paidAt < :from and o.userId in :userIds")
+    Set<UUID> findBuyersBefore(@Param("from") Instant from, @Param("userIds") Collection<UUID> userIds);
 
     boolean existsByUserIdAndStatusIn(UUID userId, Collection<OrderStatus> statuses);
 }

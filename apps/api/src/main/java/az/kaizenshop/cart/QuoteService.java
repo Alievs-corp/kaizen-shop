@@ -129,6 +129,7 @@ public class QuoteService {
                 Money.times(variant.unitPrice(), quantity),
                 discount == null ? Money.zero() : discount.amount(),
                 discount == null ? null : discount.name(),
+                discount == null ? null : discount.campaignId(),
                 stock,
                 StockStatus.of(stock));
     }

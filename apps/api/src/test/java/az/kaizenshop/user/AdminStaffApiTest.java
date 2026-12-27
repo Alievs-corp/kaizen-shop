@@ -36,7 +36,8 @@ class AdminStaffApiTest extends ApiTest {
             Map.entry(Permission.LOYALTY, "/admin/loyalty/accounts"),
             Map.entry(Permission.BRANCHES, "/admin/branches"),
             Map.entry(Permission.CUSTOMERS, "/admin/customers"),
-            Map.entry(Permission.ORDERS, "/admin/orders"));
+            Map.entry(Permission.ORDERS, "/admin/orders"),
+            Map.entry(Permission.ANALYTICS, "/admin/analytics/sales"));
 
     private UUID admin;
     private String adminToken;

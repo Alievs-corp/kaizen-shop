@@ -1,6 +1,7 @@
 package az.kaizenshop.wishlist;
 
 import jakarta.persistence.LockModeType;
+import az.kaizenshop.catalog.IdCount;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -23,6 +24,9 @@ public interface StockAlertRepository extends JpaRepository<StockAlert, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from StockAlert a where a.productId = :productId order by a.id")
     List<StockAlert> lockSubscribers(@Param("productId") UUID productId);
+
+    @Query("select new az.kaizenshop.catalog.IdCount(a.productId, count(a)) from StockAlert a group by a.productId")
+    List<IdCount> countByProduct();
 
     @Modifying
     @Query(

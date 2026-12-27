@@ -268,12 +268,20 @@ Admin (`ADMIN`, or `STAFF` with the permission):
 | `LOYALTY` | reading bonus rules, balances and entries, campaigns, promo codes and certificates |
 | `CUSTOMERS` | reading customer profiles and addresses |
 | `ORDERS` | orders and their status, reading delivery zones |
+| `ANALYTICS` | sales, customer, campaign and wishlist reports |
 
 The dashboard and reading the settings are open to all staff. Changing the settings, delivery zones, quests, bonus rules, balances, campaigns, promo codes and certificates, and managing staff, are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
 
 | Method and path | Data |
 |---|---|
 | `GET /admin/dashboard` | `{ productCount, activeProductCount, outOfStockCount, lowStockCount, categoryCount, franchiseCount, customerCount }` |
+| `GET /admin/analytics/sales` | `{ from, to, step, orders, sales, averageOrder, deliveryFees, paidByCard, refundedGoods, newCustomers, returningCustomers, points: [{ date, orders, sales }] }`, both customer groups are `{ customers, orders, sales }`. `step` is `DAY` for up to 62 days and `MONTH` above |
+| `GET /admin/analytics/products` | `[{ productId, name, categoryName, orders, quantity, sales }]` |
+| `GET /admin/analytics/categories` | `[{ categoryId, name, products, quantity, sales }]`, by the category the product is in now |
+| `GET /admin/analytics/places` | `[{ id, kind, name, orders, sales }]`, `kind` is `BRANCH` or `DELIVERY` |
+| `GET /admin/analytics/campaigns` | `[{ campaignId, name, orders, quantity, discount, sales }]`, only the lines sold with the campaign. `name` is null once it is deleted |
+| `GET /admin/analytics/promo-codes` | `[{ code, orders, customers, discount, sales }]` |
+| `GET /admin/analytics/wishlist` | `[{ productId, name, categoryName, favourites, stockAlerts }]`, as of now |
 | `GET /admin/customers` | page of `{ id, phone, name, status, locale, createdAt }`, customers only, newest first. Query: `q`, `status`, `sort` (`name`, `phone`, `status`, `created`), `page`, `size` |
 | `GET /admin/customers/{id}` | `{ id, phone, name, status, locale, createdAt, addresses: [Address] }` |
 | `GET /admin/staff` | page of `StaffMember`. Query: `q`, `role`, `status`, `sort` (`name`, `phone`, `role`, `status`, `created`), `page`, `size` |
@@ -344,6 +352,8 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 | `GET`, `POST /admin/promo-codes`, `PUT`, `DELETE /admin/promo-codes/{id}` | page of `{ id, code, note, userId, customer, discountType, discountValue, maxDiscount, minTotal, withCampaigns, startsAt, endsAt, maxUses, maxUsesPerUser, usedCount, active, createdAt }`. `userId` makes it a personal discount. Query: `q`, `active`, `personal`, `sort` (`created`, `code`, `used`, `ends`), `page`, `size`. Changes are for `ADMIN` only. Deleting a used code answers `409` |
 | `GET`, `POST /admin/certificates` | page of `{ id, ending, amount, balance, expiresAt, active, note, createdAt }`. `POST` is for `ADMIN` only, takes `{ requestId, amount, expiresAt, note }` and answers `{ code, certificate }`. The code is shown this once; only its hash is stored |
 | `GET /admin/certificates/{id}/entries`, `PATCH .../status` | what was paid with it and returned; body `{ active }`, `ADMIN` only |
+
+Reports take `from` and `to` as days in Baku time, both included, the last 30 days by default and 366 at most. They count orders by the day they were paid. `sales` is the price of goods after campaign and promo discounts, without delivery and before bonuses and certificates, so the same amount adds up over days, products, categories and places. A refund does not change the sale; `refundedGoods` shows it on the day it was made. A customer is new when the first paid order is in the period.
 
 `OrderPayments`: `{ payments: [{ id, status, amount, reference, createdAt, paidAt }], refunds: [{ id, requestId, paymentId, kind, status, goods, delivery, money, bonuses, certificate, reason, problem, actorId, actorName, createdAt }], refundable: { open, goods, delivery, until } }`, newest first. A payment is `STARTING`, `PENDING`, `PAID`, `FAILED`, `RETURNED` (it came for an order that no longer needed it) or `REVIEW` (the amount or state does not match, a person has to look in the Payriff cabinet). A refund is `PENDING`, `SENDING` (not confirmed yet), `DONE` or `FAILED` with a `problem`; `kind` is `STAFF` or `UNUSED_PAYMENT`. `refundable` holds what is left, and `open` is false when a refund would be refused.
 

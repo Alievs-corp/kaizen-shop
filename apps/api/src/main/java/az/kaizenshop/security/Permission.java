@@ -11,5 +11,6 @@ public enum Permission {
     BRANCHES,
     LOYALTY,
     ORDERS,
-    CUSTOMERS
+    CUSTOMERS,
+    ANALYTICS
 }

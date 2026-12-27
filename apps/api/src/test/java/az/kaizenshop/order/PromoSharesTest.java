@@ -57,6 +57,7 @@ class PromoSharesTest {
                 money(total),
                 money(discount),
                 null,
+                null,
                 1,
                 StockStatus.IN_STOCK);
     }

@@ -60,6 +60,7 @@ export const adminApi = createApi({
     "Certificate",
     "Order",
     "DeliveryZone",
+    "Analytics",
   ],
   endpoints: () => ({}),
 });

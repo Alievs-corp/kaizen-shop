@@ -1,5 +1,6 @@
 package az.kaizenshop.payment;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +18,10 @@ public interface PaymentRefundRepository extends JpaRepository<PaymentRefund, UU
 
     @Query("select r.orderId from PaymentRefund r where r.id = :id")
     Optional<UUID> findOrderId(@Param("id") UUID id);
+
+    @Query("select coalesce(sum(r.goods), 0) from PaymentRefund r where r.kind = STAFF and r.status = DONE "
+            + "and r.createdAt >= :from and r.createdAt < :to")
+    BigDecimal sumGoods(@Param("from") Instant from, @Param("to") Instant to);
 
     @Query("select r.id from PaymentRefund r where r.status in (PENDING, SENDING) and r.nextCheckAt <= :now "
             + "order by r.nextCheckAt")

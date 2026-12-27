@@ -58,6 +58,7 @@ public final class CartDtos {
             BigDecimal lineTotal,
             BigDecimal discount,
             String campaign,
+            UUID campaignId,
             int availableQuantity,
             StockStatus stockStatus) {
     }
