@@ -2,13 +2,19 @@ package az.kaizenshop.payment;
 
 import az.kaizenshop.common.BaseEntity;
 import az.kaizenshop.common.Money;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
@@ -62,4 +68,10 @@ public class PaymentRefund extends BaseEntity {
 
     @Column(name = "next_check_at", nullable = false)
     private Instant nextCheckAt;
+
+    @ElementCollection
+    @CollectionTable(name = "payment_refund_items", joinColumns = @JoinColumn(name = "refund_id"))
+    @MapKeyColumn(name = "order_line_id")
+    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
+    private Map<UUID, BigDecimal> items = new HashMap<>();
 }

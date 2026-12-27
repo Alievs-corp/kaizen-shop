@@ -78,6 +78,9 @@ class SellerAccessTest extends SellerTest {
                 body(put(PRODUCTS + "/" + product), Map.of()),
                 body(patch(PRODUCTS + "/" + product + "/stock"), Map.of()),
                 multipart(IMAGES).file(new MockMultipartFile("file", new byte[] {1})),
-                get(SOLD));
+                get(SOLD),
+                get("/seller/account"),
+                get("/seller/entries"),
+                get("/seller/statistics"));
     }
 }

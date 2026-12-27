@@ -4,10 +4,12 @@ import az.kaizenshop.audit.AuditService;
 import az.kaizenshop.auth.PhoneNumbers;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.ColumnSort;
+import az.kaizenshop.common.Money;
 import az.kaizenshop.common.PageResponse;
 import az.kaizenshop.common.SearchText;
 import az.kaizenshop.common.Slugs;
 import az.kaizenshop.security.Role;
+import az.kaizenshop.seller.SellerAccountDtos.SellerAccount;
 import az.kaizenshop.seller.SellerDtos.AdminSeller;
 import az.kaizenshop.seller.SellerDtos.SellerCreate;
 import az.kaizenshop.seller.SellerDtos.SellerUpdate;
@@ -38,13 +40,19 @@ public class AdminSellerService {
     private final SellerRepository sellers;
     private final AdminStaffService accounts;
     private final UserService users;
+    private final SellerAccountService balances;
     private final AuditService audit;
 
     public AdminSellerService(
-            SellerRepository sellers, AdminStaffService accounts, UserService users, AuditService audit) {
+            SellerRepository sellers,
+            AdminStaffService accounts,
+            UserService users,
+            SellerAccountService balances,
+            AuditService audit) {
         this.sellers = sellers;
         this.accounts = accounts;
         this.users = users;
+        this.balances = balances;
         this.audit = audit;
     }
 
@@ -56,10 +64,14 @@ public class AdminSellerService {
                 PageResponse.request(page, size, ColumnSort.parse(sort, COLUMNS, NEWEST)));
         Map<UUID, UserContact> contacts = users.contactsOf(
                 found.stream().map(Seller::getOwnerId).filter(Objects::nonNull).toList());
+        Map<UUID, SellerAccount> money =
+                balances.accounts(found.stream().map(Seller::getId).toList());
         return PageResponse.of(
                 found,
                 seller -> AdminSeller.from(
-                        seller, seller.getOwnerId() == null ? null : contacts.get(seller.getOwnerId())));
+                        seller,
+                        seller.getOwnerId() == null ? null : contacts.get(seller.getOwnerId()),
+                        money.get(seller.getId()).available()));
     }
 
     @Transactional(readOnly = true)
@@ -73,8 +85,9 @@ public class AdminSellerService {
         Seller seller = new Seller();
         seller.setOwnerId(owner.id());
         seller.setName(request.name().trim());
+        seller.setCommissionPercent(Money.nullable(request.commissionPercent()));
         seller.setSlug(Slugs.unique(seller.getName(), sellers::existsBySlug));
-        AdminSeller after = AdminSeller.from(sellers.saveAndFlush(seller), owner);
+        AdminSeller after = AdminSeller.from(sellers.saveAndFlush(seller), owner, Money.zero());
         audit.record("SELLER_CREATE", ENTITY, after.id(), null, after);
         return after;
     }
@@ -85,6 +98,7 @@ public class AdminSellerService {
         AdminSeller before = view(seller);
         seller.setName(request.name().trim());
         seller.setActive(request.active());
+        seller.setCommissionPercent(Money.nullable(request.commissionPercent()));
         sellers.flush();
         AdminSeller after = view(seller);
         if (!after.equals(before)) {
@@ -95,7 +109,10 @@ public class AdminSellerService {
 
     private AdminSeller view(Seller seller) {
         UUID owner = seller.getOwnerId();
-        return AdminSeller.from(seller, owner == null ? null : users.contactsOf(Set.of(owner)).get(owner));
+        return AdminSeller.from(
+                seller,
+                owner == null ? null : users.contactsOf(Set.of(owner)).get(owner),
+                balances.account(seller.getId()).available());
     }
 
     private Seller find(UUID id) {

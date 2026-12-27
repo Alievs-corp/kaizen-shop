@@ -6,9 +6,11 @@ import jakarta.persistence.EntityManager;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -33,6 +35,7 @@ public class VariantStock {
             UUID variantId,
             UUID productId,
             UUID sellerId,
+            List<UUID> categoryPath,
             LocalizedText productName,
             LocalizedText variantName,
             String imageUrl) {
@@ -43,6 +46,9 @@ public class VariantStock {
                     variant.getId(),
                     product.getId(),
                     product.getSellerId(),
+                    Stream.iterate(product.getCategory(), Objects::nonNull, Category::getParent)
+                            .map(Category::getId)
+                            .toList(),
                     product.getName(),
                     variant.getName(),
                     product.primaryImage());
