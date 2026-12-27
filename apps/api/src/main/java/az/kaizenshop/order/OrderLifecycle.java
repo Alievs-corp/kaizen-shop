@@ -3,10 +3,14 @@ package az.kaizenshop.order;
 import az.kaizenshop.cart.OfferSettlement;
 import az.kaizenshop.catalog.VariantStock;
 import az.kaizenshop.common.ApiException;
+import az.kaizenshop.common.LocalizedText;
 import az.kaizenshop.loyalty.LoyaltyService;
+import az.kaizenshop.seller.SellerEarnings;
+import az.kaizenshop.seller.SellerEarnings.SoldLine;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
@@ -22,6 +26,7 @@ public class OrderLifecycle {
     private final OrderEventRepository history;
     private final OfferSettlement settlement;
     private final LoyaltyService loyalty;
+    private final SellerEarnings earnings;
     private final VariantStock stock;
     private final EntityManager entityManager;
     private final ApplicationEventPublisher events;
@@ -32,6 +37,7 @@ public class OrderLifecycle {
             OrderEventRepository history,
             OfferSettlement settlement,
             LoyaltyService loyalty,
+            SellerEarnings earnings,
             VariantStock stock,
             EntityManager entityManager,
             ApplicationEventPublisher events,
@@ -40,6 +46,7 @@ public class OrderLifecycle {
         this.history = history;
         this.settlement = settlement;
         this.loyalty = loyalty;
+        this.earnings = earnings;
         this.stock = stock;
         this.entityManager = entityManager;
         this.events = events;
@@ -67,7 +74,9 @@ public class OrderLifecycle {
             case PAID -> {
                 order.setPaidAt(Instant.now(clock));
                 loyalty.purchaseCompleted(order.getUserId(), order.getId(), order.earningTotal());
+                earnings.sold(order.getId(), order.getNumber(), order.getPaidAt(), soldLines(order));
             }
+            case COMPLETED -> earnings.completed(order.getId(), order.getPaidAt());
             case CANCELLED, EXPIRED -> {
                 putBack(order);
                 settlement.release(order.getId());
@@ -81,6 +90,20 @@ public class OrderLifecycle {
             }
         }
         record(order, actorId, note);
+    }
+
+    private static List<SoldLine> soldLines(Order order) {
+        return order.getLines().stream()
+                .filter(line -> line.getSellerId() != null)
+                .map(line -> new SoldLine(
+                        line.getId(),
+                        line.getSellerId(),
+                        line.getProductId(),
+                        line.getProductName().resolve(LocalizedText.DEFAULT_LANGUAGE),
+                        line.getQuantity(),
+                        line.getCommissionPercent(),
+                        line.value()))
+                .toList();
     }
 
     private void putBack(Order order) {

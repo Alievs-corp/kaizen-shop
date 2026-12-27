@@ -18,6 +18,7 @@ import { describeError } from "@/lib/admin/api/errors";
 import { sellersApi, useGetSellersQuery } from "@/lib/admin/api/sellers";
 import { formatCount, formatDateTime } from "@/lib/admin/format";
 import {
+  sellerAccountPath,
   sellerActivityOptions,
   sellerCsv,
   sellerProductsPath,
@@ -25,6 +26,7 @@ import {
   type SellerActivity,
 } from "@/lib/admin/sellers";
 import { useAppDispatch } from "@/lib/admin/store";
+import { formatPrice } from "@/lib/money";
 
 const column = createColumnHelper<DataTableFeatures, AdminSeller>();
 
@@ -63,6 +65,16 @@ const columns: DataTableColumn<AdminSeller>[] = column.columns([
     cell: ({ row: { original } }) => (
       <Link href={sellerProductsPath(original.id)} className="underline underline-offset-4">
         {formatCount(original.productCount)}
+      </Link>
+    ),
+  }),
+  column.accessor("available", {
+    header: "Ödənilə bilər",
+    meta: { label: "Ödənilə bilər", className: "text-right tabular-nums whitespace-nowrap" },
+    enableSorting: false,
+    cell: ({ row: { original } }) => (
+      <Link href={sellerAccountPath(original.id)} className="underline underline-offset-4">
+        {formatPrice(original.available)}
       </Link>
     ),
   }),

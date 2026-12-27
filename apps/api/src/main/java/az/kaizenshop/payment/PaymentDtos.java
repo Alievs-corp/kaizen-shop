@@ -1,6 +1,7 @@
 package az.kaizenshop.payment;
 
 import az.kaizenshop.common.Money;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -26,7 +27,20 @@ public final class PaymentDtos {
             @NotNull UUID requestId,
             @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal goods,
             @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal delivery,
+            @Size(max = 200) List<@NotNull @Valid RefundItem> items,
             @NotBlank @Size(max = 500) String reason) {
+
+        public RefundRequest {
+            items = items == null ? List.of() : items;
+        }
+    }
+
+    public record RefundItem(
+            @NotNull UUID lineId,
+            @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal amount) {
+    }
+
+    public record RefundableItem(UUID lineId, String name, String variantName, BigDecimal left) {
     }
 
     public record AdminPayment(
@@ -80,7 +94,7 @@ public final class PaymentDtos {
         }
     }
 
-    public record Refundable(boolean open, BigDecimal goods, BigDecimal delivery, Instant until) {
+    public record Refundable(boolean open, BigDecimal goods, BigDecimal delivery, Instant until, List<RefundableItem> items) {
     }
 
     public record OrderPayments(List<AdminPayment> payments, List<AdminRefund> refunds, Refundable refundable) {

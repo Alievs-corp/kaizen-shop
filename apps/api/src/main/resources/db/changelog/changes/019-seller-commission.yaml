@@ -1,0 +1,339 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-seller-commission
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: seller
+            columns:
+              - column:
+                  name: commission_percent
+                  type: decimal(5,2)
+      rollback:
+        - dropColumn:
+            tableName: seller
+            columnName: commission_percent
+  - changeSet:
+      id: 019-order-line-commission
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: order_lines
+            columns:
+              - column:
+                  name: commission_percent
+                  type: decimal(5,2)
+      rollback:
+        - dropColumn:
+            tableName: order_lines
+            columnName: commission_percent
+  - changeSet:
+      id: 019-commission-rules
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: commission_rules
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_commission_rules
+              - column:
+                  name: default_percent
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table commission_rules add constraint ck_commission_rules_percent check (default_percent between 0 and 100)
+      rollback:
+        - dropTable:
+            tableName: commission_rules
+  - changeSet:
+      id: 019-commission-category-rates
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: commission_category_rates
+            columns:
+              - column:
+                  name: rules_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_commission_category_rates
+                    foreignKeyName: fk_commission_category_rates_rules
+                    references: commission_rules(id)
+              - column:
+                  name: category_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_commission_category_rates
+                    deleteCascade: true
+                    foreignKeyName: fk_commission_category_rates_category
+                    references: categories(id)
+              - column:
+                  name: percent
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: commission_category_rates
+  - changeSet:
+      id: 019-seller-sales
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: seller_sales
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_seller_sales
+              - column:
+                  name: seller_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_seller_sales_seller
+                    references: seller(id)
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_seller_sales_order
+                    references: orders(id)
+              - column:
+                  name: order_line_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_seller_sales_line
+                    foreignKeyName: fk_seller_sales_line
+                    references: order_lines(id)
+              - column:
+                  name: order_number
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: product_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_seller_sales_product
+                    references: products(id)
+              - column:
+                  name: product_name
+                  type: varchar(280)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: percent
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: goods
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: commission
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: returned_goods
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: returned_commission
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sold_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: available_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: seller_sales
+            indexName: ix_seller_sales_seller_sold
+            columns:
+              - column:
+                  name: seller_id
+              - column:
+                  name: sold_at
+        - createIndex:
+            tableName: seller_sales
+            indexName: ix_seller_sales_order
+            columns:
+              - column:
+                  name: order_id
+        - sql:
+            sql: alter table seller_sales add constraint ck_seller_sales_amounts check (commission between 0 and goods and returned_goods between 0 and goods and returned_commission between 0 and commission)
+      rollback:
+        - dropTable:
+            tableName: seller_sales
+  - changeSet:
+      id: 019-seller-entries
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: seller_entries
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_seller_entries
+              - column:
+                  name: seller_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_seller_entries_seller
+                    references: seller(id)
+              - column:
+                  name: kind
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: goods
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: commission
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_number
+                  type: bigint
+              - column:
+                  name: reference
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: entry_key
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_seller_entries_key
+              - column:
+                  name: note
+                  type: varchar(300)
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_seller_entries_actor
+                    references: users(id)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: seller_entries
+            indexName: ix_seller_entries_seller_created
+            columns:
+              - column:
+                  name: seller_id
+              - column:
+                  name: created_at
+      rollback:
+        - dropTable:
+            tableName: seller_entries
+  - changeSet:
+      id: 019-payment-refund-items
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: payment_refund_items
+            columns:
+              - column:
+                  name: refund_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_payment_refund_items
+                    foreignKeyName: fk_payment_refund_items_refund
+                    references: payment_refunds(id)
+              - column:
+                  name: order_line_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_payment_refund_items
+                    foreignKeyName: fk_payment_refund_items_line
+                    references: order_lines(id)
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table payment_refund_items add constraint ck_payment_refund_items_amount check (amount > 0)
+      rollback:
+        - dropTable:
+            tableName: payment_refund_items

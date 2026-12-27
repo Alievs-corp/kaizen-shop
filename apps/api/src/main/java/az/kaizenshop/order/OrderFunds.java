@@ -3,6 +3,7 @@ package az.kaizenshop.order;
 import az.kaizenshop.common.ApiException;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -27,7 +28,8 @@ public class OrderFunds {
             BigDecimal total,
             BigDecimal goods,
             BigDecimal deliveryFee,
-            Instant reservedUntil) {
+            Instant reservedUntil,
+            List<FundsLine> lines) {
 
         static Funds from(Order order) {
             return new Funds(
@@ -37,7 +39,24 @@ public class OrderFunds {
                     order.getTotal(),
                     order.goodsTotal(),
                     order.getDeliveryFee(),
-                    order.getReservedUntil());
+                    order.getReservedUntil(),
+                    order.getLines().stream().map(FundsLine::from).toList());
+        }
+
+        public boolean hasSellers() {
+            return lines.stream().anyMatch(line -> line.sellerId() != null);
+        }
+    }
+
+    public record FundsLine(UUID id, UUID sellerId, String name, String variantName, BigDecimal value) {
+
+        static FundsLine from(OrderLine line) {
+            return new FundsLine(
+                    line.getId(),
+                    line.getSellerId(),
+                    line.getProductName().current(),
+                    line.getVariantName().current(),
+                    line.value());
         }
     }
 

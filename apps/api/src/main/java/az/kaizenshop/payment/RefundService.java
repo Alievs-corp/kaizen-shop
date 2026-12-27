@@ -9,21 +9,26 @@ import az.kaizenshop.common.PlainText;
 import az.kaizenshop.config.AppProperties;
 import az.kaizenshop.order.OrderFunds;
 import az.kaizenshop.order.OrderFunds.Funds;
+import az.kaizenshop.order.OrderFunds.FundsLine;
 import az.kaizenshop.order.OrderStatus;
 import az.kaizenshop.payment.PaymentDtos.AdminPayment;
 import az.kaizenshop.payment.PaymentDtos.AdminRefund;
 import az.kaizenshop.payment.PaymentDtos.OrderPayments;
+import az.kaizenshop.payment.PaymentDtos.RefundItem;
 import az.kaizenshop.payment.PaymentDtos.RefundRequest;
 import az.kaizenshop.payment.PaymentDtos.Refundable;
+import az.kaizenshop.payment.PaymentDtos.RefundableItem;
 import az.kaizenshop.payment.PaymentProvider.Outcome;
 import az.kaizenshop.payment.PaymentProvider.Seen;
 import az.kaizenshop.payment.PaymentProvider.Sent;
 import az.kaizenshop.payment.PaymentProvider.State;
+import az.kaizenshop.seller.SellerEarnings;
 import az.kaizenshop.user.UserService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -52,6 +57,7 @@ public class RefundService {
     private final PaymentRepository payments;
     private final OrderFunds funds;
     private final OfferSettlement settlement;
+    private final SellerEarnings earnings;
     private final PaymentProvider provider;
     private final UserService users;
     private final AuditService audit;
@@ -64,6 +70,7 @@ public class RefundService {
             PaymentRepository payments,
             OrderFunds funds,
             OfferSettlement settlement,
+            SellerEarnings earnings,
             PaymentProvider provider,
             UserService users,
             AuditService audit,
@@ -74,6 +81,7 @@ public class RefundService {
         this.payments = payments;
         this.funds = funds;
         this.settlement = settlement;
+        this.earnings = earnings;
         this.provider = provider;
         this.users = users;
         this.audit = audit;
@@ -113,7 +121,7 @@ public class RefundService {
                         .map(refund -> AdminRefund.from(
                                 refund, refund.getActorId() == null ? null : names.get(refund.getActorId())))
                         .toList(),
-                new Refundable(open, left.goods(), left.delivery(), until));
+                new Refundable(open, left.goods(), left.delivery(), until, refundableItems(order, found)));
     }
 
     public void refund(UUID actorId, UUID orderId, RefundRequest request) {
@@ -143,7 +151,8 @@ public class RefundService {
             if (!left.equals(plan.left())) {
                 throw ApiException.conflict("Another refund was made meanwhile, check the order again");
             }
-            return create(id, actorId, orderId, request, goods, delivery, plan.split());
+            return create(
+                    id, actorId, orderId, request, goods, delivery, plan.split(), itemsOf(orderId, request, goods));
         });
         send(created);
     }
@@ -194,7 +203,8 @@ public class RefundService {
         return refunds.findByOrderIdAndRequestId(orderId, request.requestId()).map(refund -> {
             boolean same = refund.getKind() == RefundKind.STAFF
                     && refund.getGoods().compareTo(goods) == 0
-                    && refund.getDelivery().compareTo(delivery) == 0;
+                    && refund.getDelivery().compareTo(delivery) == 0
+                    && (request.items().isEmpty() || refund.getItems().equals(chosen(request.items())));
             if (!same) {
                 throw ApiException.conflict("This request was already used for another refund");
             }
@@ -233,7 +243,8 @@ public class RefundService {
             RefundRequest request,
             BigDecimal goods,
             BigDecimal delivery,
-            OfferRefund split) {
+            OfferRefund split,
+            Map<UUID, BigDecimal> items) {
         BigDecimal money = split.money().add(delivery);
         Payment payment = paymentOf(orderId).orElse(null);
         if (money.signum() > 0) {
@@ -259,6 +270,7 @@ public class RefundService {
         refund.setMoney(money);
         refund.setBonuses(split.bonuses());
         refund.setCertificate(split.certificate());
+        refund.setItems(items);
         refund.setReason(reason);
         refund.setActorId(actorId);
         refund.setNextCheckAt(Instant.now(clock).plus(IN_FLIGHT));
@@ -327,6 +339,82 @@ public class RefundService {
         if (refund.getGoods().signum() > 0) {
             settlement.refund(order.id(), refund.getId(), refund.getGoods());
         }
+        earnings.returned(refund.getId(), refund.getItems());
+    }
+
+    private Map<UUID, BigDecimal> itemsOf(UUID orderId, RefundRequest request, BigDecimal goods) {
+        Funds order = funds.find(orderId);
+        if (!order.hasSellers()) {
+            return Map.of();
+        }
+        Map<UUID, BigDecimal> left = leftByLine(order, refunds.findByOrderIdOrderByCreatedAtDesc(orderId));
+        if (!request.items().isEmpty()) {
+            return checked(request.items(), left, goods);
+        }
+        BigDecimal everything = left.values().stream().reduce(Money.zero(), BigDecimal::add);
+        if (left.size() > 1 && goods.signum() > 0 && goods.compareTo(everything) < 0) {
+            throw ApiException.invalid("items", "Choose the returned items");
+        }
+        Map<UUID, BigDecimal> items = new LinkedHashMap<>();
+        BigDecimal open = goods;
+        for (Map.Entry<UUID, BigDecimal> line : left.entrySet()) {
+            BigDecimal part = line.getValue().min(open);
+            if (part.signum() > 0) {
+                items.put(line.getKey(), part);
+                open = open.subtract(part);
+            }
+        }
+        return items;
+    }
+
+    private static Map<UUID, BigDecimal> checked(
+            List<RefundItem> requested, Map<UUID, BigDecimal> left, BigDecimal goods) {
+        for (int index = 0; index < requested.size(); index++) {
+            RefundItem item = requested.get(index);
+            BigDecimal most = left.get(item.lineId());
+            if (most == null) {
+                throw ApiException.invalid("items[" + index + "].lineId", "Item not found");
+            }
+            requireAtMost("items[" + index + "].amount", item.amount(), most);
+        }
+        Map<UUID, BigDecimal> items = chosen(requested);
+        if (items.size() != requested.size()) {
+            throw ApiException.invalid("items", "The same item is listed twice");
+        }
+        if (items.values().stream().reduce(Money.zero(), BigDecimal::add).compareTo(goods) != 0) {
+            throw ApiException.invalid("items", "The items must add up to the amount");
+        }
+        return items;
+    }
+
+    private static Map<UUID, BigDecimal> chosen(List<RefundItem> requested) {
+        Map<UUID, BigDecimal> items = new LinkedHashMap<>();
+        requested.forEach(item -> items.put(item.lineId(), Money.of(item.amount())));
+        return items;
+    }
+
+    private static List<RefundableItem> refundableItems(Funds order, List<PaymentRefund> found) {
+        if (!order.hasSellers()) {
+            return List.of();
+        }
+        Map<UUID, BigDecimal> left = leftByLine(order, found);
+        return order.lines().stream()
+                .filter(line -> left.containsKey(line.id()))
+                .map(line -> new RefundableItem(line.id(), line.name(), line.variantName(), left.get(line.id())))
+                .toList();
+    }
+
+    private static Map<UUID, BigDecimal> leftByLine(Funds order, List<PaymentRefund> found) {
+        Map<UUID, BigDecimal> left = new LinkedHashMap<>();
+        for (FundsLine line : order.lines()) {
+            BigDecimal rest = Money.of(line.value()
+                    .subtract(returned(
+                            found, refund -> refund.getItems().getOrDefault(line.id(), Money.zero()))));
+            if (rest.signum() > 0) {
+                left.put(line.id(), rest);
+            }
+        }
+        return left;
     }
 
     private void resolve(PaymentRefund refund) {

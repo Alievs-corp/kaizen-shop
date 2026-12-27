@@ -21,6 +21,7 @@ import az.kaizenshop.order.OrderDtos.DeliveryTarget;
 import az.kaizenshop.order.OrderDtos.OrderPreview;
 import az.kaizenshop.order.OrderDtos.PlaceOrder;
 import az.kaizenshop.order.OrderDtos.PreviewRequest;
+import az.kaizenshop.seller.CommissionService;
 import az.kaizenshop.user.UserService;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -46,6 +47,7 @@ public class CheckoutService {
     private final DeliveryService delivery;
     private final BranchService branches;
     private final UserService users;
+    private final CommissionService commission;
     private final AppProperties.Orders settings;
     private final Clock clock;
 
@@ -58,6 +60,7 @@ public class CheckoutService {
             DeliveryService delivery,
             BranchService branches,
             UserService users,
+            CommissionService commission,
             AppProperties properties,
             Clock clock) {
         this.orders = orders;
@@ -68,6 +71,7 @@ public class CheckoutService {
         this.delivery = delivery;
         this.branches = branches;
         this.users = users;
+        this.commission = commission;
         this.settings = properties.orders();
         this.clock = clock;
     }
@@ -206,7 +210,7 @@ public class CheckoutService {
         }
     }
 
-    private static void lines(Order order, Quote quote, Map<UUID, StockedVariant> locked) {
+    private void lines(Order order, Quote quote, Map<UUID, StockedVariant> locked) {
         List<BigDecimal> shares = PromoShares.split(quote.lines(), quote.promo());
         for (int i = 0; i < quote.lines().size(); i++) {
             QuoteLine priced = quote.lines().get(i);
@@ -214,7 +218,10 @@ public class CheckoutService {
             OrderLine line = new OrderLine();
             line.setVariantId(priced.variantId());
             line.setProductId(priced.productId());
-            line.setSellerId(variant.sellerId());
+            if (variant.sellerId() != null) {
+                line.setSellerId(variant.sellerId());
+                line.setCommissionPercent(commission.percentFor(variant.sellerId(), variant.categoryPath()));
+            }
             line.setSlug(priced.slug());
             line.setProductName(variant.productName());
             line.setVariantName(variant.variantName());

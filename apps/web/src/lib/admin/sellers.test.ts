@@ -20,6 +20,8 @@ const seller: AdminSeller = {
   active: false,
   owner: { id: "u1", phone: "+994501112233", name: null },
   productCount: 12,
+  commissionPercent: "12.50",
+  available: "90.00",
   createdAt: "2026-12-24T10:05:00Z",
   updatedAt: "2026-12-24T10:05:00Z",
 };
@@ -48,18 +50,20 @@ describe("sellerParams", () => {
 
 describe("seller forms", () => {
   it("sends the phone in full and the trimmed name", () => {
-    const values = sellerCreateSchema.parse({ phone: "050 111 22 33", name: " Otaku Art " });
-    expect(sellerCreate(values)).toEqual({ phone: "+994501112233", name: "Otaku Art" });
-    expect(sellerUpdate(sellerUpdateSchema.parse({ name: " Otaku ", active: false }))).toEqual({
+    const values = sellerCreateSchema.parse({ phone: "050 111 22 33", name: " Otaku Art ", commissionPercent: "7,5" });
+    expect(sellerCreate(values)).toEqual({ phone: "+994501112233", name: "Otaku Art", commissionPercent: "7.5" });
+    expect(sellerUpdate(sellerUpdateSchema.parse({ name: " Otaku ", active: false, commissionPercent: "" }))).toEqual({
       name: "Otaku",
       active: false,
+      commissionPercent: null,
     });
   });
 
   it("rejects a bad phone and an empty name", () => {
-    expect(sellerCreateSchema.safeParse({ phone: "12", name: "Otaku" }).success).toBe(false);
-    expect(sellerCreateSchema.safeParse({ phone: "0501112233", name: " " }).success).toBe(false);
-    expect(sellerUpdateSchema.safeParse({ name: "", active: true }).success).toBe(false);
+    expect(sellerUpdateSchema.safeParse({ name: "Otaku", active: true, commissionPercent: "100.01" }).success).toBe(false);
+    expect(sellerCreateSchema.safeParse({ phone: "12", name: "Otaku", commissionPercent: "" }).success).toBe(false);
+    expect(sellerCreateSchema.safeParse({ phone: "0501112233", name: " ", commissionPercent: "" }).success).toBe(false);
+    expect(sellerUpdateSchema.safeParse({ name: "", active: true, commissionPercent: "" }).success).toBe(false);
   });
 });
 
@@ -97,6 +101,8 @@ describe("sellers list", () => {
       "+994501112233",
       "Aktiv deyil",
       12,
+      "12.50",
+      "90.00",
       "24.12.2026, 14:05",
     ]);
   });

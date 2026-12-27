@@ -37,6 +37,9 @@ public class OrderLine extends BaseEntity {
     @Column(name = "seller_id", updatable = false)
     private UUID sellerId;
 
+    @Column(name = "commission_percent", updatable = false, precision = 5, scale = 2)
+    private BigDecimal commissionPercent;
+
     @Column(nullable = false, updatable = false, length = 280)
     private String slug;
 

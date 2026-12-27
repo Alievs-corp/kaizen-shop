@@ -288,8 +288,14 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 | `POST /admin/staff` | body `{ phone, name, role, permissions }`, `role` is `STAFF` or `ADMIN`. Promotes the customer with that phone or creates an account. `409` for a staff, seller or blocked account |
 | `GET`, `PUT`, `DELETE /admin/staff/{id}` | body `{ name, role, status, permissions }`. `BLOCKED` also closes every session. `DELETE` turns the account into a customer. `409` for your own account |
 | `GET /admin/sellers` | page of `AdminSeller`. Query: `q` (store name, owner's name and phone), `active`, `sort` (`name`, `created`, `products`), `page`, `size` |
-| `POST /admin/sellers` | body `{ phone, name }`. Turns the customer with that phone into a seller or creates an account. `409` for a staff, seller or blocked account |
-| `GET`, `PUT /admin/sellers/{id}` | body `{ name, active }`. An inactive seller gets `403` on every seller endpoint, the products stay on sale |
+| `POST /admin/sellers` | body `{ phone, name, commissionPercent }`. Turns the customer with that phone into a seller or creates an account. `409` for a staff, seller or blocked account |
+| `GET`, `PUT /admin/sellers/{id}` | body `{ name, active, commissionPercent }`. An inactive seller gets `403` on every seller endpoint, the products stay on sale. Without `commissionPercent` the rate of the category or the default applies |
+| `GET`, `PUT /admin/commission` | `{ defaultPercent, categories: [{ categoryId, percent }] }`. `PUT` replaces all rates, `0.00` until an administrator sets one |
+| `GET /admin/sellers/{id}/account` | `SellerAccount` |
+| `GET /admin/sellers/{id}/entries` | page of `SellerEntry`, newest first. Query: `q` (order number), `kind`, `sort` (`created`, `amount`), `page`, `size` |
+| `GET /admin/sellers/{id}/statistics` | `SellerStatistics` for `from` and `to`, the same days as in reports |
+| `POST /admin/sellers/{id}/payouts` | body `{ requestId, amount, note }`, data `SellerAccount`. Records a bank transfer that was already made. `400` on `amount` above what is available, the same `requestId` counts once |
+| `POST /admin/sellers/{id}/payouts/{entryId}/cancel` | data `SellerAccount`. Takes back a payout that was recorded by mistake, once |
 | `GET /admin/categories` | `[{ id, parentId, slug, name: { az, ru, en }, accent, imageUrl, sortOrder, active, productCount }]` |
 | `POST /admin/categories`, `PUT /admin/categories/{id}` | body `{ slug, name, parentId, accent, imageUrl, sortOrder, active }`, slug generated from the `az` name when empty |
 | `DELETE /admin/categories/{id}` | `409` while it has products or children |
@@ -337,7 +343,7 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 
 `StaffMember`: `{ id, phone, name, role, status, permissions, createdAt }`, `status` is `ACTIVE` or `BLOCKED`.
 
-`AdminSeller`: `{ id, name, slug, active, owner: { id, phone, name }, productCount, createdAt, updatedAt }`. The `seller` of a product is `{ id, name }`, or null for Kaizen's own products.
+`AdminSeller`: `{ id, name, slug, active, owner: { id, phone, name }, productCount, commissionPercent, available, createdAt, updatedAt }`. The `seller` of a product is `{ id, name }`, or null for Kaizen's own products.
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
 
@@ -347,7 +353,7 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 | `GET /admin/orders/{id}` | `{ order: Order, userId, next, steps: [{ status, actorId, actorName, note, at }] }`. `next` lists the statuses staff can set now |
 | `PATCH /admin/orders/{id}/status` | body `{ status, note }`. `409` for a step the order cannot take, `400` for a status set by the payment |
 | `GET /admin/orders/{id}/payments` | `OrderPayments` |
-| `POST /admin/orders/{id}/refunds` | body `{ requestId, goods, delivery, reason }`, data `OrderPayments`. `goods` is the value of goods after discounts, `delivery` a part of the fee; one of them is above zero. The same `requestId` refunds once. Read the `status` of the refund: `201` also answers a refund that Payriff refused. `409` for an unpaid order, an unfinished refund or a payment older than 30 days |
+| `POST /admin/orders/{id}/refunds` | body `{ requestId, goods, delivery, items: [{ lineId, amount }], reason }`, data `OrderPayments`. `goods` is the value of goods after discounts, `delivery` a part of the fee; one of them is above zero. `items` splits `goods` over the returned lines and is required when an order with a seller's goods has more than one line left and not all of it is refunded. The same `requestId` refunds once. Read the `status` of the refund: `201` also answers a refund that Payriff refused. `409` for an unpaid order, an unfinished refund or a payment older than 30 days |
 | `GET`, `POST /admin/delivery-zones`, `PUT`, `DELETE /admin/delivery-zones/{id}` | `{ id, name, fee, freeFrom, sortOrder, active, updatedAt }`. Delivery is free from a goods total of `freeFrom`. Writing is for `ADMIN` only |
 | `GET`, `PUT /admin/loyalty/rules` | same shape as `GET /loyalty`. `PUT` is for `ADMIN` only |
 | `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
@@ -360,7 +366,7 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 
 Reports take `from` and `to` as days in Baku time, both included, the last 30 days by default and 366 at most. They count orders by the day they were paid. `sales` is the price of goods after campaign and promo discounts, without delivery and before bonuses and certificates, so the same amount adds up over days, products, categories and places. A refund does not change the sale; `refundedGoods` shows it on the day it was made. A customer is new when the first paid order is in the period.
 
-`OrderPayments`: `{ payments: [{ id, status, amount, reference, createdAt, paidAt }], refunds: [{ id, requestId, paymentId, kind, status, goods, delivery, money, bonuses, certificate, reason, problem, actorId, actorName, createdAt }], refundable: { open, goods, delivery, until } }`, newest first. A payment is `STARTING`, `PENDING`, `PAID`, `FAILED`, `RETURNED` (it came for an order that no longer needed it) or `REVIEW` (the amount or state does not match, a person has to look in the Payriff cabinet). A refund is `PENDING`, `SENDING` (not confirmed yet), `DONE` or `FAILED` with a `problem`; `kind` is `STAFF` or `UNUSED_PAYMENT`. `refundable` holds what is left, and `open` is false when a refund would be refused.
+`OrderPayments`: `{ payments: [{ id, status, amount, reference, createdAt, paidAt }], refunds: [{ id, requestId, paymentId, kind, status, goods, delivery, money, bonuses, certificate, reason, problem, actorId, actorName, createdAt }], refundable: { open, goods, delivery, until, items: [{ lineId, name, variantName, left }] } }`, newest first. A payment is `STARTING`, `PENDING`, `PAID`, `FAILED`, `RETURNED` (it came for an order that no longer needed it) or `REVIEW` (the amount or state does not match, a person has to look in the Payriff cabinet). A refund is `PENDING`, `SENDING` (not confirmed yet), `DONE` or `FAILED` with a `problem`; `kind` is `STAFF` or `UNUSED_PAYMENT`. `refundable` holds what is left, and `open` is false when a refund would be refused. Its `items` are empty for an order without a seller's goods.
 
 `AdminMysteryBox`: `{ id, slug, name, description, franchiseId, accent, imageUrl, price, approximateValue, itemCount, seriesLimit, soldCount, sortOrder, active, availableItems, pool: [{ variant, weight }], updatedAt }`. The request body leaves out the counts and sends the pool as `[{ variantId, weight }]`. A box holds `itemCount` different items drawn from pool variants that are on sale and in stock; an item with weight 10 is ten times as likely to be drawn as one with weight 1. An active box needs a pool at least as large as its item count, and a series limit cannot go below the number sold.
 
@@ -400,10 +406,22 @@ Seller area, for `SELLER` accounts whose seller is active, everyone else gets `4
 | `PATCH /seller/products/{id}/stock` | body `{ variants: [{ id, stock, previousStock }] }`, data `SellerProduct`. With `previousStock`, `400` on `variants[i].stock` when the stock has changed since it was read |
 | `POST /seller/media/images` | multipart `file`, data `{ id, url }` |
 | `GET /seller/orders` | page of `{ orderNumber, orderedAt, status, fulfilment, items: [{ lineId, name, variantName, image, quantity }] }`, newest first. Query: `q` (number), `status`, `from`, `to`, `page`, `size` |
+| `GET /seller/account`, `/seller/entries`, `/seller/statistics` | the seller's own `SellerAccount`, `SellerEntry` page and `SellerStatistics`, with the same query as for administrators |
+
+`SellerAccount`: `{ goods, commission, earned, pending, available, paidOut }`. `SellerEntry`: `{ id, kind, amount, goods, commission, orderNumber, note, cancelled, createdAt }`, `kind` is `SALE`, `REFUND`, `PAYOUT` or `PAYOUT_CANCELLED`. `SellerStatistics`: `{ from, to, orders, items, goods, returned, commission, earned, products: [{ productId, name, items, goods, returned }] }`, by the day an order was paid; a refund counts on the day of its sale.
 
 - Only Kaizen staff publish a product. A seller sees its status but cannot change it
 - Orders appear once they are paid, with the seller's own lines only. A seller never gets the customer's name, phone or address, or the order total
 - An order line keeps the seller it was sold for, so moving a product to another seller does not move its past sales
+
+Commission and payouts:
+
+- The rate is the seller's own, else that of the product's category or the nearest parent with a rate, else the default. It is copied to the order line at checkout and never changes afterwards
+- It is taken from the price after campaign and promo discounts. Bonuses and gift certificates are Kaizen's cost and the delivery fee is Kaizen's, so neither changes a seller's share
+- A paid order adds one `seller_sales` row per seller line. The money is `pending` until the order is `COMPLETED` and the refund window has passed since the payment, then it is `available`
+- A refund takes back the seller's share and the commission in the same proportion, so a full refund leaves nothing of either
+- `seller_entries` is append only and its sum equals `earned` minus `paidOut`. A payout holds a lock on the seller, so payouts at the same time cannot exceed the balance
+- Orders paid before the ledger existed are not in it. One placed before and paid after is recorded with a rate of 0%
 
 ## 6. Sessions in the web app
 

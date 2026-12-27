@@ -1,13 +1,14 @@
 import { z } from "zod";
 
 import type { Fulfilment, Order, OrderStatus } from "@/lib/api/types";
+import { sumPrices } from "@/lib/money";
 
 import { amountField } from "./amounts";
 import type { CsvValue } from "./csv";
 import { requiredText } from "./fields";
 import { formatDateTime } from "./format";
 import { pagedParams, type PagedQuery } from "./list";
-import { toQepik } from "./product-form";
+import { normalizePrice, toQepik } from "./product-form";
 
 export const orderStatusLabels: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "Ödəniş gözlənilir",
@@ -98,7 +99,15 @@ export type AdminRefund = {
   createdAt: string;
 };
 
-export type Refundable = { open: boolean; goods: string; delivery: string; until: string | null };
+export type RefundableItem = { lineId: string; name: string; variantName: string | null; left: string };
+
+export type Refundable = {
+  open: boolean;
+  goods: string;
+  delivery: string;
+  until: string | null;
+  items: RefundableItem[];
+};
 
 export type OrderPayments = { payments: AdminPayment[]; refunds: AdminRefund[]; refundable: Refundable };
 
@@ -176,22 +185,67 @@ export function orderCsv(rows: readonly AdminOrderRow[]): CsvValue[][] {
 
 export const maxOrderNote = 500;
 
-export function refundFormSchema({ goods, delivery }: Pick<Refundable, "goods" | "delivery">) {
+export function choosesItems({ items }: Pick<Refundable, "items">): boolean {
+  return items.length > 1;
+}
+
+export function refundValues(refundable: Refundable): RefundFormValues {
+  return {
+    goods: refundable.goods,
+    delivery: "0.00",
+    items: choosesItems(refundable) ? refundable.items.map(({ lineId }) => ({ lineId, amount: "" })) : [],
+    reason: "",
+  };
+}
+
+function refundedGoods({ goods, items }: Pick<RefundFormValues, "goods" | "items">): string {
+  return items.length === 0 ? normalizePrice(goods) : sumPrices(items.map(({ amount }) => normalizePrice(amount || "0")));
+}
+
+export function refundFormSchema({ goods, delivery, items }: Pick<Refundable, "goods" | "delivery" | "items">) {
+  const itemFields = items.map(({ left }) => amountField(left, { optional: true }));
   return z
     .object({
       goods: amountField(goods),
+      items: z.array(z.object({ lineId: z.string(), amount: z.string().trim() })).superRefine((rows, context) =>
+        rows.forEach(({ amount }, index) => {
+          const problem = itemFields[index]?.safeParse(amount).error?.issues[0]?.message;
+          if (problem) context.addIssue({ code: "custom", path: [index, "amount"], message: problem });
+        }),
+      ),
       delivery: amountField(delivery),
       reason: requiredText(maxOrderNote, "Səbəbi yazın"),
     })
-    .refine(({ goods: first, delivery: second }) => [first, second].some((amount) => toQepik(amount) !== BigInt(0)), {
-      path: ["goods"],
-      message: "Qaytarılacaq məbləği yazın",
+    .superRefine((values, context) => {
+      if ([refundedGoods(values), values.delivery].some((amount) => toQepik(amount) !== BigInt(0))) return;
+      context.addIssue({
+        code: "custom",
+        path: values.items.length > 0 ? ["items", 0, "amount"] : ["goods"],
+        message: "Qaytarılacaq məbləği yazın",
+      });
     });
 }
 
-export type RefundFormValues = z.infer<ReturnType<typeof refundFormSchema>>;
+export type RefundFormValues = {
+  goods: string;
+  delivery: string;
+  items: { lineId: string; amount: string }[];
+  reason: string;
+};
 
 export type RefundPayload = RefundFormValues & { requestId: string };
+
+export function refundPayload(values: RefundFormValues, requestId: string): RefundPayload {
+  return {
+    requestId,
+    goods: refundedGoods(values),
+    delivery: normalizePrice(values.delivery),
+    items: values.items
+      .map(({ lineId, amount }) => ({ lineId, amount: normalizePrice(amount || "0") }))
+      .filter(({ amount }) => toQepik(amount) !== BigInt(0)),
+    reason: values.reason,
+  };
+}
 
 export type RefundOutcome = { ok: boolean; text: string };
 

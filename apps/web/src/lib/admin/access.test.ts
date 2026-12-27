@@ -54,7 +54,7 @@ describe("navigationFor", () => {
 
   it("shows a seller only the seller area", () => {
     expect(navigationFor(seller)).toEqual(sellerNavigation);
-    expect(hrefs(sellerNavigation)).toEqual(["/admin/seller/products", "/admin/seller/orders"]);
+    expect(hrefs(sellerNavigation)).toEqual(["/admin/seller/products", "/admin/seller/orders", "/admin/seller/account"]);
   });
 
   it("hides what the person cannot open and leaves no empty group", () => {

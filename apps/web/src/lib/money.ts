@@ -14,6 +14,11 @@ export function qepikOf(value: string): bigint {
   return BigInt(whole + cents.padEnd(2, "0"));
 }
 
+export function sumPrices(values: readonly string[]): string {
+  const digits = String(values.reduce((sum, value) => sum + qepikOf(value), 0n)).padStart(3, "0");
+  return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
+}
+
 export function comparePrices(first: string, second: string): number {
   const difference = qepikOf(first) - qepikOf(second);
   return difference === 0n ? 0 : difference > 0n ? 1 : -1;

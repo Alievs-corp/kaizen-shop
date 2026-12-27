@@ -16,6 +16,7 @@ import {
   Messages1,
   Note,
   NotificationBing,
+  PercentageSquare,
   Profile2User,
   Setting2,
   Shop,
@@ -89,6 +90,7 @@ export const navigation: NavGroup[] = [
     label: "Mağaza",
     items: [
       { title: "Satıcılar", href: "/admin/sellers", icon: Shop, access: "ADMIN" },
+      { title: "Komissiya", href: "/admin/commission", icon: PercentageSquare, access: "ADMIN" },
       { title: "Filiallar", href: "/admin/branches", icon: Building, access: "BRANCHES" },
     ],
   },
@@ -108,6 +110,7 @@ export const sellerNavigation: NavGroup[] = [
     items: [
       { title: "Məhsullar", href: "/admin/seller/products", icon: Box1 },
       { title: "Sifarişlər", href: "/admin/seller/orders", icon: ShoppingBag },
+      { title: "Hesablaşma", href: "/admin/seller/account", icon: WalletMoney },
     ],
   },
 ];
@@ -138,6 +141,7 @@ export function crumbsFor(pathname: string): Crumb[] {
   const crumbs: Crumb[] = match.group ? [{ label: match.group }] : [];
   crumbs.push({ label: match.item.title, href: match.item.href });
   const rest = pathname.slice(match.item.href.length).split("/").filter(Boolean);
-  if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : (detailLabels[match.item.href] ?? "Redaktə") });
+  if (match.item.href === "/admin/sellers" && rest[1] === "account") crumbs.push({ label: "Hesablaşma" });
+  else if (rest.length > 0) crumbs.push({ label: rest[0] === "new" ? "Yeni" : (detailLabels[match.item.href] ?? "Redaktə") });
   return crumbs;
 }

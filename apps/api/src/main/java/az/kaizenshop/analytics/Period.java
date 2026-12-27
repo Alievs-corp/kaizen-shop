@@ -16,7 +16,7 @@ public record Period(LocalDate from, LocalDate to) {
     private static final int MAX_DAYS = 366;
     private static final int MAX_DAILY = 62;
 
-    static Period of(LocalDate from, LocalDate to, Clock clock) {
+    public static Period of(LocalDate from, LocalDate to, Clock clock) {
         LocalDate end = to == null ? LocalDate.now(clock.withZone(SHOP)) : to;
         LocalDate start = from == null ? end.minusDays(DEFAULT_DAYS - 1L) : from;
         if (start.isAfter(end)) {
@@ -28,11 +28,11 @@ public record Period(LocalDate from, LocalDate to) {
         return new Period(start, end);
     }
 
-    Instant start() {
+    public Instant start() {
         return from.atStartOfDay(SHOP).toInstant();
     }
 
-    Instant end() {
+    public Instant end() {
         return to.plusDays(1).atStartOfDay(SHOP).toInstant();
     }
 
