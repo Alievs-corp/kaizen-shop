@@ -18,8 +18,11 @@ import lombok.Setter;
 @Table(name = "payments")
 public class Payment extends BaseEntity {
 
-    @Column(name = "order_id", nullable = false, updatable = false)
+    @Column(name = "order_id", updatable = false)
     private UUID orderId;
+
+    @Column(name = "purchase_id", updatable = false)
+    private UUID purchaseId;
 
     @Column(name = "request_id", nullable = false, unique = true, updatable = false)
     private UUID requestId = UUID.randomUUID();

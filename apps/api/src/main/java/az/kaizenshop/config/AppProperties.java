@@ -15,7 +15,8 @@ public record AppProperties(
         @DefaultValue Media media,
         @DefaultValue Sms sms,
         @DefaultValue Orders orders,
-        @DefaultValue Payments payments) {
+        @DefaultValue Payments payments,
+        @DefaultValue Certificates certificates) {
 
     public record Jwt(
             String secret,
@@ -79,6 +80,13 @@ public record AppProperties(
 
         public boolean configured() {
             return hasText(secretKey);
+        }
+    }
+
+    public record Certificates(String secret) {
+
+        public boolean configured() {
+            return hasText(secret);
         }
     }
 

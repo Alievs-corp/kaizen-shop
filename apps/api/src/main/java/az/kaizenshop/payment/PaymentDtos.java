@@ -1,6 +1,7 @@
 package az.kaizenshop.payment;
 
 import az.kaizenshop.common.Money;
+import az.kaizenshop.promotion.PurchaseStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -20,7 +21,25 @@ public final class PaymentDtos {
     public record PaymentPage(String url) {
     }
 
-    public record PaymentOrder(UUID orderId) {
+    public record PaymentOrder(UUID orderId, UUID certificateId) {
+
+        static PaymentOrder from(Payment payment) {
+            return new PaymentOrder(payment.getOrderId(), payment.getPurchaseId());
+        }
+    }
+
+    public record CertificateRefundRequest(@NotNull UUID requestId, @NotBlank @Size(max = 500) String reason) {
+    }
+
+    public record AdminPurchase(
+            PurchaseStatus status,
+            UUID buyerId,
+            String buyerName,
+            String buyerPhone,
+            Instant paidAt,
+            Instant refundableUntil,
+            boolean refundable,
+            List<AdminRefund> refunds) {
     }
 
     public record RefundRequest(

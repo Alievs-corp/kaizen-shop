@@ -35,4 +35,7 @@ public class GiftCertificate extends BaseEntity {
 
     @Column(nullable = false, updatable = false, length = 300)
     private String note = "";
+
+    @Column(nullable = false, updatable = false)
+    private boolean purchased;
 }

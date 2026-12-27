@@ -22,6 +22,7 @@ import az.kaizenshop.payment.PaymentProvider.Outcome;
 import az.kaizenshop.payment.PaymentProvider.Seen;
 import az.kaizenshop.payment.PaymentProvider.Sent;
 import az.kaizenshop.payment.PaymentProvider.State;
+import az.kaizenshop.promotion.CertificateFunds;
 import az.kaizenshop.seller.SellerEarnings;
 import az.kaizenshop.user.UserService;
 import java.math.BigDecimal;
@@ -48,7 +49,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class RefundService {
 
     private static final Logger log = LoggerFactory.getLogger(RefundService.class);
-    private static final Duration IN_FLIGHT = Duration.ofMinutes(2);
+    static final Duration IN_FLIGHT = Duration.ofMinutes(2);
     private static final Duration RETRY = Duration.ofMinutes(10);
     private static final int MAX_PROBLEM = 500;
     private static final int BATCH = 50;
@@ -58,6 +59,7 @@ public class RefundService {
     private final OrderFunds funds;
     private final OfferSettlement settlement;
     private final SellerEarnings earnings;
+    private final CertificateFunds certificates;
     private final PaymentProvider provider;
     private final UserService users;
     private final AuditService audit;
@@ -71,6 +73,7 @@ public class RefundService {
             OrderFunds funds,
             OfferSettlement settlement,
             SellerEarnings earnings,
+            CertificateFunds certificates,
             PaymentProvider provider,
             UserService users,
             AuditService audit,
@@ -82,6 +85,7 @@ public class RefundService {
         this.funds = funds;
         this.settlement = settlement;
         this.earnings = earnings;
+        this.certificates = certificates;
         this.provider = provider;
         this.users = users;
         this.audit = audit;
@@ -160,11 +164,12 @@ public class RefundService {
     UUID returnUnused(Payment payment) {
         PaymentRefund refund = new PaymentRefund();
         refund.setOrderId(payment.getOrderId());
+        refund.setPurchaseId(payment.getPurchaseId());
         refund.setPaymentId(payment.getId());
         refund.setRequestId(payment.getId());
         refund.setKind(RefundKind.UNUSED_PAYMENT);
         refund.setMoney(payment.getAmount());
-        refund.setReason("The order was not waiting for this payment");
+        refund.setReason("Nothing was waiting for this payment");
         refund.setNextCheckAt(Instant.now(clock).plus(IN_FLIGHT));
         return refunds.save(refund).getId();
     }
@@ -309,12 +314,15 @@ public class RefundService {
             switch (sent.outcome()) {
                 case DONE -> done(refund);
                 case REFUSED -> {
-                    refund.setStatus(RefundStatus.FAILED);
+                    failed(refund);
                     log.error("Refund {} was refused: {}", refund.getId(), sent.problem());
                 }
                 case NOT_SENT -> {
-                    boolean again = refund.getKind() == RefundKind.UNUSED_PAYMENT;
-                    refund.setStatus(again ? RefundStatus.PENDING : RefundStatus.FAILED);
+                    if (refund.getKind() == RefundKind.UNUSED_PAYMENT) {
+                        refund.setStatus(RefundStatus.PENDING);
+                    } else {
+                        failed(refund);
+                    }
                     refund.setNextCheckAt(Instant.now(clock).plus(RETRY));
                 }
                 case UNCONFIRMED -> {
@@ -326,6 +334,10 @@ public class RefundService {
     private void done(PaymentRefund refund) {
         refund.setStatus(RefundStatus.DONE);
         if (refund.getKind() != RefundKind.STAFF) {
+            return;
+        }
+        if (refund.getPurchaseId() != null) {
+            certificates.refunded(refund.getPurchaseId(), refund.getId());
             return;
         }
         Funds order = funds.find(refund.getOrderId());
@@ -340,6 +352,13 @@ public class RefundService {
             settlement.refund(order.id(), refund.getId(), refund.getGoods());
         }
         earnings.returned(refund.getId(), refund.getItems());
+    }
+
+    private void failed(PaymentRefund refund) {
+        refund.setStatus(RefundStatus.FAILED);
+        if (refund.getPurchaseId() != null && refund.getKind() == RefundKind.STAFF) {
+            certificates.refundFailed(refund.getPurchaseId());
+        }
     }
 
     private Map<UUID, BigDecimal> itemsOf(UUID orderId, RefundRequest request, BigDecimal goods) {
@@ -425,9 +444,7 @@ public class RefundService {
         transaction.executeWithoutResult(
                 status -> locked(refund.getId()).setNextCheckAt(Instant.now(clock).plus(RETRY)));
         String reference = payments.findById(refund.getPaymentId()).orElseThrow().getReference();
-        BigDecimal before = refunds.findByOrderIdOrderByCreatedAtDesc(refund.getOrderId()).stream()
-                .filter(other -> other.getStatus() == RefundStatus.DONE)
-                .filter(other -> refund.getPaymentId().equals(other.getPaymentId()))
+        BigDecimal before = refunds.findByPaymentIdAndStatus(refund.getPaymentId(), RefundStatus.DONE).stream()
                 .map(PaymentRefund::getMoney)
                 .reduce(Money.zero(), BigDecimal::add);
         Outcome outcome = verdict(provider.read(reference), before, refund.getMoney());
@@ -458,8 +475,11 @@ public class RefundService {
     }
 
     private PaymentRefund locked(UUID id) {
-        UUID orderId = refunds.findOrderId(id).orElseThrow(() -> ApiException.notFound("Refund not found"));
-        funds.lock(orderId);
+        refunds.findOrderId(id)
+                .ifPresentOrElse(
+                        funds::lock,
+                        () -> certificates.lock(refunds.findPurchaseId(id)
+                                .orElseThrow(() -> ApiException.notFound("Refund not found"))));
         return refunds.findById(id).orElseThrow();
     }
 

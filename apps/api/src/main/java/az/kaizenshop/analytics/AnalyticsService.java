@@ -2,6 +2,7 @@ package az.kaizenshop.analytics;
 
 import az.kaizenshop.analytics.AnalyticsDtos.CampaignRow;
 import az.kaizenshop.analytics.AnalyticsDtos.CategoryRow;
+import az.kaizenshop.analytics.AnalyticsDtos.CertificateSales;
 import az.kaizenshop.analytics.AnalyticsDtos.CustomerSales;
 import az.kaizenshop.analytics.AnalyticsDtos.DemandRow;
 import az.kaizenshop.analytics.AnalyticsDtos.PlaceKind;
@@ -19,6 +20,8 @@ import az.kaizenshop.order.OrderReports.ProductSale;
 import az.kaizenshop.order.OrderReports.Sale;
 import az.kaizenshop.payment.RefundReports;
 import az.kaizenshop.promotion.CampaignService;
+import az.kaizenshop.promotion.CertificatePurchaseService;
+import az.kaizenshop.promotion.CertificateSaleDtos.CertificatesSold;
 import az.kaizenshop.wishlist.FavouriteService;
 import az.kaizenshop.wishlist.StockAlertService;
 import java.math.BigDecimal;
@@ -42,6 +45,7 @@ public class AnalyticsService {
 
     private final OrderReports orders;
     private final RefundReports refunds;
+    private final CertificatePurchaseService purchases;
     private final CatalogService catalog;
     private final CampaignService campaigns;
     private final FavouriteService favourites;
@@ -50,12 +54,14 @@ public class AnalyticsService {
     public AnalyticsService(
             OrderReports orders,
             RefundReports refunds,
+            CertificatePurchaseService purchases,
             CatalogService catalog,
             CampaignService campaigns,
             FavouriteService favourites,
             StockAlertService alerts) {
         this.orders = orders;
         this.refunds = refunds;
+        this.purchases = purchases;
         this.catalog = catalog;
         this.campaigns = campaigns;
         this.favourites = favourites;
@@ -80,11 +86,18 @@ public class AnalyticsService {
                 sum(sales, Sale::deliveryFee),
                 sum(sales, Sale::total),
                 refunds.refundedGoods(period.start(), period.end()),
+                certificates(period),
                 customers(returning.get(false)),
                 customers(returning.get(true)),
                 period.buckets().stream()
                         .map(day -> point(day, dated.getOrDefault(day, List.of())))
                         .toList());
+    }
+
+    private CertificateSales certificates(Period period) {
+        CertificatesSold sold = purchases.sold(period.start(), period.end());
+        return new CertificateSales(
+                sold.count(), sold.amount(), refunds.refundedCertificates(period.start(), period.end()));
     }
 
     public List<ProductRow> products(Period period) {

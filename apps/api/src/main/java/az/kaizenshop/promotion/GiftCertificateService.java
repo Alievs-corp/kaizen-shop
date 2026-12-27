@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class GiftCertificateService {
 
     private static final Duration TIME_AFTER_RETURN = Duration.ofDays(30);
+    private static final int CODE_LENGTH = 16;
+    private static final int ENDING_LENGTH = 4;
 
     private final GiftCertificateRepository certificates;
     private final CertificateEntryRepository entries;
@@ -111,6 +113,28 @@ public class GiftCertificateService {
             certificate.setExpiresAt(usableUntil);
         }
         post(certificate, amount, used.getUserId(), used.getOrderId(), key);
+    }
+
+    String issue(UUID id, BigDecimal amount, Instant expiresAt, String note, UUID buyerId) {
+        String code = OfferCodes.random(CODE_LENGTH);
+        GiftCertificate certificate = new GiftCertificate();
+        certificate.setId(id);
+        certificate.setCodeHash(OfferCodes.hash(code));
+        certificate.setEnding(code.substring(CODE_LENGTH - ENDING_LENGTH));
+        certificate.setAmount(Money.of(amount));
+        certificate.setBalance(Money.zero());
+        certificate.setExpiresAt(expiresAt);
+        certificate.setNote(note);
+        certificate.setPurchased(buyerId != null);
+        post(certificate, certificate.getAmount(), buyerId, null, "issue:" + id);
+        return code;
+    }
+
+    GiftCertificate lock(UUID id) {
+        GiftCertificate certificate = certificates.lockById(id)
+                .orElseThrow(() -> ApiException.notFound("Gift certificate not found"));
+        entityManager.refresh(certificate);
+        return certificate;
     }
 
     void post(GiftCertificate certificate, BigDecimal amount, UUID userId, UUID orderId, String key) {

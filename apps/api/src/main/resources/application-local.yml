@@ -25,3 +25,5 @@ app:
   payments:
     base-url: ${PAYRIFF_BASE_URL:http://localhost:4010/api/v3}
     secret-key: ${PAYRIFF_SECRET_KEY:emulator-secret-key}
+  certificates:
+    secret: ${CERTIFICATE_SECRET:local-only-certificate-secret-0123456789}

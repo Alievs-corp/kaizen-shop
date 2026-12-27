@@ -11,6 +11,8 @@ import az.kaizenshop.promotion.AdminPromotionDtos.CertificateRequest;
 import az.kaizenshop.promotion.AdminPromotionDtos.CertificateStatusChange;
 import az.kaizenshop.promotion.AdminPromotionDtos.IssuedCertificate;
 import az.kaizenshop.promotion.AdminPromotionDtos.PromoCodeRequest;
+import az.kaizenshop.promotion.CertificateSaleDtos.SaleSettings;
+import az.kaizenshop.promotion.CertificateSaleDtos.SaleTerms;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -38,12 +40,17 @@ public class AdminPromotionController {
     private final AdminCampaignService campaigns;
     private final AdminPromoCodeService codes;
     private final AdminCertificateService certificates;
+    private final CertificateSaleService sales;
 
     public AdminPromotionController(
-            AdminCampaignService campaigns, AdminPromoCodeService codes, AdminCertificateService certificates) {
+            AdminCampaignService campaigns,
+            AdminPromoCodeService codes,
+            AdminCertificateService certificates,
+            CertificateSaleService sales) {
         this.campaigns = campaigns;
         this.codes = codes;
         this.certificates = certificates;
+        this.sales = sales;
     }
 
     @GetMapping("/campaigns")
@@ -105,10 +112,22 @@ public class AdminPromotionController {
     public ApiResponse<PageResponse<AdminCertificate>> certificates(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Boolean active,
+            @RequestParam(required = false) Boolean purchased,
             @RequestParam(required = false) String sort,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
-        return ApiResponse.ok(certificates.list(q, active, sort, page, size));
+        return ApiResponse.ok(certificates.list(q, active, purchased, sort, page, size));
+    }
+
+    @GetMapping("/certificate-sales")
+    @PreAuthorize("hasAuthority('LOYALTY')")
+    public ApiResponse<SaleSettings> certificateSales() {
+        return ApiResponse.ok(sales.settings());
+    }
+
+    @PutMapping("/certificate-sales")
+    public ApiResponse<SaleSettings> updateCertificateSales(@Valid @RequestBody SaleTerms request) {
+        return ApiResponse.ok(sales.update(request));
     }
 
     @GetMapping("/certificates/{id}/entries")

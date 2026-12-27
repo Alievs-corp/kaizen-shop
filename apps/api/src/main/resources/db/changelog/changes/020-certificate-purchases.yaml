@@ -1,0 +1,236 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-certificate-sale-rules
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: certificate_sale_rules
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_certificate_sale_rules
+              - column:
+                  name: valid_months
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: alter table certificate_sale_rules add constraint ck_certificate_sale_rules_months check (valid_months between 1 and 60)
+      rollback:
+        - dropTable:
+            tableName: certificate_sale_rules
+  - changeSet:
+      id: 020-certificate-sale-amounts
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: certificate_sale_amounts
+            columns:
+              - column:
+                  name: rules_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_certificate_sale_amounts
+                    foreignKeyName: fk_certificate_sale_amounts_rules
+                    references: certificate_sale_rules(id)
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_certificate_sale_amounts
+        - sql:
+            sql: alter table certificate_sale_amounts add constraint ck_certificate_sale_amounts_amount check (amount > 0)
+      rollback:
+        - dropTable:
+            tableName: certificate_sale_amounts
+  - changeSet:
+      id: 020-certificate-purchases
+      author: kaizenshop
+      changes:
+        - createTable:
+            tableName: certificate_purchases
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                    primaryKeyName: pk_certificate_purchases
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_certificate_purchases_user
+                    references: users(id)
+              - column:
+                  name: amount
+                  type: decimal(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_months
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sealed_code
+                  type: varchar(120)
+              - column:
+                  name: paid_at
+                  type: timestamp with time zone
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: certificate_purchases
+            indexName: idx_certificate_purchases_user_created
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: created_at
+        - createIndex:
+            tableName: certificate_purchases
+            indexName: idx_certificate_purchases_paid
+            columns:
+              - column:
+                  name: paid_at
+        - sql:
+            sql: alter table certificate_purchases add constraint ck_certificate_purchases_amount check (amount > 0 and valid_months between 1 and 60)
+      rollback:
+        - dropTable:
+            tableName: certificate_purchases
+  - changeSet:
+      id: 020-gift-certificate-purchased
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: gift_certificates
+            columns:
+              - column:
+                  name: purchased
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: gift_certificates
+            columnName: purchased
+  - changeSet:
+      id: 020-payment-purchase
+      author: kaizenshop
+      changes:
+        - dropNotNullConstraint:
+            tableName: payments
+            columnName: order_id
+            columnDataType: uuid
+        - addColumn:
+            tableName: payments
+            columns:
+              - column:
+                  name: purchase_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_payments_purchase
+                    references: certificate_purchases(id)
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_purchase
+            columns:
+              - column:
+                  name: purchase_id
+        - sql:
+            sql: alter table payments add constraint ck_payments_subject check ((order_id is null) <> (purchase_id is null))
+      rollback:
+        - sql:
+            sql: alter table payments drop constraint ck_payments_subject
+        - dropForeignKeyConstraint:
+            baseTableName: payments
+            constraintName: fk_payments_purchase
+        - dropIndex:
+            tableName: payments
+            indexName: idx_payments_purchase
+        - dropColumn:
+            tableName: payments
+            columnName: purchase_id
+        - addNotNullConstraint:
+            tableName: payments
+            columnName: order_id
+            columnDataType: uuid
+  - changeSet:
+      id: 020-payment-refund-purchase
+      author: kaizenshop
+      changes:
+        - dropNotNullConstraint:
+            tableName: payment_refunds
+            columnName: order_id
+            columnDataType: uuid
+        - addColumn:
+            tableName: payment_refunds
+            columns:
+              - column:
+                  name: purchase_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_payment_refunds_purchase
+                    references: certificate_purchases(id)
+        - createIndex:
+            tableName: payment_refunds
+            indexName: uq_payment_refunds_purchase_request
+            unique: true
+            columns:
+              - column:
+                  name: purchase_id
+              - column:
+                  name: request_id
+        - sql:
+            sql: alter table payment_refunds add constraint ck_payment_refunds_subject check ((order_id is null) <> (purchase_id is null))
+      rollback:
+        - sql:
+            sql: alter table payment_refunds drop constraint ck_payment_refunds_subject
+        - dropForeignKeyConstraint:
+            baseTableName: payment_refunds
+            constraintName: fk_payment_refunds_purchase
+        - dropIndex:
+            tableName: payment_refunds
+            indexName: uq_payment_refunds_purchase_request
+        - dropColumn:
+            tableName: payment_refunds
+            columnName: purchase_id
+        - addNotNullConstraint:
+            tableName: payment_refunds
+            columnName: order_id
+            columnDataType: uuid

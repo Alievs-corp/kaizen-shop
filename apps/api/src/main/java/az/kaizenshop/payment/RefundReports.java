@@ -19,4 +19,9 @@ public class RefundReports {
     public BigDecimal refundedGoods(Instant from, Instant to) {
         return Money.of(refunds.sumGoods(from, to));
     }
+
+    @Transactional(readOnly = true)
+    public BigDecimal refundedCertificates(Instant from, Instant to) {
+        return Money.of(refunds.sumCertificates(from, to));
+    }
 }

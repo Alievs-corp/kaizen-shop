@@ -20,9 +20,13 @@ public final class AnalyticsDtos {
             BigDecimal deliveryFees,
             BigDecimal paidByCard,
             BigDecimal refundedGoods,
+            CertificateSales certificates,
             CustomerSales newCustomers,
             CustomerSales returningCustomers,
             List<SalesPoint> points) {
+    }
+
+    public record CertificateSales(long count, BigDecimal amount, BigDecimal refunded) {
     }
 
     public record CustomerSales(long customers, long orders, BigDecimal sales) {
