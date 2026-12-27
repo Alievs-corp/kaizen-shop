@@ -62,9 +62,10 @@ A payment can be refunded for 30 days, and the commission is not returned. A lat
 
 - Staff name the value of the goods and, separately, a part of the delivery fee. Bonuses and a gift certificate get their share back, the rest goes to the card
 - When all goods are refunded the order becomes `REFUNDED`. Its items return to stock if they had not been shipped or handed over. A partial refund never changes the stock
+- When an order has a seller's goods, staff choose the returned items, because the seller's share and the commission shrink with them
 - An order has one unfinished refund at a time. Bonuses and stock change only after Payriff confirms
 - When Payriff does not answer, the refund stays `SENDING` and is never sent again blindly. The worker reads the payment and decides. Payriff's SDK does not document a refunded amount, so without one a second partial refund cannot be told from the first: it stays `SENDING` and has to be checked in the Payriff cabinet
 
 ## Seller payouts
 
-Payriff also has a payout API, which carries full card numbers and FIN codes. Whether seller payouts use it is decided with the lead in the sellers task (#15).
+The system sends no money to sellers. An administrator makes the bank transfer and then records it on the seller's account page. Payriff also has a payout API, but it carries full card numbers and FIN codes, so it is not used.
