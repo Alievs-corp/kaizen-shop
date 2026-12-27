@@ -97,14 +97,23 @@ const serverMessages: Record<string, string> = {
   "The order has no payment to refund": "Bu sifarişdə qaytarılacaq kart ödənişi yoxdur",
   "This request was already used for another refund": "Bu sorğu artıq işlədilib. Pəncərəni bağlayıb yenidən açın",
   "Enter an amount": "Qaytarılacaq məbləği yazın",
+  "Choose the returned items": "Qaytarılan məhsulları seçin",
+  "The items must add up to the amount": "Məhsulların cəmi qaytarılan məbləğə bərabər olmalıdır",
+  "The same category is listed twice": "Eyni kateqoriya iki dəfə göndərilib. Səhifəni yeniləyin.",
+  "This request was already used for another payout": "Bu sorğu artıq işlədilib. Səhifəni yeniləyib yenidən yazın",
+  "Payout not found": "Ödəniş tapılmadı",
   "An SMS can have 300 characters at most": "SMS ən çox 300 simvol ola bilər",
 };
+
+const payoutLimit = /^Up to ([\d.]+) can be paid out$/;
 
 const rangeMessage = /^(Price|Stock) out of range for (.+)$/;
 
 export function translateServerMessage(message: string): string {
   const range = rangeMessage.exec(message);
   if (range) return `${range[1] === "Price" ? "Qiymət" : "Stok"} icazə verilən həddən çıxır (SKU: ${range[2]})`;
+  const payout = payoutLimit.exec(message);
+  if (payout) return `Hazırda ən çox ${payout[1]} ₼ ödəmək olar`;
   return Object.hasOwn(serverMessages, message) ? (serverMessages[message] ?? message) : message;
 }
 

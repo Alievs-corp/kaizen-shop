@@ -13,6 +13,11 @@ describe("crumbsFor", () => {
     expect(crumbsFor("/admin/categories/42").at(-1)).toEqual({ label: "Redaktə" });
   });
 
+  it("names the account page of a seller", () => {
+    expect(crumbsFor("/admin/sellers/42/account").at(-1)).toEqual({ label: "Hesablaşma" });
+    expect(crumbsFor("/admin/sellers/42").at(-1)).toEqual({ label: "Redaktə" });
+  });
+
   it("tells the seller area from the list of sellers", () => {
     expect(findNavItem("/admin/sellers/42")?.item.href).toBe("/admin/sellers");
     expect(findNavItem("/admin/seller/products/42")?.item.href).toBe("/admin/seller/products");

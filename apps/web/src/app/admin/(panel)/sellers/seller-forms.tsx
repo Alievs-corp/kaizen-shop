@@ -13,11 +13,13 @@ import { SwitchField } from "@/components/admin/record-form";
 import { EmptyState, ErrorState } from "@/components/admin/states";
 import { Button } from "@/components/ui/button";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import { fieldOf } from "@/lib/admin/activity";
 import { describeError, isAdminApiError } from "@/lib/admin/api/errors";
 import { useCreateSellerMutation, useGetSellerQuery, useUpdateSellerMutation } from "@/lib/admin/api/sellers";
 import { formatCount } from "@/lib/admin/format";
 import { showSaveError } from "@/lib/admin/save-errors";
 import {
+  sellerAccountPath,
   sellerConflict,
   sellerCreate,
   sellerCreateSchema,
@@ -43,7 +45,7 @@ export function SellerCreateForm() {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [createSeller] = useCreateSellerMutation();
-  const form = useZodForm(sellerCreateSchema, { defaultValues: { phone: "", name: "" } });
+  const form = useZodForm(sellerCreateSchema, { defaultValues: { phone: "", name: "", commissionPercent: "" } });
   const { isDirty, isSubmitting } = form.formState;
   useUnsavedChanges(isDirty);
 
@@ -56,7 +58,7 @@ export function SellerCreateForm() {
         toast.success("Satıcı əlavə olundu.");
         router.push(listPath);
       } catch (error) {
-        const isField = (path: string) => path === "phone" || path === "name";
+        const isField = (path: string) => ["phone", "name", "commissionPercent"].includes(path);
         setFormError(sellerConflict(error) ?? showSaveError(error, form.setError, isField));
       }
     },
@@ -90,16 +92,28 @@ export function SellerCreateForm() {
             autoComplete="off"
             placeholder="+994 50 123 45 67"
           />
+          <TextField
+            control={form.control}
+            name="commissionPercent"
+            label="Komissiya (%)"
+            hint="Boş qalsa, kateqoriyanın və ya ümumi faiz işləyir. Dəyişiklik yalnız yeni sifarişlərə aiddir."
+            inputMode="decimal"
+            autoComplete="off"
+          />
         </FormSection>
       </form>
     </>
   );
 }
 
+function formValues({ name, active, commissionPercent }: AdminSeller) {
+  return { name, active, commissionPercent: commissionPercent ?? "" };
+}
+
 function SellerUpdateForm({ seller }: { seller: AdminSeller }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [updateSeller] = useUpdateSellerMutation();
-  const form = useZodForm(sellerUpdateSchema, { defaultValues: { name: seller.name, active: seller.active } });
+  const form = useZodForm(sellerUpdateSchema, { defaultValues: formValues(seller) });
   const { isDirty, isSubmitting } = form.formState;
   useUnsavedChanges(isDirty);
 
@@ -107,11 +121,10 @@ function SellerUpdateForm({ seller }: { seller: AdminSeller }) {
     async (values) => {
       setFormError(null);
       try {
-        const { name, active } = await updateSeller({ id: seller.id, body: sellerUpdate(values) }).unwrap();
-        form.reset({ name, active });
+        form.reset(formValues(await updateSeller({ id: seller.id, body: sellerUpdate(values) }).unwrap()));
         toast.success("Dəyişikliklər yadda saxlanıldı.");
       } catch (error) {
-        setFormError(showSaveError(error, form.setError, (path) => path === "name" || path === "active"));
+        setFormError(showSaveError(error, form.setError, fieldOf(values)));
       }
     },
     () => setFormError(invalidForm),
@@ -143,6 +156,14 @@ function SellerUpdateForm({ seller }: { seller: AdminSeller }) {
                 label="Aktiv"
                 hint="Söndürülsə, satıcı öz məhsul və sifarişlərini aça bilmir. Məhsulları saytda qalır, onları ayrıca arxivləmək olar."
               />
+              <TextField
+                control={form.control}
+                name="commissionPercent"
+                label="Komissiya (%)"
+                hint="Boş qalsa, kateqoriyanın və ya ümumi faiz işləyir. Dəyişiklik yalnız yeni sifarişlərə aiddir."
+                inputMode="decimal"
+                autoComplete="off"
+              />
             </FormSection>
           </div>
           <FormSection title="Hesab">
@@ -151,6 +172,9 @@ function SellerUpdateForm({ seller }: { seller: AdminSeller }) {
               <p className="font-bold break-words">{seller.owner?.name || "Ad yazılmayıb"}</p>
               <p className="tabular-nums">{seller.owner?.phone}</p>
             </div>
+            <Button asChild variant="outline">
+              <Link href={sellerAccountPath(seller.id)}>Hesablaşma</Link>
+            </Button>
             <Button asChild variant="outline">
               <Link href={sellerProductsPath(seller.id)}>{`Məhsulları (${formatCount(seller.productCount)})`}</Link>
             </Button>
