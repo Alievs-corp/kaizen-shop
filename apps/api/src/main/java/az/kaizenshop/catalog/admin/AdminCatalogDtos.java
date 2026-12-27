@@ -2,6 +2,7 @@ package az.kaizenshop.catalog.admin;
 
 import az.kaizenshop.catalog.Category;
 import az.kaizenshop.catalog.Product;
+import az.kaizenshop.catalog.ProductSellers.ProductSeller;
 import az.kaizenshop.catalog.ProductStatus;
 import az.kaizenshop.common.LocalizedText;
 import az.kaizenshop.common.Money;
@@ -45,19 +46,21 @@ public final class AdminCatalogDtos {
             String name,
             String categoryName,
             String franchiseName,
+            ProductSeller seller,
             BigDecimal price,
             int stock,
             ProductStatus status,
             String imageUrl,
             Instant updatedAt) {
 
-        static AdminProductRow from(Product product) {
+        static AdminProductRow from(Product product, ProductSeller seller) {
             return new AdminProductRow(
                     product.getId(),
                     product.getSlug(),
                     product.getName().current(),
                     product.getCategory().getName().current(),
                     product.getFranchise() == null ? null : product.getFranchise().getName().current(),
+                    seller,
                     Money.of(product.getPrice()),
                     product.totalStock(),
                     product.getStatus(),

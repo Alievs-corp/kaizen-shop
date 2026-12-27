@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-order-line-seller
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: order_lines
+            columns:
+              - column:
+                  name: seller_id
+                  type: uuid
+        - sql:
+            sql: >-
+              update order_lines set seller_id =
+              (select p.seller_id from products p where p.id = order_lines.product_id)
+        - createIndex:
+            tableName: order_lines
+            indexName: ix_order_lines_seller
+            columns:
+              - column:
+                  name: seller_id
+      rollback:
+        - dropIndex:
+            tableName: order_lines
+            indexName: ix_order_lines_seller
+        - dropColumn:
+            tableName: order_lines
+            columnName: seller_id

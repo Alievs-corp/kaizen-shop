@@ -102,6 +102,16 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public Set<UUID> idsWith(Role role, String query) {
+        Specification<User> matching = (root, criteria, cb) -> cb.and(
+                cb.equal(root.get("role"), role),
+                UserSearch.nameOrPhone(root, cb, query).orElseGet(cb::conjunction));
+        return users.findAll(matching, PageRequest.of(0, MAX_MATCHES, Sort.by("id"))).stream()
+                .map(User::getId)
+                .collect(Collectors.toSet());
+    }
+
+    @Transactional(readOnly = true)
     public List<UserContact> staffWith(Permission permission) {
         return users.findActiveStaffWith(permission).stream().map(UserContact::from).toList();
     }

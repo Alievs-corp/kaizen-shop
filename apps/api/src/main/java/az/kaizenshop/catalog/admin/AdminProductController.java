@@ -40,10 +40,11 @@ public class AdminProductController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) ProductStatus status,
+            @RequestParam(required = false) UUID sellerId,
             @RequestParam(required = false) String sort,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
-        return ApiResponse.ok(service.list(q, category, status, sort, page, size));
+        return ApiResponse.ok(service.list(q, category, status, sellerId, sort, page, size));
     }
 
     @GetMapping("/{id}")

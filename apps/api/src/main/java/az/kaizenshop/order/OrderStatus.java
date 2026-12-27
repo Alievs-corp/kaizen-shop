@@ -16,6 +16,8 @@ public enum OrderStatus {
 
     static final Set<OrderStatus> BOUGHT = EnumSet.of(PAID, PREPARING, SHIPPED, READY, COMPLETED);
 
+    static final Set<OrderStatus> SOLD = EnumSet.of(PAID, PREPARING, SHIPPED, READY, COMPLETED, REFUNDED);
+
     static final Set<OrderStatus> IN_THE_SHOP = EnumSet.of(PAID, PREPARING, READY);
 
     public boolean bought() {

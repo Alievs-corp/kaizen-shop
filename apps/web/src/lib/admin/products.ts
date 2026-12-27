@@ -25,7 +25,7 @@ const sortKeys: Record<string, string> = {
   updatedAt: "updated",
 };
 
-export function productParams({ q, category, status, sort, page, size }: ProductListArgs) {
+export function productParams({ q, category, status, sellerId, sort, page, size }: ProductListArgs) {
   const sortKey = sort && Object.hasOwn(sortKeys, sort.id) ? sortKeys[sort.id] : undefined;
   return {
     page,
@@ -33,6 +33,7 @@ export function productParams({ q, category, status, sort, page, size }: Product
     ...(q ? { q } : {}),
     ...(category ? { category } : {}),
     ...(status ? { status } : {}),
+    ...(sellerId ? { sellerId } : {}),
     ...(sortKey ? { sort: `${sortKey}_${sort?.desc ? "desc" : "asc"}` } : {}),
   };
 }
@@ -52,12 +53,13 @@ export async function collectPages<Row>(
 
 export function productCsv(rows: readonly AdminProductRow[]): CsvValue[][] {
   return [
-    ["Ad", "Slug", "Kateqoriya", "Anime", "Qiymət (AZN)", "Stok", "Status", "Dəyişib"],
+    ["Ad", "Slug", "Kateqoriya", "Anime", "Satıcı", "Qiymət (AZN)", "Stok", "Status", "Dəyişib"],
     ...rows.map((row) => [
       textOf(row.name),
       row.slug,
       textOf(row.categoryName),
       textOf(row.franchiseName),
+      row.seller?.name ?? "",
       row.price,
       row.stock,
       productStatusLabels[row.status],

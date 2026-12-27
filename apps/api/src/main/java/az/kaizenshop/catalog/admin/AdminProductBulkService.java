@@ -4,6 +4,8 @@ import az.kaizenshop.audit.AuditService;
 import az.kaizenshop.catalog.Product;
 import az.kaizenshop.catalog.ProductChanged;
 import az.kaizenshop.catalog.ProductRepository;
+import az.kaizenshop.catalog.ProductSellers;
+import az.kaizenshop.catalog.ProductSellers.ProductSeller;
 import az.kaizenshop.catalog.ProductVariant;
 import az.kaizenshop.catalog.ProductVariantRepository;
 import az.kaizenshop.catalog.admin.AdminProductBulkRequest.PriceChange;
@@ -34,6 +36,7 @@ public class AdminProductBulkService {
 
     private final ProductRepository products;
     private final ProductVariantRepository variants;
+    private final ProductSellers sellers;
     private final AuditService audit;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -41,11 +44,13 @@ public class AdminProductBulkService {
     public AdminProductBulkService(
             ProductRepository products,
             ProductVariantRepository variants,
+            ProductSellers sellers,
             AuditService audit,
             ApplicationEventPublisher events,
             Clock clock) {
         this.products = products;
         this.variants = variants;
+        this.sellers = sellers;
         this.audit = audit;
         this.events = events;
         this.clock = clock;
@@ -59,8 +64,10 @@ public class AdminProductBulkService {
         if (selected.size() != request.productIds().size()) {
             throw ApiException.notFound("Product not found");
         }
+        Map<UUID, ProductSeller> owners =
+                sellers.refs(selected.stream().map(Product::getSellerId).toList());
         Map<UUID, AdminProductDetail> before = selected.stream()
-                .map(AdminProductDetail::from)
+                .map(product -> detail(product, owners))
                 .collect(Collectors.toMap(AdminProductDetail::id, Function.identity()));
         for (ProductVariant variant : locked) {
             if (request.price() != null) {
@@ -82,10 +89,14 @@ public class AdminProductBulkService {
                     AdminProductService.ENTITY,
                     product.getId(),
                     before.get(product.getId()),
-                    AdminProductDetail.from(product));
+                    detail(product, owners));
         }
         events.publishEvent(new ProductChanged(Set.copyOf(before.keySet())));
         return new AdminProductBulkResult(selected.size(), locked.size());
+    }
+
+    private static AdminProductDetail detail(Product product, Map<UUID, ProductSeller> owners) {
+        return AdminProductDetail.from(product, owners.get(product.getSellerId()));
     }
 
     private static void requireChange(AdminProductBulkRequest request) {

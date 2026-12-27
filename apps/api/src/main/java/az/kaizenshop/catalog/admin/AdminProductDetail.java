@@ -2,6 +2,7 @@ package az.kaizenshop.catalog.admin;
 
 import az.kaizenshop.catalog.Product;
 import az.kaizenshop.catalog.ProductAttribute;
+import az.kaizenshop.catalog.ProductSellers.ProductSeller;
 import az.kaizenshop.catalog.ProductStatus;
 import az.kaizenshop.catalog.ProductVariant;
 import az.kaizenshop.common.LocalizedText;
@@ -18,6 +19,7 @@ public record AdminProductDetail(
         LocalizedText description,
         UUID categoryId,
         UUID franchiseId,
+        ProductSeller seller,
         ProductStatus status,
         boolean isNew,
         List<String> images,
@@ -46,7 +48,7 @@ public record AdminProductDetail(
         }
     }
 
-    static AdminProductDetail from(Product product) {
+    static AdminProductDetail from(Product product, ProductSeller seller) {
         return new AdminProductDetail(
                 product.getId(),
                 product.getSlug(),
@@ -54,6 +56,7 @@ public record AdminProductDetail(
                 product.getDescription(),
                 product.getCategory().getId(),
                 product.getFranchise() == null ? null : product.getFranchise().getId(),
+                seller,
                 product.getStatus(),
                 product.isNewArrival(),
                 List.copyOf(product.getImages()),

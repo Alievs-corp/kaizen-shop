@@ -30,13 +30,19 @@ public class VariantStock {
     }
 
     public record StockedVariant(
-            UUID variantId, UUID productId, LocalizedText productName, LocalizedText variantName, String imageUrl) {
+            UUID variantId,
+            UUID productId,
+            UUID sellerId,
+            LocalizedText productName,
+            LocalizedText variantName,
+            String imageUrl) {
 
         static StockedVariant from(ProductVariant variant) {
             Product product = variant.getProduct();
             return new StockedVariant(
                     variant.getId(),
                     product.getId(),
+                    product.getSellerId(),
                     product.getName(),
                     variant.getName(),
                     product.primaryImage());

@@ -12,6 +12,8 @@ import az.kaizenshop.catalog.ProductChanged;
 import az.kaizenshop.catalog.ProductFilter;
 import az.kaizenshop.catalog.ProductPublished;
 import az.kaizenshop.catalog.ProductRepository;
+import az.kaizenshop.catalog.ProductSellers;
+import az.kaizenshop.catalog.ProductSellers.ProductSeller;
 import az.kaizenshop.catalog.ProductSpecifications;
 import az.kaizenshop.catalog.ProductStatus;
 import az.kaizenshop.catalog.ProductVariant;
@@ -22,6 +24,11 @@ import az.kaizenshop.common.LocalizedText;
 import az.kaizenshop.common.Money;
 import az.kaizenshop.common.PageResponse;
 import az.kaizenshop.common.Slugs;
+import az.kaizenshop.security.CurrentUser;
+import az.kaizenshop.security.Role;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
@@ -35,7 +42,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -52,6 +59,7 @@ public class AdminProductService {
     private final FranchiseRepository franchises;
     private final ProductRepository products;
     private final ProductVariantRepository variants;
+    private final ProductSellers sellers;
     private final AuditService audit;
     private final ApplicationEventPublisher events;
     private final Clock clock;
@@ -61,6 +69,7 @@ public class AdminProductService {
             FranchiseRepository franchises,
             ProductRepository products,
             ProductVariantRepository variants,
+            ProductSellers sellers,
             AuditService audit,
             ApplicationEventPublisher events,
             Clock clock) {
@@ -68,6 +77,7 @@ public class AdminProductService {
         this.franchises = franchises;
         this.products = products;
         this.variants = variants;
+        this.sellers = sellers;
         this.audit = audit;
         this.events = events;
         this.clock = clock;
@@ -75,7 +85,13 @@ public class AdminProductService {
 
     @Transactional(readOnly = true)
     public PageResponse<AdminProductRow> list(
-            String query, String categorySlug, ProductStatus status, String sort, Integer page, Integer size) {
+            String query,
+            String categorySlug,
+            ProductStatus status,
+            UUID sellerId,
+            String sort,
+            Integer page,
+            Integer size) {
         Set<UUID> categoryIds = null;
         if (hasText(categorySlug)) {
             Category category = categories.findBySlug(categorySlug).orElse(null);
@@ -87,21 +103,86 @@ public class AdminProductService {
         ProductFilter filter = new ProductFilter(query, categoryIds, null, null, null, null, null, null, status);
         Specification<Product> specification =
                 ProductSpecifications.matching(filter).and(AdminProductSort.parse(sort).ordering());
-        PageRequest pageable = PageResponse.request(page, size, Sort.unsorted());
-        return PageResponse.of(products.findAll(specification, pageable), AdminProductRow::from);
+        if (sellerId != null) {
+            specification = specification.and(ProductSpecifications.soldBy(sellerId));
+        }
+        Page<Product> found = products.findAll(specification, PageResponse.request(page, size, Sort.unsorted()));
+        Map<UUID, ProductSeller> owners =
+                sellers.refs(found.stream().map(Product::getSellerId).toList());
+        return PageResponse.of(found, product -> AdminProductRow.from(product, owners.get(product.getSellerId())));
     }
 
     @Transactional(readOnly = true)
     public AdminProductDetail get(UUID id) {
-        return AdminProductDetail.from(find(id));
+        return detail(find(id));
     }
 
     @Transactional
     public AdminProductDetail create(AdminProductRequest request) {
         Product product = new Product();
+        applySeller(product, request.sellerId());
+        return create(product, request);
+    }
+
+    @Transactional
+    public AdminProductDetail createOwned(UUID sellerId, AdminProductRequest request) {
+        Product product = new Product();
+        product.setSellerId(sellerId);
+        return create(product, request);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminProductDetail getOwned(UUID sellerId, UUID id) {
+        return detail(findOwned(sellerId, id));
+    }
+
+    @Transactional
+    public AdminProductDetail updateOwned(
+            UUID sellerId, UUID id, Function<AdminProductDetail, AdminProductRequest> edit) {
+        Product product = lockOwned(sellerId, id);
+        return update(product, edit.apply(detail(product)));
+    }
+
+    @Transactional
+    public AdminProductDetail restockOwned(UUID sellerId, UUID id, List<StockLevel> levels) {
+        Product product = lockOwned(sellerId, id);
+        AdminProductDetail before = detail(product);
+        Map<UUID, ProductVariant> existing = product.getVariants().stream()
+                .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
+        Set<UUID> seen = new HashSet<>();
+        for (int index = 0; index < levels.size(); index++) {
+            StockLevel level = levels.get(index);
+            ProductVariant variant = existing.get(level.id());
+            if (variant == null) {
+                throw ApiException.notFound("Variant not found");
+            }
+            if (!seen.add(level.id())) {
+                throw ApiException.invalid("variants[" + index + "].id", "Variant is listed twice");
+            }
+            if (level.previousStock() != null && level.previousStock() != variant.getStock()) {
+                throw ApiException.invalid("variants[" + index + "].stock", "Stock has changed meanwhile");
+            }
+            variant.setStock(level.stock());
+        }
+        product.refreshPrice();
+        product.setUpdatedAt(Instant.now(clock));
+        products.flush();
+        AdminProductDetail after = detail(product);
+        audit.record("PRODUCT_STOCK", ENTITY, id, before, after);
+        events.publishEvent(new ProductChanged(Set.of(id)));
+        return after;
+    }
+
+    public record StockLevel(
+            @NotNull UUID id,
+            @NotNull @Min(0) @Max(AdminProductRequest.MAX_STOCK) Integer stock,
+            Integer previousStock) {
+    }
+
+    private AdminProductDetail create(Product product, AdminProductRequest request) {
         product.setSlug(slugFor(request, product.getId()));
         apply(product, request);
-        AdminProductDetail after = AdminProductDetail.from(products.saveAndFlush(product));
+        AdminProductDetail after = detail(products.saveAndFlush(product));
         audit.record("PRODUCT_CREATE", ENTITY, after.id(), null, after);
         announce(null, after);
         return after;
@@ -111,13 +192,19 @@ public class AdminProductService {
     public AdminProductDetail update(UUID id, AdminProductRequest request) {
         variants.lockByProductIds(List.of(id));
         Product product = find(id);
-        AdminProductDetail before = AdminProductDetail.from(product);
+        return update(product, request);
+    }
+
+    private AdminProductDetail update(Product product, AdminProductRequest request) {
+        UUID id = product.getId();
+        AdminProductDetail before = detail(product);
+        applySeller(product, request.sellerId());
         product.setSlug(slugFor(request, id));
         dropMissingVariants(product, request);
         apply(product, request);
         product.setUpdatedAt(Instant.now(clock));
         products.flush();
-        AdminProductDetail after = AdminProductDetail.from(product);
+        AdminProductDetail after = detail(product);
         audit.record("PRODUCT_UPDATE", ENTITY, id, before, after);
         events.publishEvent(new ProductChanged(Set.of(id)));
         announce(before, after);
@@ -128,11 +215,11 @@ public class AdminProductService {
     public AdminProductDetail changeStatus(UUID id, ProductStatus status) {
         variants.lockByProductIds(List.of(id));
         Product product = find(id);
-        AdminProductDetail before = AdminProductDetail.from(product);
+        AdminProductDetail before = detail(product);
         product.setStatus(status);
         requireSellable(product);
         products.flush();
-        AdminProductDetail after = AdminProductDetail.from(product);
+        AdminProductDetail after = detail(product);
         audit.record("PRODUCT_STATUS", ENTITY, id, before, after);
         events.publishEvent(new ProductChanged(Set.of(id)));
         announce(before, after);
@@ -274,6 +361,41 @@ public class AdminProductService {
         return products.findBySlug(slug)
                 .filter(other -> !other.getId().equals(id))
                 .isPresent();
+    }
+
+    private void applySeller(Product product, SellerChoice choice) {
+        requireSellerAccess(product, choice);
+        if (choice == null || Objects.equals(choice.id(), product.getSellerId())) {
+            return;
+        }
+        if (choice.id() != null && !sellers.exists(choice.id())) {
+            throw ApiException.invalid("sellerId", "Seller not found");
+        }
+        product.setSellerId(choice.id());
+    }
+
+    private static void requireSellerAccess(Product product, SellerChoice choice) {
+        boolean changed = choice != null && !Objects.equals(choice.id(), product.getSellerId());
+        if (changed && CurrentUser.get().role() != Role.ADMIN) {
+            throw ApiException.forbidden("Only an administrator can change the seller");
+        }
+    }
+
+    private Product lockOwned(UUID sellerId, UUID id) {
+        if (!products.existsByIdAndSellerId(id, sellerId)) {
+            throw ApiException.notFound("Product not found");
+        }
+        variants.lockByProductIds(List.of(id));
+        return findOwned(sellerId, id);
+    }
+
+    private Product findOwned(UUID sellerId, UUID id) {
+        return products.findByIdAndSellerId(id, sellerId)
+                .orElseThrow(() -> ApiException.notFound("Product not found"));
+    }
+
+    private AdminProductDetail detail(Product product) {
+        return AdminProductDetail.from(product, sellers.ref(product.getSellerId()));
     }
 
     private Product find(UUID id) {

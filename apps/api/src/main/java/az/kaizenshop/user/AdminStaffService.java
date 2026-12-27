@@ -78,6 +78,20 @@ public class AdminStaffService {
     }
 
     @Transactional
+    public UserContact promoteToSeller(UUID actorId, String phone) {
+        requireActiveAdmin(actorId);
+        User user = users.findByPhone(phone).orElse(null);
+        if (user == null) {
+            user = new User();
+            user.setPhone(phone);
+        } else {
+            requirePromotable(user);
+        }
+        grant(user, Role.SELLER, Set.of());
+        return UserContact.from(users.saveAndFlush(user));
+    }
+
+    @Transactional
     public StaffMember update(UUID actorId, UUID id, StaffUpdate request) {
         requireOther(actorId, id);
         requireActiveAdmin(actorId);

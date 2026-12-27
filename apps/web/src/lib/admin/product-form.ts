@@ -43,6 +43,8 @@ export const productFormSchema = z
     slug: slugField(255),
     categoryId: z.string().min(1, "Kateqoriya seçin"),
     franchiseId: z.string(),
+    sellerId: z.string(),
+    previousSellerId: z.string(),
     status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
     isNew: z.boolean(),
     images: z.array(z.string()).max(maxImages, `Ən çox ${maxImages} şəkil ola bilər`),
@@ -130,6 +132,8 @@ export function productValues(product: AdminProduct | null): ProductFormValues {
     slug: product?.slug ?? "",
     categoryId: product?.categoryId ?? "",
     franchiseId: product?.franchiseId ?? "",
+    sellerId: product?.seller?.id ?? "",
+    previousSellerId: product?.seller?.id ?? "",
     status: product?.status ?? "DRAFT",
     isNew: product?.isNew ?? true,
     images: product?.images ?? [],
@@ -159,6 +163,7 @@ export function productPayload(values: ProductFormValues): ProductPayload {
     slug: values.slug,
     categoryId: values.categoryId,
     franchiseId: values.franchiseId || null,
+    ...(values.sellerId === values.previousSellerId ? {} : { sellerId: values.sellerId || null }),
     status: values.status,
     isNew: values.isNew,
     images: values.images,
@@ -178,7 +183,7 @@ export function productPayload(values: ProductFormValues): ProductPayload {
 
 const formFields = [
   /^(?:name|description)\.(?:az|ru|en)$/,
-  /^(?:slug|categoryId|franchiseId|status|isNew|images)$/,
+  /^(?:slug|categoryId|franchiseId|sellerId|status|isNew|images)$/,
   /^attributes\.\d+\.(?:name|value)\.(?:az|ru|en)$/,
   /^variants\.\d+\.(?:sku|price|compareAtPrice|stock|name\.(?:az|ru|en))$/,
 ];

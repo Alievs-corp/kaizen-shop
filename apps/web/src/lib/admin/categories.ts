@@ -4,7 +4,7 @@ import type { Accent } from "@/lib/api/types";
 
 import type { CsvValue } from "./csv";
 import { textOf } from "./text";
-import type { AdminCategory, CategoryPayload } from "./types";
+import type { AdminCategory, CategoryPayload, LocalizedText } from "./types";
 
 export const accents = ["cobalt", "sakura", "sun", "mint"] as const satisfies readonly Accent[];
 
@@ -156,15 +156,16 @@ export function categoryCsv(
   ];
 }
 
-export function categoryOptions(
-  categories: readonly AdminCategory[],
-  valueOf: (category: AdminCategory) => string,
+export function categoryOptions<Item extends { id: string; parentId: string | null; name: string | LocalizedText }>(
+  categories: readonly Item[],
+  valueOf: (category: Item) => string,
 ): { value: string; label: string }[] {
-  const names = new Map(categories.map((category) => [category.id, category.name.az]));
+  const names = new Map(categories.map((category) => [category.id, textOf(category.name)]));
   return categories
     .map((category) => {
       const parent = names.get(category.parentId ?? "");
-      return { value: valueOf(category), label: parent ? `${parent} / ${category.name.az}` : category.name.az };
+      const name = textOf(category.name);
+      return { value: valueOf(category), label: parent ? `${parent} / ${name}` : name };
     })
     .sort((left, right) => left.label.localeCompare(right.label, "az"));
 }

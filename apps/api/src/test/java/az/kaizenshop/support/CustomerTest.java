@@ -21,6 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 
@@ -41,7 +42,7 @@ public abstract class CustomerTest extends ApiTest {
         return data(as(Role.ADMIN, body(post(path), content)), 201);
     }
 
-    protected JsonNode data(MockHttpServletRequestBuilder request, int expected) throws Exception {
+    protected JsonNode data(AbstractMockHttpServletRequestBuilder<?> request, int expected) throws Exception {
         String response = mvc.perform(request)
                 .andExpect(status().is(expected))
                 .andReturn()

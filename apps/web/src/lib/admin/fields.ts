@@ -52,6 +52,7 @@ const serverMessages: Record<string, string> = {
   "Must be higher than the price": "Köhnə qiymət cari qiymətdən yüksək olmalıdır",
   "Category not found": "Kateqoriya tapılmadı",
   "Anime universe not found": "Anime kainatı tapılmadı",
+  "Seller not found": "Satıcı tapılmadı",
   "An active product needs an active variant": "Aktiv məhsulun ən azı bir aktiv variantı olmalıdır",
   "Must be below 100": "Endirim 100 faizdən az olmalıdır",
   "Must not be negative": "Mənfi ola bilməz",

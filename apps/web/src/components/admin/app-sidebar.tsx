@@ -13,6 +13,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { navigationFor } from "@/lib/admin/access";
+import { homeFor } from "@/lib/admin/auth";
 import { findNavItem, type NavItem } from "@/lib/admin/navigation";
 import type { User } from "@/lib/api/types";
 
@@ -41,7 +42,7 @@ export function AppSidebar({ user }: { user: User }) {
     <Sidebar>
       <SidebarHeader>
         <Link
-          href="/admin"
+          href={homeFor(user.role)}
           aria-label="Kaizen Shop idarə paneli"
           onClick={() => setOpenMobile(false)}
           className="flex rounded-md p-1 outline-none group-data-[collapsible=icon]/sidebar:justify-center group-data-[collapsible=icon]/sidebar:p-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring"

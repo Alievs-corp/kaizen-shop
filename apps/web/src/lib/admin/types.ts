@@ -36,12 +36,15 @@ export type CategoryPayload = {
 
 export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
 
+export type SellerRef = { id: string; name: string };
+
 export type AdminProductRow = {
   id: string;
   slug: string;
   name: string | LocalizedText;
   categoryName: string | LocalizedText | null;
   franchiseName: string | LocalizedText | null;
+  seller: SellerRef | null;
   price: string;
   stock: number;
   status: ProductStatus;
@@ -49,7 +52,7 @@ export type AdminProductRow = {
   updatedAt: string;
 };
 
-export type ProductFilter = { q: string; category: string; status: ProductStatus | "" };
+export type ProductFilter = { q: string; category: string; status: ProductStatus | ""; sellerId?: string };
 
 export type ProductSorting = { id: string; desc: boolean };
 
@@ -64,6 +67,7 @@ export type AdminProduct = {
   description: LocalizedText;
   categoryId: string;
   franchiseId: string | null;
+  seller: SellerRef | null;
   status: ProductStatus;
   isNew: boolean;
   images: string[];
@@ -86,6 +90,7 @@ export type ProductPayload = {
   description: LocalizedInput;
   categoryId: string;
   franchiseId: string | null;
+  sellerId?: string | null;
   status: ProductStatus;
   isNew: boolean;
   images: string[];

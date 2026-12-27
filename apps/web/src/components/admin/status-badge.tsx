@@ -7,6 +7,7 @@ import { lowStockLimit, productStatusLabels } from "@/lib/admin/products";
 import { productRequestStatusLabels } from "@/lib/admin/product-requests";
 import { submissionStatusLabels } from "@/lib/admin/quests";
 import { reviewStatusLabels } from "@/lib/admin/reviews";
+import { sellerActivityLabels } from "@/lib/admin/sellers";
 import type { SubmissionStatus } from "@/lib/admin/activity-types";
 import type { ProductStatus } from "@/lib/admin/types";
 import type { OrderStatus, ProductRequestStatus, ReviewStatus } from "@/lib/api/types";
@@ -47,6 +48,12 @@ export function BroadcastStatusBadge({ status }: { status: BroadcastStatus }) {
 
 export function AccountStatusBadge({ status }: { status: AccountStatus }) {
   return <Badge variant={status === "ACTIVE" ? "success" : "danger"}>{accountStatusLabels[status]}</Badge>;
+}
+
+export function SellerActivityBadge({ active }: { active: boolean }) {
+  return (
+    <Badge variant={active ? "success" : "danger"}>{sellerActivityLabels[active ? "ACTIVE" : "INACTIVE"]}</Badge>
+  );
 }
 
 export function VisibilityBadge({ active }: { active: boolean }) {

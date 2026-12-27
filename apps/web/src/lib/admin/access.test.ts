@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { canOpen, navigationFor, permissions } from "./access";
-import { navigation } from "./navigation";
+import { navigation, sellerNavigation } from "./navigation";
+
+const seller = { role: "SELLER" as const, permissions: [] };
 
 const support = { role: "STAFF", permissions: ["SUPPORT"] } as const;
 const staff = { role: support.role, permissions: [...support.permissions] };
@@ -23,11 +25,36 @@ describe("canOpen", () => {
     expect(canOpen({ role: "STAFF", permissions }, "/admin/staff")).toBe(false);
     expect(canOpen({ role: "ADMIN", permissions: [] }, "/admin/staff")).toBe(true);
   });
+
+  it("keeps seller accounts for administrators", () => {
+    expect(canOpen({ role: "STAFF", permissions }, "/admin/sellers/new")).toBe(false);
+    expect(canOpen({ role: "ADMIN", permissions: [] }, "/admin/sellers/42")).toBe(true);
+  });
+
+  it("closes every staff page to a seller, whatever the permissions say", () => {
+    for (const href of [...hrefs(navigation), "/admin/products/42", "/admin/unknown"]) {
+      expect(canOpen({ role: "SELLER", permissions }, href)).toBe(false);
+    }
+    expect(canOpen(seller, "/admin/seller/products/42")).toBe(true);
+    expect(canOpen(seller, "/admin/seller/orders")).toBe(true);
+  });
+
+  it("closes the seller area to the team", () => {
+    for (const path of ["/admin/seller", "/admin/seller/products", "/admin/seller/orders"]) {
+      expect(canOpen({ role: "ADMIN", permissions }, path)).toBe(false);
+      expect(canOpen({ role: "STAFF", permissions }, path)).toBe(false);
+    }
+  });
 });
 
 describe("navigationFor", () => {
   it("shows an administrator everything", () => {
     expect(hrefs(navigationFor({ role: "ADMIN", permissions: [] }))).toEqual(hrefs(navigation));
+  });
+
+  it("shows a seller only the seller area", () => {
+    expect(navigationFor(seller)).toEqual(sellerNavigation);
+    expect(hrefs(sellerNavigation)).toEqual(["/admin/seller/products", "/admin/seller/orders"]);
   });
 
   it("hides what the person cannot open and leaves no empty group", () => {

@@ -270,7 +270,7 @@ Admin (`ADMIN`, or `STAFF` with the permission):
 | `ORDERS` | orders and their status, reading delivery zones |
 | `ANALYTICS` | sales, customer, campaign and wishlist reports |
 
-The dashboard and reading the settings are open to all staff. Changing the settings, delivery zones, quests, bonus rules, balances, campaigns, promo codes and certificates, and managing staff, are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
+The dashboard and reading the settings are open to all staff. Managing sellers, choosing the seller of a product, changing the settings, delivery zones, quests, bonus rules, balances, campaigns, promo codes and certificates, and managing staff, are for `ADMIN` only. A new admin endpoint names its permission in `@PreAuthorize`; `AdminEndpointRulesTest` fails otherwise.
 
 | Method and path | Data |
 |---|---|
@@ -287,12 +287,15 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 | `GET /admin/staff` | page of `StaffMember`. Query: `q`, `role`, `status`, `sort` (`name`, `phone`, `role`, `status`, `created`), `page`, `size` |
 | `POST /admin/staff` | body `{ phone, name, role, permissions }`, `role` is `STAFF` or `ADMIN`. Promotes the customer with that phone or creates an account. `409` for a staff, seller or blocked account |
 | `GET`, `PUT`, `DELETE /admin/staff/{id}` | body `{ name, role, status, permissions }`. `BLOCKED` also closes every session. `DELETE` turns the account into a customer. `409` for your own account |
+| `GET /admin/sellers` | page of `AdminSeller`. Query: `q` (store name, owner's name and phone), `active`, `sort` (`name`, `created`, `products`), `page`, `size` |
+| `POST /admin/sellers` | body `{ phone, name }`. Turns the customer with that phone into a seller or creates an account. `409` for a staff, seller or blocked account |
+| `GET`, `PUT /admin/sellers/{id}` | body `{ name, active }`. An inactive seller gets `403` on every seller endpoint, the products stay on sale |
 | `GET /admin/categories` | `[{ id, parentId, slug, name: { az, ru, en }, accent, imageUrl, sortOrder, active, productCount }]` |
 | `POST /admin/categories`, `PUT /admin/categories/{id}` | body `{ slug, name, parentId, accent, imageUrl, sortOrder, active }`, slug generated from the `az` name when empty |
 | `DELETE /admin/categories/{id}` | `409` while it has products or children |
-| `GET /admin/products` | page of `{ id, slug, name, categoryName, franchiseName, price, stock, status, imageUrl, updatedAt }`. Query: `q`, `category`, `status` (`DRAFT`, `ACTIVE`, `ARCHIVED`), `sort`, `page`, `size` |
+| `GET /admin/products` | page of `{ id, slug, name, categoryName, franchiseName, seller, price, stock, status, imageUrl, updatedAt }`. Query: `q`, `category`, `status` (`DRAFT`, `ACTIVE`, `ARCHIVED`), `sellerId`, `sort`, `page`, `size` |
 | `GET /admin/products/{id}` | `AdminProduct` |
-| `POST /admin/products`, `PUT /admin/products/{id}` | body and data `AdminProduct`. A `PUT` replaces images, attributes and variants: a variant without `id` is created, one that is left out is deleted |
+| `POST /admin/products`, `PUT /admin/products/{id}` | body and data `AdminProduct`. A `PUT` replaces images, attributes and variants: a variant without `id` is created, one that is left out is deleted. `sellerId` is optional: left out it keeps the seller, null makes the product Kaizen's own. `403` when anyone but `ADMIN` changes it |
 | `PATCH /admin/products/{id}/status` | body `{ status }`. Archiving is `ARCHIVED`; products are never deleted |
 | `POST /admin/products/bulk` | body `{ productIds, price: { mode, value }, stock: { mode, value } }`, data `{ productCount, variantCount }` |
 | `POST /admin/media/images` | multipart `file`, data `{ id, url }` |
@@ -333,6 +336,8 @@ The dashboard and reading the settings are open to all staff. Changing the setti
 | `GET /admin/settings`, `PUT /admin/settings` | same shape as `GET /settings`. `PUT` is for `ADMIN` only |
 
 `StaffMember`: `{ id, phone, name, role, status, permissions, createdAt }`, `status` is `ACTIVE` or `BLOCKED`.
+
+`AdminSeller`: `{ id, name, slug, active, owner: { id, phone, name }, productCount, createdAt, updatedAt }`. The `seller` of a product is `{ id, name }`, or null for Kaizen's own products.
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
 
@@ -383,6 +388,22 @@ Product rules: prices are at least `0.01`; `compareAtPrice` is higher than `pric
 A bulk update changes every variant of up to 100 products, or nothing at all. Price modes: `SET`, `INCREASE_PERCENT`, `DECREASE_PERCENT`, rounded half up to two digits. Stock modes: `SET`, `ADD`, where `ADD` takes a negative number to subtract. An old price that is no longer higher than the new price is cleared.
 
 Uploads accept JPEG, PNG and WebP up to 8 MB and 24 megapixels; the type is read from the content, not from the name. The API stores `images/{id}/320.webp`, `640.webp` and `1280.webp`, never enlarging the original, and returns the address of the largest. Clients swap the file name for the width they need. Wrong types answer `415`, oversized files `413`, damaged files `400`, and `503` means no bucket is configured.
+
+Seller area, for `SELLER` accounts whose seller is active, everyone else gets `403`. A seller works with their own records only, and a record of another seller answers `404` like one that does not exist.
+
+| Method and path | Data |
+|---|---|
+| `GET /seller/me` | `{ id, name, slug }` |
+| `GET /seller/products` | page of `{ id, name, slug, status, price, stock, image, updatedAt }`. Query: `q`, `status`, `stock` (`IN_STOCK`, `LOW_STOCK`, `OUT_OF_STOCK`), `sort`, `page`, `size` |
+| `GET /seller/products/{id}` | `SellerProduct`, which is `AdminProduct` without the seller and the fields only staff use |
+| `POST /seller/products`, `PUT /seller/products/{id}` | body as for `AdminProduct` without `slug`, `status`, `isNew` and `sellerId`. A new product is a `DRAFT`. A `PUT` keeps these four fields |
+| `PATCH /seller/products/{id}/stock` | body `{ variants: [{ id, stock, previousStock }] }`, data `SellerProduct`. With `previousStock`, `400` on `variants[i].stock` when the stock has changed since it was read |
+| `POST /seller/media/images` | multipart `file`, data `{ id, url }` |
+| `GET /seller/orders` | page of `{ orderNumber, orderedAt, status, fulfilment, items: [{ lineId, name, variantName, image, quantity }] }`, newest first. Query: `q` (number), `status`, `from`, `to`, `page`, `size` |
+
+- Only Kaizen staff publish a product. A seller sees its status but cannot change it
+- Orders appear once they are paid, with the seller's own lines only. A seller never gets the customer's name, phone or address, or the order total
+- An order line keeps the seller it was sold for, so moving a product to another seller does not move its past sales
 
 ## 6. Sessions in the web app
 

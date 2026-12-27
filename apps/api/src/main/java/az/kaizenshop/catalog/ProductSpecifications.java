@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 
 public final class ProductSpecifications {
@@ -59,6 +60,28 @@ public final class ProductSpecifications {
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    public static Specification<Product> soldBy(UUID sellerId) {
+        return (root, query, cb) -> cb.equal(root.get("sellerId"), sellerId);
+    }
+
+    public static Specification<Product> stocked(StockStatus status) {
+        return (root, query, cb) -> {
+            Expression<Long> total = totalStock(root, query, cb);
+            return switch (status) {
+                case OUT_OF_STOCK -> cb.lessThanOrEqualTo(total, 0L);
+                case LOW_STOCK -> cb.between(total, 1L, (long) StockStatus.LOW_STOCK_LIMIT);
+                case IN_STOCK -> cb.greaterThan(total, (long) StockStatus.LOW_STOCK_LIMIT);
+            };
+        };
+    }
+
+    public static Expression<Long> totalStock(Root<Product> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+        Subquery<Long> total = query.subquery(Long.class);
+        Root<ProductVariant> variant = total.from(ProductVariant.class);
+        return total.select(cb.coalesce(cb.sumAsLong(variant.get("stock")), 0L))
+                .where(cb.equal(variant.get("product"), root), cb.isTrue(variant.get("active")));
     }
 
     public static Specification<Product> suggestedFor(String text) {

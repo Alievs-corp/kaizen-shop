@@ -15,6 +15,25 @@ export function isStaffRole(role: Role): boolean {
   return role === "STAFF" || role === "ADMIN";
 }
 
+export function canEnterPanel(role: Role): boolean {
+  return role === "SELLER" || isStaffRole(role);
+}
+
+export const sellerArea = "/admin/seller";
+
+export function isSellerPath(pathname: string): boolean {
+  return pathname === sellerArea || pathname.startsWith(`${sellerArea}/`);
+}
+
+export function homeFor(role: Role): string {
+  return role === "SELLER" ? `${sellerArea}/products` : adminHome;
+}
+
+export function landingPath(role: Role, next: string): string {
+  const [pathname = next] = next.split("?");
+  return isSellerPath(pathname) === (role === "SELLER") ? next : homeFor(role);
+}
+
 const placeholderOrigin = "http://admin.invalid";
 
 export function safeNextPath(value: string | null | undefined): string {

@@ -52,6 +52,8 @@ export const adminApi = createApi({
     "Faq",
     "Broadcast",
     "Staff",
+    "Seller",
+    "SellerProduct",
     "Customer",
     "LoyaltyRules",
     "BonusAccount",

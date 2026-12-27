@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { Brand } from "@/components/admin/brand";
-import { isStaffRole, safeNextPath } from "@/lib/admin/auth";
+import { canEnterPanel, landingPath, safeNextPath } from "@/lib/admin/auth";
 import { getSessionUser } from "@/lib/session";
 
 import { LoginForm } from "./login-form";
@@ -13,7 +13,7 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/admin
   const { next } = await searchParams;
   const target = safeNextPath(typeof next === "string" ? next : null);
   const user = await getSessionUser();
-  if (user && isStaffRole(user.role)) redirect(target);
+  if (user && canEnterPanel(user.role)) redirect(landingPath(user.role, target));
 
   return (
     <main className="flex min-h-svh items-center justify-center p-4">
