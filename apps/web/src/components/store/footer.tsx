@@ -53,6 +53,11 @@ export async function Footer() {
                 {nav("favourites")}
               </TransitionLink>
             </li>
+            <li>
+              <TransitionLink href="/gift-certificates" transitionLabel="ギフト" className="font-bold hover:text-sun">
+                {nav("certificates")}
+              </TransitionLink>
+            </li>
           </ul>
         </div>
         <div>

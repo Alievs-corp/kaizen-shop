@@ -14,6 +14,7 @@ const pages = [
   { href: "/account", key: "overview" },
   { href: "/account/orders", key: "orders" },
   { href: "/account/bonuses", key: "bonuses" },
+  { href: "/account/certificates", key: "certificates" },
   { href: "/account/profile", key: "profile" },
   { href: "/account/addresses", key: "addresses" },
 ] as const;

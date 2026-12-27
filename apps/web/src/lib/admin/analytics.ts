@@ -20,6 +20,7 @@ export type SalesReport = Period & {
   deliveryFees: string;
   paidByCard: string;
   refundedGoods: string;
+  certificates: { count: number; amount: string; refunded: string };
   newCustomers: CustomerSales;
   returningCustomers: CustomerSales;
   points: SalesPoint[];

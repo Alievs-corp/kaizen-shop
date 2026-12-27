@@ -249,7 +249,7 @@ export function refundPayload(values: RefundFormValues, requestId: string): Refu
 
 export type RefundOutcome = { ok: boolean; text: string };
 
-export function refundOutcome(payments: OrderPayments, requestId: string): RefundOutcome {
+export function refundOutcome(payments: Pick<OrderPayments, "refunds">, requestId: string): RefundOutcome {
   const refund = payments.refunds.find((item) => item.requestId === requestId);
   if (refund?.status === "DONE") return { ok: true, text: "Pul qaytarıldı." };
   if (refund?.status === "FAILED") {

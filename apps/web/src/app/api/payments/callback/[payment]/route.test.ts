@@ -51,6 +51,13 @@ describe("payment callback", () => {
     expect(response.headers.get("location")).toBe(`http://localhost:3000/checkout/result?order=${order}`);
   });
 
+  it("sends the buyer of a gift certificate to that certificate", async () => {
+    answer(200, { orderId: null, certificateId: order });
+    const response = await GET(from("GET"), context(payment));
+
+    expect(response.headers.get("location")).toBe(`http://localhost:3000/checkout/result?certificate=${order}`);
+  });
+
   it("still shows the result page when the payment cannot be checked", async () => {
     answer(503, null);
     const response = await GET(from("GET"), context(payment));

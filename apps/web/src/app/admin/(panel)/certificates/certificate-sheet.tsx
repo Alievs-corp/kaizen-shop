@@ -14,11 +14,14 @@ import { describeError } from "@/lib/admin/api/errors";
 import {
   useChangeCertificateStatusMutation,
   useGetCertificateEntriesQuery,
+  useGetCertificatePurchaseQuery,
 } from "@/lib/admin/api/promotions";
 import { formatDateTime } from "@/lib/admin/format";
 import { certificateEntryLabel, certificateStatus, type AdminCertificate } from "@/lib/admin/promotions";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
+
+import { PurchaseSection } from "./purchase-section";
 
 export function CertificateSheet({
   certificate,
@@ -35,6 +38,8 @@ export function CertificateSheet({
   const { data, error, refetch } = useGetCertificateEntriesQuery(certificate.id, {
     refetchOnMountOrArgChange: true,
   });
+  const { data: purchase } = useGetCertificatePurchaseQuery(certificate.id, { skip: !certificate.purchased });
+  const settled = !certificate.purchased || purchase?.status === "PAID";
   const { active, amount, balance, ending, expiresAt, id, note } = certificate;
   const status = certificateStatus(certificate, now);
 
@@ -55,7 +60,7 @@ export function CertificateSheet({
       description={expiresAt ? `Son vaxt: ${formatDateTime(expiresAt)}` : "Müddətsiz"}
       onClose={onClose}
       footer={
-        canManage ? (
+        canManage && settled ? (
           <Button variant={active ? "destructive" : "default"} onClick={() => setConfirming(true)}>
             {active ? "Söndür" : "Yenidən aktiv et"}
           </Button>
@@ -69,6 +74,7 @@ export function CertificateSheet({
         </span>
       </div>
       {note ? <p className="break-words whitespace-pre-line">{note}</p> : null}
+      {certificate.purchased ? <PurchaseSection certificate={certificate} /> : null}
       <section className="flex flex-col gap-3">
         <h3 className="font-bold">Hərəkətlər</h3>
         {error ? <ErrorState message={describeError(error)} onRetry={() => refetch()} /> : null}

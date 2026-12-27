@@ -10,7 +10,7 @@ type Context = { params: Promise<{ payment: string }> };
 const paymentId = z.uuid();
 
 function confirm(payment: string) {
-  return apiRequest<{ orderId: string }>(`/payments/${payment}/callback`, { method: "POST" });
+  return apiRequest<{ orderId: string | null; certificateId: string | null }>(`/payments/${payment}/callback`, { method: "POST" });
 }
 
 export async function POST(_request: Request, context: Context) {
@@ -29,7 +29,8 @@ export async function GET(_request: Request, context: Context) {
   const payment = paymentId.safeParse((await context.params).payment);
   if (payment.success) {
     const confirmed = await confirm(payment.data).catch(() => null);
-    if (confirmed) result.searchParams.set("order", confirmed.orderId);
+    if (confirmed?.orderId) result.searchParams.set("order", confirmed.orderId);
+    else if (confirmed?.certificateId) result.searchParams.set("certificate", confirmed.certificateId);
   }
   return NextResponse.redirect(result, 303);
 }

@@ -97,6 +97,13 @@ const serverMessages: Record<string, string> = {
   "The order has no payment to refund": "Bu sifarişdə qaytarılacaq kart ödənişi yoxdur",
   "This request was already used for another refund": "Bu sorğu artıq işlədilib. Pəncərəni bağlayıb yenidən açın",
   "Enter an amount": "Qaytarılacaq məbləği yazın",
+  "Only an unused and active certificate can be refunded":
+    "Yalnız işlədilməmiş və aktiv sertifikatın pulu qaytarıla bilər. Pəncərəni yenidən açıb vəziyyətə baxın.",
+  "The certificate has no payment to refund": "Bu sertifikatda qaytarılacaq kart ödənişi yoxdur",
+  "The money of this certificate was returned to the card":
+    "Bu sertifikatın pulu karta qaytarılıb və ya qaytarılır, onu aktiv etmək olmaz",
+  "Payriff returns money only for 30 days": "Payriff pulu yalnız 30 gün ərzində qaytarır",
+  "The same amount is listed twice": "Bu məbləğ artıq var",
   "Choose the returned items": "Qaytarılan məhsulları seçin",
   "The items must add up to the amount": "Məhsulların cəmi qaytarılan məbləğə bərabər olmalıdır",
   "The same category is listed twice": "Eyni kateqoriya iki dəfə göndərilib. Səhifəni yeniləyin.",

@@ -9,6 +9,7 @@ import type {
   ActivityEventDetail,
   Branch,
   Category,
+  CertificateOffer,
   Franchise,
   MysteryBox,
   MysteryBoxDetail,
@@ -177,6 +178,10 @@ export function getSettings(locale: string) {
     () => apiRequest<StoreSettings>("/settings", { locale, revalidate: freshness }),
     emptySettings,
   );
+}
+
+export function getCertificateOffer(locale: string): Promise<CertificateOffer | null> {
+  return orFallback(() => apiRequest<CertificateOffer>("/certificates/offer", { locale }), null);
 }
 
 export function getProductRequests(

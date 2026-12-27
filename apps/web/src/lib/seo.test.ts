@@ -66,6 +66,7 @@ describe("sitemap", () => {
       "/catalog",
       "/wishlist",
       "/mystery-box",
+      "/gift-certificates",
       "/activity",
       "/activity/events",
       "/activity/giveaways",

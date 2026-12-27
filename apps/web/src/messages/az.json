@@ -18,7 +18,8 @@
     "skip": "Əsas məzmuna keç",
     "favourites": "Seçilmişlər",
     "support": "Dəstək",
-    "notifications": "Bildirişlər"
+    "notifications": "Bildirişlər",
+    "certificates": "Hədiyyə sertifikatı"
   },
   "home": {
     "eyebrow": "Anime mağazası",
@@ -220,7 +221,8 @@
       "orders": "Sifarişlərim",
       "bonuses": "Bonuslar",
       "profile": "Məlumatlarım",
-      "addresses": "Ünvanlar"
+      "addresses": "Ünvanlar",
+      "certificates": "Sertifikatlarım"
     },
     "signedOut": "Profilini görmək üçün telefon nömrənlə daxil ol.",
     "signIn": "Daxil ol",
@@ -245,7 +247,9 @@
       "activity": "Mənim iştirakım",
       "activityText": "Tədbirlər və çəkilişlər",
       "notifications": "Bildirişlər",
-      "notificationsText": "Xəbərlər və seçimlərin"
+      "notificationsText": "Xəbərlər və seçimlərin",
+      "certificates": "Sertifikatlarım",
+      "certificatesText": "Aldığın hədiyyə sertifikatları və kodları"
     },
     "bonusBalance": "{amount} bonus",
     "nextRank": "{rank} rütbəsinə çatmaq üçün daha {amount} xərclə.",
@@ -298,7 +302,8 @@
     "editNamed": "Ünvanı dəyiş: {name}",
     "remove": "Sil",
     "removeNamed": "Ünvanı sil: {name}",
-    "removeQuestion": "Bu ünvan silinsin?"
+    "removeQuestion": "Bu ünvan silinsin?",
+    "certificatesText": "Aldığın hədiyyə sertifikatları, onların kodu və qalığı."
   },
   "bonuses": {
     "balance": "Bonus balansın",
@@ -1081,6 +1086,69 @@
       "CANCELLED": "Sifariş ləğv edilib, işlədilən bonus və kodlar geri qaytarılıb.",
       "EXPIRED": "Ödəniş vaxtında gəlmədi. Məhsulları yenidən səbətə ata bilərsən.",
       "REFUNDED": "Pul karta qaytarılıb. Bankdan asılı olaraq bir neçə gün çəkə bilər."
+    }
+  },
+  "certificates": {
+    "title": "Hədiyyə sertifikatı",
+    "description": "Kaizen Shop hədiyyə sertifikatını onlayn al: kodu dərhal hesabında görünür.",
+    "text": "Dostun öz sevdiyini seçsin. Kod ödənişdən dərhal sonra hesabında görünür.",
+    "choose": "Məbləği seç",
+    "validUntil": "{months, plural, one {# ay} other {# ay}} etibarlıdır: indi alsan, {date} tarixinə qədər.",
+    "pay": "{amount} ödə",
+    "signIn": "Almaq üçün daxil ol",
+    "wait": "Bir an",
+    "payriff": "Kart məlumatlarını Payriff-in səhifəsində yazacaqsan. Biz onları görmürük və saxlamırıq.",
+    "terms": "Şərtlər",
+    "termCode": "Kodu olan hər kəs onu işlədə bilər, ona görə yalnız hədiyyə etdiyin adama ver.",
+    "termParts": "Kodu səbətdə yaz. Məbləği bir neçə alışa bölmək olar, qalıq son tarixə qədər saxlanılır.",
+    "termCard": "Sertifikat yalnız kartla ödənilir: bonus və promo kod ona aid deyil və alışına bonus verilmir.",
+    "termRefund": "Heç işlədilməyibsə, 30 gün ərzində pulu karta qaytarmaq olar. Bunun üçün dəstəyə yaz.",
+    "mine": "Sertifikatlarıma bax",
+    "notOnSale": "Hazırda onlayn sertifikat satılmır.",
+    "offerFailed": "Sertifikatları yükləmək alınmadı. Bir az sonra səhifəni yenilə.",
+    "problem": {
+      "changed": "Bu sertifikat artıq ödənilib və ya şərtləri dəyişib. Sertifikatlarına və yeni şərtlərə bax.",
+      "tooMany": "Çox tez-tez cəhd etdin. Bir saat sonra yenidən yoxla.",
+      "closed": "Onlayn ödəniş hazırda işləmir. Bir az sonra yenidən yoxla.",
+      "failed": "Ödəniş səhifəsini açmaq alınmadı. Bir az sonra yenidən yoxla."
+    },
+    "show": "Kodu göstər",
+    "showNamed": "Kodu göstər, sonu {ending}",
+    "copy": "Kopyala",
+    "copied": "Kod kopyalandı.",
+    "copyFailed": "Kopyalamaq alınmadı. Kodu seçib özün kopyala.",
+    "codeFailed": "Kodu göstərmək alınmadı. Bir az sonra yenidən yoxla, alınmasa, dəstəyə yaz.",
+    "use": "Səbətdə işlət",
+    "balance": "Qalıq",
+    "expires": "Son tarix",
+    "bought": "Alınıb",
+    "expiresOn": "Son tarix: {date}",
+    "named": "Hədiyyə sertifikatı, {amount}",
+    "loading": "Yüklənir",
+    "none": "Hələ sertifikat almamısan.",
+    "toShop": "Sertifikat al",
+    "buyMore": "Yenisini al",
+    "listFailed": "Sertifikatları yükləmək alınmadı.",
+    "missing": "Belə sertifikat tapılmadı.",
+    "retry": "Yenidən yoxla",
+    "more": "Daha çox",
+    "state": {
+      "waiting": "Ödəniş gözlənilir",
+      "ready": "Hazırdır",
+      "empty": "Balansı bitib",
+      "expired": "Vaxtı bitib",
+      "off": "Söndürülüb",
+      "refunding": "Pul qaytarılır",
+      "refunded": "Pul qaytarılıb"
+    },
+    "explain": {
+      "waiting": "Ödəniş hələ təsdiqlənməyib. Pul çıxılıbsa, səhifə özü yenilənəcək. Kart qəbul olunmayıbsa, yenidən ödə.",
+      "ready": "Təşəkkür edirik. Kodu göstər, kopyala və hədiyyə et.",
+      "empty": "Bu sertifikatın məbləği tam işlədilib.",
+      "expired": "Bu sertifikatın vaxtı bitib.",
+      "off": "Bu sertifikat söndürülüb. Səbəbini dəstəkdən soruş.",
+      "refunding": "Bank cavab verənə qədər bu kod işləmir.",
+      "refunded": "Pul karta qaytarılıb və kod artıq işləmir. Bankdan asılı olaraq bir neçə gün çəkə bilər."
     }
   }
 }
