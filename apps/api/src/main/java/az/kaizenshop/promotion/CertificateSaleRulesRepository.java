@@ -18,8 +18,8 @@ interface CertificateSaleRulesRepository extends JpaRepository<CertificateSaleRu
 
     @Modifying
     @Query(
-            value = "insert into certificate_sale_rules (id, valid_months, created_at, updated_at) "
-                    + "values (:id, :months, :at, :at) on conflict do nothing",
+            value = "insert into certificate_sale_rules (id, created_at, updated_at) "
+                    + "values (:id, :at, :at) on conflict do nothing",
             nativeQuery = true)
-    void insertIfAbsent(@Param("id") UUID id, @Param("months") int months, @Param("at") Instant at);
+    void insertIfAbsent(@Param("id") UUID id, @Param("at") Instant at);
 }

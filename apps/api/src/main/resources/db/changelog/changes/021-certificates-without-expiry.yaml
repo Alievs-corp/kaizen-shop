@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 021-certificate-sale-without-expiry
+      author: kaizenshop
+      changes:
+        - dropNotNullConstraint:
+            tableName: certificate_sale_rules
+            columnName: valid_months
+            columnDataType: int
+        - sql:
+            sql: update certificate_sale_rules set valid_months = null where valid_months = 12
+      rollback:
+        - sql:
+            sql: update certificate_sale_rules set valid_months = 12 where valid_months is null
+        - addNotNullConstraint:
+            tableName: certificate_sale_rules
+            columnName: valid_months
+            columnDataType: int
+  - changeSet:
+      id: 021-certificate-purchase-without-expiry
+      author: kaizenshop
+      changes:
+        - dropNotNullConstraint:
+            tableName: certificate_purchases
+            columnName: valid_months
+            columnDataType: int
+      rollback:
+        - sql:
+            sql: update certificate_purchases set valid_months = 60 where valid_months is null
+        - addNotNullConstraint:
+            tableName: certificate_purchases
+            columnName: valid_months
+            columnDataType: int

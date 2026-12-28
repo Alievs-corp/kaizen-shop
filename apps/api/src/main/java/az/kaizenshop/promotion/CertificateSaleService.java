@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +57,7 @@ public class CertificateSaleService {
                 throw ApiException.invalid("amounts[" + index + "]", "The same amount is listed twice");
             }
         }
-        rules.insertIfAbsent(CertificateSaleRules.ID, CertificateSaleRules.DEFAULT_MONTHS, Instant.now(clock));
+        rules.insertIfAbsent(CertificateSaleRules.ID, Instant.now(clock));
         CertificateSaleRules current = rules.lockById(CertificateSaleRules.ID)
                 .orElseThrow(() -> ApiException.conflict("Conflicting update"));
         SaleTerms before = SaleTerms.from(current);
@@ -69,13 +70,13 @@ public class CertificateSaleService {
         return settingsOf(after);
     }
 
-    boolean offers(BigDecimal amount, int validMonths) {
+    boolean offers(BigDecimal amount, Integer validMonths) {
         CertificateOffer offer = offer();
-        return offer.validMonths() == validMonths && offer.amounts().contains(Money.of(amount));
+        return Objects.equals(offer.validMonths(), validMonths) && offer.amounts().contains(Money.of(amount));
     }
 
-    static Instant expiry(Instant from, int months) {
-        return from.atZone(SHOP).plusMonths(months).toInstant();
+    static Instant expiry(Instant from, Integer months) {
+        return months == null ? null : from.atZone(SHOP).plusMonths(months).toInstant();
     }
 
     private SaleSettings settingsOf(SaleTerms terms) {

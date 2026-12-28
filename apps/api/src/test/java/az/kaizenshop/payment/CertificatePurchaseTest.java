@@ -69,6 +69,31 @@ class CertificatePurchaseTest extends PaymentFlowTest {
     }
 
     @Test
+    void certificatesNeverExpireUnlessMonthsAreSet() throws Exception {
+        jdbc.update("delete from certificate_sale_amounts");
+        jdbc.update("delete from certificate_sale_rules");
+        assertThat(data(as(Role.STAFF, get(SALES)), 200).get("validMonths").isNull()).isTrue();
+
+        assertThat(sell(null, "50").get("validMonths").isNull()).isTrue();
+        JsonNode offer = data(get("/certificates/offer"), 200);
+        assertThat(offer.get("validMonths").isNull()).isTrue();
+        assertThat(offer.get("expiresAt").isNull()).isTrue();
+
+        buy(UUID.randomUUID(), "50", 12, 409);
+        UUID id = UUID.randomUUID();
+        String url = buy(id, "50", null, 200).get("url").asString();
+        assertThat(buy(id, "50", null, 200).get("url").asString()).isEqualTo(url);
+        provider.becomes(lastReference(id), State.PAID);
+        callback(lastPayment(id), 200);
+        assertThat(own(id).get("status").asString()).isEqualTo("PAID");
+        assertThat(own(id).get("expiresAt").isNull()).isTrue();
+        assertThat(certificates.check(code(id), BigDecimal.TEN).problem()).isNull();
+
+        sell(1, "50");
+        assertThat(own(id).get("expiresAt").isNull()).isTrue();
+    }
+
+    @Test
     void aPaidPurchaseGivesItsBuyerOneCodeThatPays() throws Exception {
         UUID id = UUID.randomUUID();
         buy(id, "50", 12, 200);
@@ -291,7 +316,7 @@ class CertificatePurchaseTest extends PaymentFlowTest {
         return id;
     }
 
-    private JsonNode buy(UUID id, String amount, int months, int expected) throws Exception {
+    private JsonNode buy(UUID id, String amount, Integer months, int expected) throws Exception {
         return data(by(aysel, body(post(OWN), request(id, amount, months))), expected);
     }
 
@@ -315,7 +340,7 @@ class CertificatePurchaseTest extends PaymentFlowTest {
         data(as(Role.ADMIN, body(patch(CERTIFICATES + "/" + id + "/status"), Map.of("active", true))), expected);
     }
 
-    private JsonNode sell(int months, String... amounts) throws Exception {
+    private JsonNode sell(Integer months, String... amounts) throws Exception {
         return data(as(Role.ADMIN, body(put(SALES), terms(months, amounts))), 200);
     }
 
@@ -331,12 +356,16 @@ class CertificatePurchaseTest extends PaymentFlowTest {
                 purchase);
     }
 
-    private static Map<String, Object> terms(int months, String... amounts) {
-        return Map.of("validMonths", months, "amounts", List.of(amounts));
+    private static Map<String, Object> terms(Integer months, String... amounts) {
+        Map<String, Object> terms = new HashMap<>(Map.of("amounts", List.of(amounts)));
+        terms.put("validMonths", months);
+        return terms;
     }
 
-    private static Map<String, Object> request(UUID id, String amount, int months) {
-        return Map.of("requestId", id, "amount", amount, "validMonths", months);
+    private static Map<String, Object> request(UUID id, String amount, Integer months) {
+        Map<String, Object> request = new HashMap<>(Map.of("requestId", id, "amount", amount));
+        request.put("validMonths", months);
+        return request;
     }
 
     private static Map<String, Object> refundRequest() {

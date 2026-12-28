@@ -8,7 +8,7 @@ import { requiredText } from "./fields";
 import type { AdminRefund } from "./orders";
 import { normalizePrice, toQepik } from "./product-form";
 
-export type CertificateSales = { amounts: string[]; validMonths: number; ready: boolean };
+export type CertificateSales = { amounts: string[]; validMonths: number | null; ready: boolean };
 
 export type CertificateSalesPayload = Pick<CertificateSales, "amounts" | "validMonths">;
 
@@ -29,6 +29,8 @@ export const maxSaleAmounts = 12;
 
 const smallestAmount = BigInt(100);
 
+const monthsField = wholeNumber(60);
+
 export const certificateSalesSchema = z
   .object({
     amounts: z.array(
@@ -39,9 +41,14 @@ export const certificateSalesSchema = z
         ),
       }),
     ),
-    validMonths: wholeNumber(60),
+    unlimited: z.boolean(),
+    validMonths: z.string().trim(),
   })
-  .superRefine(({ amounts }, context) => {
+  .superRefine(({ amounts, unlimited, validMonths }, context) => {
+    const months = monthsField.safeParse(validMonths);
+    if (!unlimited && !months.success) {
+      context.addIssue({ code: "custom", path: ["validMonths"], message: months.error.issues[0]?.message });
+    }
     const seen = new Set<bigint>();
     amounts.forEach(({ value }, index) => {
       const amount = toQepik(value);
@@ -56,11 +63,22 @@ export const certificateSalesSchema = z
 export type CertificateSalesValues = z.infer<typeof certificateSalesSchema>;
 
 export function certificateSalesValues({ amounts, validMonths }: CertificateSales): CertificateSalesValues {
-  return { amounts: amounts.map((value) => ({ value })), validMonths: String(validMonths) };
+  return {
+    amounts: amounts.map((value) => ({ value })),
+    unlimited: validMonths === null,
+    validMonths: validMonths === null ? "" : String(validMonths),
+  };
 }
 
-export function certificateSalesPayload({ amounts, validMonths }: CertificateSalesValues): CertificateSalesPayload {
-  return { amounts: amounts.map(({ value }) => normalizePrice(value)), validMonths: Number(validMonths) };
+export function certificateSalesPayload({
+  amounts,
+  unlimited,
+  validMonths,
+}: CertificateSalesValues): CertificateSalesPayload {
+  return {
+    amounts: amounts.map(({ value }) => normalizePrice(value)),
+    validMonths: unlimited ? null : Number(validMonths),
+  };
 }
 
 export const certificateRefundSchema = z.object({ reason: requiredText(500, "Səbəbi yazın") });

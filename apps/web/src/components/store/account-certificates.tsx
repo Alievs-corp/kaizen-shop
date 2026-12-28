@@ -32,10 +32,10 @@ function CertificateCard({ certificate, now }: { certificate: OwnCertificate; no
           <dt className="text-ink-soft">{t("balance")}</dt>
           <dd className="font-extrabold">{formatPrice(balance)}</dd>
         </div>
-        {expiresAt && status === "PAID" && (
+        {status === "PAID" && (
           <div className="flex flex-wrap justify-between gap-x-4">
             <dt className="text-ink-soft">{t("expires")}</dt>
-            <dd>{formatDateTime(expiresAt)}</dd>
+            <dd>{expiresAt ? formatDateTime(expiresAt) : t("unlimited")}</dd>
           </div>
         )}
         {paidAt && (

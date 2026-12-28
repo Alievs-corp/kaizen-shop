@@ -17,13 +17,13 @@ public final class CertificateSaleDtos {
     private CertificateSaleDtos() {
     }
 
-    public record CertificateOffer(List<BigDecimal> amounts, int validMonths, Instant expiresAt) {
+    public record CertificateOffer(List<BigDecimal> amounts, Integer validMonths, Instant expiresAt) {
     }
 
     public record SaleTerms(
             @NotNull @Size(max = 12) List<@NotNull @DecimalMin("1") @Digits(integer = 5, fraction = 2) BigDecimal>
                             amounts,
-            @NotNull @Min(1) @Max(60) Integer validMonths) {
+            @Min(1) @Max(60) Integer validMonths) {
 
         static SaleTerms from(CertificateSaleRules rules) {
             return new SaleTerms(
@@ -31,20 +31,20 @@ public final class CertificateSaleDtos {
         }
     }
 
-    public record SaleSettings(List<BigDecimal> amounts, int validMonths, boolean ready) {
+    public record SaleSettings(List<BigDecimal> amounts, Integer validMonths, boolean ready) {
     }
 
     public record PurchaseRequest(
             @NotNull UUID requestId,
             @NotNull @DecimalMin("1") @Digits(integer = 5, fraction = 2) BigDecimal amount,
-            @NotNull Integer validMonths) {
+            Integer validMonths) {
     }
 
     public record OwnCertificate(
             UUID id,
             PurchaseStatus status,
             BigDecimal amount,
-            int validMonths,
+            Integer validMonths,
             BigDecimal balance,
             String ending,
             Instant expiresAt,
