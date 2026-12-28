@@ -24,8 +24,8 @@ public class CertificatePurchase extends BaseEntity {
     @Column(nullable = false, updatable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
-    @Column(name = "valid_months", nullable = false, updatable = false)
-    private int validMonths;
+    @Column(name = "valid_months", updatable = false)
+    private Integer validMonths;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

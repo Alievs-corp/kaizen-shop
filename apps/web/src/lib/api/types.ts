@@ -499,7 +499,7 @@ export type Order = {
   history: { status: OrderStatus; at: string }[];
 };
 
-export type CertificateOffer = { amounts: string[]; validMonths: number; expiresAt: string };
+export type CertificateOffer = { amounts: string[]; validMonths: number | null; expiresAt: string | null };
 
 export type CertificatePurchaseStatus = "PENDING_PAYMENT" | "PAID" | "REFUNDING" | "REFUNDED";
 
@@ -507,7 +507,7 @@ export type OwnCertificate = {
   id: string;
   status: CertificatePurchaseStatus;
   amount: string;
-  validMonths: number;
+  validMonths: number | null;
   balance: string;
   ending: string | null;
   expiresAt: string | null;

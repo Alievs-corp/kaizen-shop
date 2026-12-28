@@ -5,7 +5,7 @@ import { request } from "@/lib/backend";
 
 const providerTimeout = 45_000;
 
-export type CertificateRequest = { requestId: string; amount: string; validMonths: number };
+export type CertificateRequest = { requestId: string; amount: string; validMonths: number | null };
 
 function useProvider() {
   const locale = useLocale();

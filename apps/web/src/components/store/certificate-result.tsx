@@ -75,9 +75,11 @@ function Result({ id }: { id: string }) {
         <h2 className="display text-5xl">{t(`state.${state}`)}</h2>
         <p className="font-bold">{t(`explain.${state}`)}</p>
       </div>
-      {data.status === "PAID" && data.ending && data.expiresAt && (
+      {data.status === "PAID" && data.ending && (
         <>
-          <p className="font-medium">{t("expiresOn", { date: formatDateTime(data.expiresAt) })}</p>
+          <p className="font-medium">
+            {data.expiresAt ? t("expiresOn", { date: formatDateTime(data.expiresAt) }) : t("neverExpires")}
+          </p>
           <CertificateCode id={id} ending={data.ending} usable={state === "ready"} />
         </>
       )}

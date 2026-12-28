@@ -2,11 +2,12 @@
 
 import { Add, Trash } from "iconsax-reactjs";
 import { useState } from "react";
-import { useFieldArray } from "react-hook-form";
+import { useFieldArray, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { FormAlert, TextField, useZodForm } from "@/components/admin/form";
 import { FormSheet } from "@/components/admin/form-sheet";
+import { SwitchField } from "@/components/admin/record-form";
 import { ErrorState } from "@/components/admin/states";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,6 +32,7 @@ function SalesForm({ sales, onClose }: { sales: CertificateSales; onClose: () =>
   const form = useZodForm(certificateSalesSchema, { defaultValues: certificateSalesValues(sales) });
   const { control } = form;
   const { isDirty, isSubmitting } = form.formState;
+  const unlimited = useWatch({ control, name: "unlimited" });
   const { fields, append, remove } = useFieldArray({ control, name: "amounts" });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -99,15 +101,23 @@ function SalesForm({ sales, onClose }: { sales: CertificateSales; onClose: () =>
             </Button>
           ) : null}
         </fieldset>
-        <TextField
+        <SwitchField
           control={control}
-          name="validMonths"
-          label="Neçə ay etibarlıdır"
-          hint="Alındığı gündən hesablanır, 1 ilə 60 ay arasında."
-          required
-          inputMode="numeric"
-          className="max-w-60"
+          name="unlimited"
+          label="Müddətsiz"
+          hint="Sertifikatın vaxtı bitmir. Müddət qoymaq üçün söndürün."
         />
+        {unlimited ? null : (
+          <TextField
+            control={control}
+            name="validMonths"
+            label="Neçə ay etibarlıdır"
+            hint="Alındığı gündən hesablanır, 1 ilə 60 ay arasında."
+            required
+            inputMode="numeric"
+            className="max-w-60"
+          />
+        )}
       </form>
     </FormSheet>
   );

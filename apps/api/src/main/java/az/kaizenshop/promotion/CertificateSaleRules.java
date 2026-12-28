@@ -23,10 +23,9 @@ import lombok.Setter;
 public class CertificateSaleRules extends BaseEntity {
 
     static final UUID ID = UUID.fromString("7c1e4a92-3d58-4f6b-9a07-b2e85d1c6f34");
-    static final int DEFAULT_MONTHS = 12;
 
-    @Column(name = "valid_months", nullable = false)
-    private int validMonths = DEFAULT_MONTHS;
+    @Column(name = "valid_months")
+    private Integer validMonths;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "certificate_sale_amounts", joinColumns = @JoinColumn(name = "rules_id"))

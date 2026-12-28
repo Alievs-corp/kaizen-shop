@@ -11,6 +11,7 @@ import az.kaizenshop.promotion.CertificateSaleDtos.PurchaseRequest;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -54,7 +55,7 @@ public class CertificatePurchaseService {
         if (earlier != null) {
             boolean same = earlier.getUserId().equals(userId)
                     && earlier.getAmount().compareTo(request.amount()) == 0
-                    && earlier.getValidMonths() == request.validMonths();
+                    && Objects.equals(earlier.getValidMonths(), request.validMonths());
             if (!same) {
                 throw ApiException.conflict("This request was already used for another purchase");
             }

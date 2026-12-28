@@ -10,6 +10,7 @@ describe("a bought certificate", () => {
     expect(certificateState(paid, now)).toBe("ready");
     expect(certificateState({ ...paid, balance: "0.00" }, now)).toBe("empty");
     expect(certificateState({ ...paid, expiresAt: "2026-06-01T00:00:00Z" }, now)).toBe("expired");
+    expect(certificateState({ ...paid, expiresAt: null }, now)).toBe("ready");
     expect(certificateState({ ...paid, active: false }, now)).toBe("off");
     expect(certificateState({ ...paid, status: "REFUNDING", active: false }, now)).toBe("refunding");
     expect(certificateState({ ...paid, status: "REFUNDED", active: false, balance: "0.00" }, now)).toBe("refunded");

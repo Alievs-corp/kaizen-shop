@@ -78,7 +78,9 @@ export function CertificateShop({ offer }: { offer: CertificateOffer }) {
           </div>
         </fieldset>
         <p className="font-bold">
-          {t("validUntil", { months: offer.validMonths, date: formatDay(offer.expiresAt) })}
+          {offer.validMonths !== null && offer.expiresAt !== null
+            ? t("validUntil", { months: offer.validMonths, date: formatDay(offer.expiresAt) })
+            : t("neverExpires")}
         </p>
         {problem && <PanelAlert>{t(`problem.${problem}`)}</PanelAlert>}
         <button
