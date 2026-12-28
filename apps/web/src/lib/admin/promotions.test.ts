@@ -6,6 +6,8 @@ import {
   campaignStatus,
   campaignValues,
   certificateEntryLabel,
+  certificateExpiryEditable,
+  certificateExpirySchema,
   certificateFormSchema,
   certificateParams,
   certificatePayload,
@@ -186,6 +188,21 @@ describe("gift certificates", () => {
       expiresAt: null,
       note: "",
     });
+  });
+
+  it("shortens only what staff issued", () => {
+    const expiresAt = "2090-06-01T08:00:00Z";
+    const parse = (purchased: boolean, value: string) =>
+      certificateExpirySchema({ purchased, expiresAt }).safeParse({ expiresAt: value }).success;
+    expect(parse(false, "2090-05-01T12:00")).toBe(true);
+    expect(parse(false, "2020-01-01T00:00")).toBe(false);
+    expect(parse(true, "2090-05-01T12:00")).toBe(false);
+    expect(parse(true, "2090-06-01T12:00")).toBe(true);
+    expect(parse(true, "2090-07-01T12:00")).toBe(true);
+    expect(parse(true, "")).toBe(true);
+    expect(certificateExpiryEditable({ purchased: true, expiresAt: null })).toBe(false);
+    expect(certificateExpiryEditable({ purchased: true, expiresAt })).toBe(true);
+    expect(certificateExpiryEditable({ purchased: false, expiresAt: null })).toBe(true);
   });
 
   it("names the state and the movements", () => {

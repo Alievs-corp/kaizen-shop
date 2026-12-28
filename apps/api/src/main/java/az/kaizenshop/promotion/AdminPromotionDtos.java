@@ -134,6 +134,9 @@ public final class AdminPromotionDtos {
     public record CertificateStatusChange(@NotNull Boolean active) {
     }
 
+    public record CertificateExpiryChange(Instant expiresAt) {
+    }
+
     public record AdminCertificate(
             UUID id,
             String ending,

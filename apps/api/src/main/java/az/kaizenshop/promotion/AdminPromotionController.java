@@ -7,6 +7,7 @@ import az.kaizenshop.promotion.AdminPromotionDtos.AdminCertificate;
 import az.kaizenshop.promotion.AdminPromotionDtos.AdminCertificateEntry;
 import az.kaizenshop.promotion.AdminPromotionDtos.AdminPromoCode;
 import az.kaizenshop.promotion.AdminPromotionDtos.CampaignRequest;
+import az.kaizenshop.promotion.AdminPromotionDtos.CertificateExpiryChange;
 import az.kaizenshop.promotion.AdminPromotionDtos.CertificateRequest;
 import az.kaizenshop.promotion.AdminPromotionDtos.CertificateStatusChange;
 import az.kaizenshop.promotion.AdminPromotionDtos.IssuedCertificate;
@@ -146,5 +147,11 @@ public class AdminPromotionController {
     public ApiResponse<AdminCertificate> changeCertificateStatus(
             @PathVariable UUID id, @Valid @RequestBody CertificateStatusChange change) {
         return ApiResponse.ok(certificates.changeStatus(id, change.active()));
+    }
+
+    @PatchMapping("/certificates/{id}/expiry")
+    public ApiResponse<AdminCertificate> changeCertificateExpiry(
+            @PathVariable UUID id, @Valid @RequestBody CertificateExpiryChange change) {
+        return ApiResponse.ok(certificates.changeExpiry(id, change.expiresAt()));
     }
 }

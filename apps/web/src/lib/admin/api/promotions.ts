@@ -127,6 +127,10 @@ export const promotionsApi = adminApi.injectEndpoints({
       query: ({ id, active }) => ({ url: `${certificate(id)}/status`, method: "PATCH", body: { active } }),
       invalidatesTags: ["Certificate"],
     }),
+    changeCertificateExpiry: build.mutation<AdminCertificate, { id: string; expiresAt: string | null }>({
+      query: ({ id, expiresAt }) => ({ url: `${certificate(id)}/expiry`, method: "PATCH", body: { expiresAt } }),
+      invalidatesTags: ["Certificate"],
+    }),
   }),
 });
 
@@ -144,6 +148,7 @@ export const {
   useGetCertificateEntriesQuery,
   useIssueCertificateMutation,
   useChangeCertificateStatusMutation,
+  useChangeCertificateExpiryMutation,
   useGetCertificatePurchaseQuery,
   useRefundCertificateMutation,
   useGetCertificateSalesQuery,

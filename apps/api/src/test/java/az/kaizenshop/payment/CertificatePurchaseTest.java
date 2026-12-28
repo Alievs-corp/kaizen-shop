@@ -132,6 +132,21 @@ class CertificatePurchaseTest extends PaymentFlowTest {
     }
 
     @Test
+    void theTimeOfABoughtCertificateIsOnlyExtended() throws Exception {
+        UUID id = bought("50");
+        Instant expiry = Instant.parse(own(id).get("expiresAt").asString());
+        extend(id, expiry.minus(1, ChronoUnit.DAYS), 400);
+        extend(id, expiry.plus(30, ChronoUnit.DAYS), 200);
+        assertThat(Instant.parse(own(id).get("expiresAt").asString())).isEqualTo(expiry.plus(30, ChronoUnit.DAYS));
+        extend(id, null, 200);
+        assertThat(own(id).get("expiresAt").isNull()).isTrue();
+        extend(id, expiry, 400);
+
+        refund(id, refundRequest(), 201, Role.STAFF);
+        extend(id, null, 409);
+    }
+
+    @Test
     void aRequestBelongsToOnePurchase() throws Exception {
         UUID id = UUID.randomUUID();
         String url = buy(id, "50", 12, 200).get("url").asString();
@@ -313,6 +328,16 @@ class CertificatePurchaseTest extends PaymentFlowTest {
 
     private void activate(UUID id, int expected) throws Exception {
         data(as(Role.ADMIN, body(patch(CERTIFICATES + "/" + id + "/status"), Map.of("active", true))), expected);
+    }
+
+    private void extend(UUID id, Instant expiresAt, int expected) throws Exception {
+        data(
+                as(
+                        Role.ADMIN,
+                        body(
+                                patch(CERTIFICATES + "/" + id + "/expiry"),
+                                Collections.singletonMap("expiresAt", expiresAt))),
+                expected);
     }
 
     private JsonNode sell(int months, String... amounts) throws Exception {
