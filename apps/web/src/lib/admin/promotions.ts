@@ -373,12 +373,14 @@ export type CertificatePayload = {
 
 export type IssuedCertificate = { code: string; certificate: AdminCertificate };
 
+const futureDate = optionalDate.refine(
+  (value) => value === "" || !isBakuInput(value) || Date.parse(fromBakuInput(value)) > Date.now(),
+  "Gələcək vaxt seçin",
+);
+
 export const certificateFormSchema = z.object({
   amount: amountField("99999.99", { positive: true }),
-  expiresAt: optionalDate.refine(
-    (value) => value === "" || !isBakuInput(value) || Date.parse(fromBakuInput(value)) > Date.now(),
-    "Gələcək vaxt seçin",
-  ),
+  expiresAt: futureDate,
   note: textField(300),
 });
 
@@ -391,6 +393,22 @@ export function certificatePayload(values: CertificateFormValues, requestId: str
     expiresAt: values.expiresAt ? fromBakuInput(values.expiresAt) : null,
     note: values.note,
   };
+}
+
+export function certificateExpirySchema({ purchased, expiresAt }: Pick<AdminCertificate, "purchased" | "expiresAt">) {
+  const earliest = purchased ? toBakuInput(expiresAt) : "";
+  return z.object({
+    expiresAt: futureDate.refine(
+      (value) => value === "" || value >= earliest,
+      "Alınmış sertifikatın müddətini qısaltmaq olmaz",
+    ),
+  });
+}
+
+export function certificateExpiryEditable(
+  { purchased, expiresAt }: Pick<AdminCertificate, "purchased" | "expiresAt">,
+): boolean {
+  return !purchased || expiresAt !== null;
 }
 
 export const certificateStatuses = {

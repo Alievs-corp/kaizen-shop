@@ -88,9 +88,7 @@ public class AdminCertificateService {
 
     @Transactional
     public IssuedCertificate issue(CertificateRequest request) {
-        if (request.expiresAt() != null && !request.expiresAt().isAfter(Instant.now(clock))) {
-            throw ApiException.invalid("expiresAt", "Must be in the future");
-        }
+        requireFuture(request.expiresAt());
         if (certificates.existsById(request.requestId())) {
             throw ApiException.conflict("This certificate was already issued");
         }
@@ -109,15 +107,45 @@ public class AdminCertificateService {
     @Transactional
     public AdminCertificate changeStatus(UUID id, boolean active) {
         GiftCertificate certificate = certificates.lockById(id).orElseThrow(AdminCertificateService::missing);
-        if (purchases.existsByIdAndStatusIn(id, Set.of(PurchaseStatus.REFUNDING, PurchaseStatus.REFUNDED))) {
-            throw ApiException.conflict("The money of this certificate was returned to the card");
-        }
+        requireMoneyKept(id);
         AdminCertificate before = AdminCertificate.from(certificate);
         certificate.setActive(active);
         certificates.flush();
         AdminCertificate after = AdminCertificate.from(certificate);
         audit.record("CERTIFICATE_STATUS", ENTITY, id, before, after);
         return after;
+    }
+
+    @Transactional
+    public AdminCertificate changeExpiry(UUID id, Instant expiresAt) {
+        requireFuture(expiresAt);
+        GiftCertificate certificate = service.lock(id);
+        requireMoneyKept(id);
+        if (certificate.isPurchased() && endsEarlier(expiresAt, certificate.getExpiresAt())) {
+            throw ApiException.invalid("expiresAt", "The time of a bought certificate cannot be shortened");
+        }
+        AdminCertificate before = AdminCertificate.from(certificate);
+        certificate.setExpiresAt(expiresAt);
+        certificates.flush();
+        AdminCertificate after = AdminCertificate.from(certificate);
+        audit.record("CERTIFICATE_EXPIRY", ENTITY, id, before, after);
+        return after;
+    }
+
+    private void requireFuture(Instant expiresAt) {
+        if (expiresAt != null && !expiresAt.isAfter(Instant.now(clock))) {
+            throw ApiException.invalid("expiresAt", "Must be in the future");
+        }
+    }
+
+    private void requireMoneyKept(UUID id) {
+        if (purchases.existsByIdAndStatusIn(id, Set.of(PurchaseStatus.REFUNDING, PurchaseStatus.REFUNDED))) {
+            throw ApiException.conflict("The money of this certificate was returned to the card");
+        }
+    }
+
+    private static boolean endsEarlier(Instant next, Instant current) {
+        return next != null && (current == null || next.isBefore(current));
     }
 
     private static ApiException missing() {

@@ -17,10 +17,16 @@ import {
   useGetCertificatePurchaseQuery,
 } from "@/lib/admin/api/promotions";
 import { formatDateTime } from "@/lib/admin/format";
-import { certificateEntryLabel, certificateStatus, type AdminCertificate } from "@/lib/admin/promotions";
+import {
+  certificateEntryLabel,
+  certificateExpiryEditable,
+  certificateStatus,
+  type AdminCertificate,
+} from "@/lib/admin/promotions";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+import { ExpirySheet } from "./expiry-sheet";
 import { PurchaseSection } from "./purchase-section";
 
 export function CertificateSheet({
@@ -34,6 +40,7 @@ export function CertificateSheet({
 }) {
   const now = useNow();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [changeStatus] = useChangeCertificateStatusMutation();
   const { data, error, refetch } = useGetCertificateEntriesQuery(certificate.id, {
     refetchOnMountOrArgChange: true,
@@ -54,6 +61,8 @@ export function CertificateSheet({
     return null;
   }
 
+  if (editing) return <ExpirySheet certificate={certificate} onClose={onClose} />;
+
   return (
     <FormSheet
       title={`Sertifikat: ${ending}`}
@@ -61,9 +70,16 @@ export function CertificateSheet({
       onClose={onClose}
       footer={
         canManage && settled ? (
-          <Button variant={active ? "destructive" : "default"} onClick={() => setConfirming(true)}>
-            {active ? "Söndür" : "Yenidən aktiv et"}
-          </Button>
+          <>
+            {certificateExpiryEditable(certificate) ? (
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                Müddəti dəyiş
+              </Button>
+            ) : null}
+            <Button variant={active ? "destructive" : "default"} onClick={() => setConfirming(true)}>
+              {active ? "Söndür" : "Yenidən aktiv et"}
+            </Button>
+          </>
         ) : null
       }
     >

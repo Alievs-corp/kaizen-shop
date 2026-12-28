@@ -133,6 +133,37 @@ class GiftCertificateTest extends PromotionTest {
                 .isEqualTo(OfferProblem.UNKNOWN);
     }
 
+    @Test
+    void theExpiryOfAnIssuedCertificateCanBeChanged() throws Exception {
+        String code = certificate("50");
+        UUID id = jdbc.queryForObject("select id from gift_certificates", UUID.class);
+        Instant later = in(90 * 24).truncatedTo(ChronoUnit.MINUTES);
+        Instant sooner = in(24).truncatedTo(ChronoUnit.MINUTES);
+
+        changeExpiry(Role.ADMIN, id, later, 200);
+        assertThat(expiry()).isEqualTo(later);
+        changeExpiry(Role.ADMIN, id, sooner, 200);
+        assertThat(expiry()).isEqualTo(sooner);
+
+        shift("gift_certificates", "expires_at", id, -1);
+        assertThat(certificates.check(code, BigDecimal.TEN).problem()).isEqualTo(OfferProblem.EXPIRED);
+        changeExpiry(Role.ADMIN, id, in(-1), 400);
+        changeExpiry(Role.STAFF, id, later, 403);
+        changeExpiry(Role.ADMIN, UUID.randomUUID(), later, 404);
+        changeExpiry(Role.ADMIN, id, null, 200);
+        assertThat(expiry()).isNull();
+        assertThat(certificates.check(code, BigDecimal.TEN).problem()).isNull();
+        assertThat(jdbc.queryForObject(
+                        "select count(*) from audit_logs where action = 'CERTIFICATE_EXPIRY'", Integer.class))
+                .isEqualTo(3);
+    }
+
+    private void changeExpiry(Role role, UUID id, Instant expiresAt, int expected) throws Exception {
+        data(
+                as(role, body(patch(CERTIFICATES + "/" + id + "/expiry"), Collections.singletonMap("expiresAt", expiresAt))),
+                expected);
+    }
+
     private Instant expiry() {
         OffsetDateTime found =
                 jdbc.queryForObject("select expires_at from gift_certificates", OffsetDateTime.class);
