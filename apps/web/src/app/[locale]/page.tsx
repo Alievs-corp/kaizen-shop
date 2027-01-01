@@ -166,7 +166,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <Ribbon words={ribbon} tone="bg-sun text-ink" />
         </div>
         <div className="-mx-6 -mt-3 rotate-[1.4deg]">
-          <Marquee className="border-y-2 border-ink bg-ink py-2 text-paper" reverse duration={40}>
+          <Marquee className="border-y-2 border-ink bg-night py-2 text-paper" reverse duration={40}>
             {[...franchises, ...franchises, ...franchises].map((franchise, index) => (
               <span key={`${franchise.id}-${index}`} className="flex items-center">
                 <span lang={latinNameLang(franchise.name)} className="display px-5 text-2xl whitespace-nowrap">

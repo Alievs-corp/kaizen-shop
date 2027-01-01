@@ -18,7 +18,7 @@ export default async function AdminLoginPage({ searchParams }: PageProps<"/admin
   return (
     <main className="flex min-h-svh items-center justify-center p-4">
       <div className="w-full max-w-sm overflow-hidden rounded-xl border-2 border-ink bg-card shadow-cel">
-        <div className="border-b-4 border-sakura bg-ink px-6 py-5 text-paper">
+        <div className="border-b-4 border-sakura bg-night px-6 py-5 text-paper">
           <Brand />
         </div>
         <div className="flex flex-col gap-4 p-6">

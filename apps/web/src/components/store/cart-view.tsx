@@ -189,12 +189,12 @@ export function CartView() {
                   {[line.variantName, formatPrice(line.unitPrice)].filter(Boolean).join(" · ")}
                 </p>
                 {line.campaign && (
-                  <p className="text-sakura-deep text-sm font-bold">
+                  <p className="text-sakura-deep dark:text-sakura text-sm font-bold">
                     {t("campaignLine", { name: line.campaign, amount: formatPrice(line.discount) })}
                   </p>
                 )}
                 {line.quantity >= line.availableQuantity && line.availableQuantity > 0 && (
-                  <p className="text-sakura-deep text-xs font-bold">{t("capped")}</p>
+                  <p className="text-sakura-deep dark:text-sakura text-xs font-bold">{t("capped")}</p>
                 )}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
                   <div className="border-ink flex h-10 items-center rounded-full border-2">

@@ -17,7 +17,7 @@ export async function Footer() {
   const socials = socialLinks(settings);
 
   return (
-    <footer className="relative overflow-hidden bg-ink pb-24 text-paper lg:pb-0">
+    <footer className="relative overflow-hidden bg-night pb-24 text-paper lg:pb-0">
       <div aria-hidden className="halftone absolute right-0 bottom-0 h-1/3 w-1/4 text-cobalt-deep" />
       <div className="wrap relative grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-5">

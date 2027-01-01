@@ -15,7 +15,7 @@
   --popover: var(--paper);
   --popover-foreground: var(--ink);
   --primary: var(--cobalt);
-  --primary-foreground: var(--paper);
+  --primary-foreground: var(--day);
   --secondary: var(--mist);
   --secondary-foreground: var(--ink);
   --muted: var(--mist);
@@ -26,14 +26,18 @@
   --border: var(--mist-deep);
   --input: color-mix(in oklab, var(--ink) 24%, var(--paper));
   --ring: var(--sakura);
-  --sidebar: var(--ink);
-  --sidebar-foreground: var(--paper);
+  --sidebar: var(--night);
+  --sidebar-foreground: var(--day);
   --sidebar-primary: var(--cobalt);
-  --sidebar-primary-foreground: var(--paper);
-  --sidebar-accent: color-mix(in oklab, var(--paper) 10%, var(--ink));
-  --sidebar-border: color-mix(in oklab, var(--paper) 16%, var(--ink));
+  --sidebar-primary-foreground: var(--day);
+  --sidebar-accent: color-mix(in oklab, var(--day) 10%, var(--night));
+  --sidebar-border: color-mix(in oklab, var(--day) 16%, var(--night));
   --sidebar-ring: var(--sakura);
   --radius: 0.625rem;
+}
+
+[data-theme="dark"] {
+  --background: var(--drop);
 }
 
 @theme inline {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -49,6 +50,10 @@ export function AdminHeader({ user }: { user: User }) {
           })}
         </BreadcrumbList>
       </Breadcrumb>
+      <ThemeToggle
+        label="Tünd mövzu"
+        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none hover:bg-mist-deep focus-visible:ring-2 focus-visible:ring-ring"
+      />
       <UserMenu user={user} />
     </header>
   );

@@ -21,7 +21,7 @@ function Options() {
       locale={option}
       aria-current={option === locale ? "true" : undefined}
       className={cn(
-        "grid h-8 min-w-9 place-items-center rounded-full px-1.5 text-xs font-extrabold uppercase",
+        "grid h-8 min-w-9 place-items-center rounded-full px-1.5 max-[24rem]:min-w-7 max-[24rem]:px-1 text-xs font-extrabold uppercase",
         option === locale ? "bg-ink text-paper" : "hover:bg-mist",
       )}
     >

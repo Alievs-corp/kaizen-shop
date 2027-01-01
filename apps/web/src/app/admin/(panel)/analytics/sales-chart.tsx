@@ -49,7 +49,7 @@ export function SalesChart({ report }: { report: SalesReport }) {
                         className="group flex size-full items-end justify-center px-px outline-none"
                       >
                         <span
-                          className="bg-cobalt group-hover:bg-cobalt-deep group-focus-visible:bg-cobalt-deep group-focus-visible:ring-ring w-full max-w-6 rounded-t-[4px] group-focus-visible:ring-2"
+                          className="bg-cobalt group-hover:bg-cobalt-deep group-focus-visible:bg-cobalt-deep dark:bg-mint dark:group-hover:bg-mint-deep dark:group-focus-visible:bg-mint-deep group-focus-visible:ring-ring w-full max-w-6 rounded-t-[4px] group-focus-visible:ring-2"
                           style={{ height: `${shareOf(point.sales, top)}%` }}
                         />
                       </TooltipTrigger>

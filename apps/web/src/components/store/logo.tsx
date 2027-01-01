@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className={cn("size-[1em]", className)} aria-hidden focusable="false">
+    <svg viewBox="0 0 40 40" className={cn("on-field size-[1em]", className)} aria-hidden focusable="false">
       <rect x="1.5" y="1.5" width="37" height="37" rx="10" className="fill-sun stroke-ink" strokeWidth="3" />
       <path d="M9 31V9h6.5v22z" className="fill-ink" />
       <path d="M18 31v-6.5h5V18h5v-6.5h4.5V18h-5v6.5h-4V31z" className="fill-cobalt" />
