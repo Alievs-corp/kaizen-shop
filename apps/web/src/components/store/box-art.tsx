@@ -47,7 +47,7 @@ export function BoxArt({
 }) {
   const palette = palettes[field];
   return (
-    <svg ref={ref} viewBox="0 0 260 250" className={cn("origin-bottom overflow-visible", className)} aria-hidden>
+    <svg ref={ref} viewBox="0 0 260 250" className={cn("on-field origin-bottom overflow-visible", className)} aria-hidden>
       <g className="stroke-ink" strokeWidth="5" strokeLinejoin="round">
         <path d="M35 108h190v122H35z" className={palette.body} />
         <path d="M35 108h190v30H35z" className={palette.band} />

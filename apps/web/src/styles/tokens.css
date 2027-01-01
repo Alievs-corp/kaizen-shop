@@ -1,9 +1,33 @@
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --ink: #17122e;
-  --ink-soft: #4b4668;
-  --paper: #ffffff;
-  --mist: #f1f0fa;
-  --mist-deep: #e2e0f2;
+  color-scheme: light;
+
+  --night: #17122e;
+  --night-soft: #4b4668;
+  --day: #ffffff;
+  --day-mist: #f1f0fa;
+  --day-mist-deep: #e2e0f2;
+
+  --theme-ink: var(--night);
+  --theme-ink-soft: var(--night-soft);
+  --theme-paper: var(--day);
+  --theme-mist: var(--day-mist);
+  --theme-mist-deep: var(--day-mist-deep);
+  --theme-line: var(--night);
+  --theme-danger-text: var(--danger);
+  --theme-cobalt-text: var(--cobalt);
+
+  --ink: var(--theme-ink);
+  --ink-soft: var(--theme-ink-soft);
+  --paper: var(--theme-paper);
+  --mist: var(--theme-mist);
+  --mist-deep: var(--theme-mist-deep);
+  --line: var(--theme-line);
+  --danger-text: var(--theme-danger-text);
+  --cobalt-text: var(--theme-cobalt-text);
+  --drop: var(--night);
+
   --cobalt: #3a2bff;
   --cobalt-deep: #2718c4;
   --sakura: #ff3f88;
@@ -17,7 +41,90 @@
   --shine: rgb(255 255 255 / 0.28);
 }
 
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --theme-ink: #f4f2ff;
+  --theme-ink-soft: #bcb6da;
+  --theme-paper: #1c1738;
+  --theme-mist: #272050;
+  --theme-mist-deep: #3a3266;
+  --theme-line: #7d74b0;
+  --theme-danger-text: #ff8095;
+  --theme-cobalt-text: #a39bff;
+  --drop: #0a0718;
+  --veil: rgb(6 4 16 / 0.72);
+}
+
+@utility on-theme {
+  --ink: var(--theme-ink);
+  --ink-soft: var(--theme-ink-soft);
+  --paper: var(--theme-paper);
+  --mist: var(--theme-mist);
+  --mist-deep: var(--theme-mist-deep);
+  --line: var(--theme-line);
+  --danger-text: var(--theme-danger-text);
+  --cobalt-text: var(--theme-cobalt-text);
+}
+
+@utility on-field {
+  --ink: var(--night);
+  --ink-soft: var(--night-soft);
+  --paper: var(--day);
+  --mist: var(--day-mist);
+  --mist-deep: var(--day-mist-deep);
+  --line: var(--night);
+  --danger-text: var(--danger);
+  --cobalt-text: var(--cobalt);
+}
+
+@utility bg-paper {
+  @apply on-theme;
+  :where(&) {
+    color: var(--theme-ink);
+  }
+}
+
+@utility bg-mist {
+  @apply on-theme;
+}
+
+@utility bg-mist-deep {
+  @apply on-theme;
+}
+
+@utility bg-sun {
+  @apply on-field;
+  :where(&) {
+    color: var(--night);
+  }
+}
+
+@utility bg-sakura {
+  @apply on-field;
+  :where(&) {
+    color: var(--night);
+  }
+}
+
+@utility bg-mint {
+  @apply on-field;
+  :where(&) {
+    color: var(--night);
+  }
+}
+
+@utility bg-cobalt {
+  @apply on-field;
+}
+
+@utility bg-night {
+  @apply on-field;
+}
+
 @theme inline {
+  --color-night: var(--night);
+  --color-day: var(--day);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-paper: var(--paper);
@@ -35,6 +142,10 @@
   --color-veil: var(--veil);
   --color-shine: var(--shine);
 
+  --border-color-ink: var(--line);
+  --text-color-danger: var(--danger-text);
+  --text-color-cobalt: var(--cobalt-text);
+
   --font-display: var(--font-manat), var(--font-alumni), "Arial Narrow", sans-serif;
   --font-sans: var(--font-manat), var(--font-rounded), system-ui, sans-serif;
   --font-sfx: var(--font-dela), var(--font-rounded), sans-serif;
@@ -42,9 +153,9 @@
   --radius-cel: 1.125rem;
   --radius-chip: 999px;
 
-  --shadow-cel-sm: 3px 3px 0 0 var(--ink);
-  --shadow-cel: 5px 5px 0 0 var(--ink);
-  --shadow-cel-lg: 9px 9px 0 0 var(--ink);
+  --shadow-cel-sm: 3px 3px 0 0 var(--drop);
+  --shadow-cel: 5px 5px 0 0 var(--drop);
+  --shadow-cel-lg: 9px 9px 0 0 var(--drop);
 
   --ease-pop: cubic-bezier(0.2, 1.25, 0.35, 1);
   --ease-swift: cubic-bezier(0.65, 0, 0.2, 1);

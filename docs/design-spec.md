@@ -31,6 +31,25 @@ Text on a colour field: `paper` on `cobalt` and `ink`; `ink` on `sakura`, `sun`,
 
 Categories and franchises carry an `accent` (`cobalt`, `sakura`, `sun`, `mint`) set from the admin panel. `tint-<accent>` plus `tint-field` paints a surface with it.
 
+### Light and dark theme
+
+The store and the admin panel have both. Until the visitor chooses, the theme follows the system setting. The choice is kept in the browser under `kaizen-theme`, and a script in `<head>` sets `data-theme` on `<html>` before the first paint.
+
+| Token | Light | Dark |
+|---|---|---|
+| `ink` | `#17122e` | `#f4f2ff` |
+| `ink-soft` | `#4b4668` | `#bcb6da` |
+| `paper` | `#ffffff` | `#1c1738` |
+| `mist` / `mist-deep` | `#f1f0fa` / `#e2e0f2` | `#272050` / `#3a3266` |
+| `line` (outlines, used by `border-ink`) | `#17122e` | `#7d74b0` |
+| `drop` (hard shadows) | `#17122e` | `#0a0718` |
+
+- Brand colours are the same in both themes. `bg-sun`, `bg-sakura`, `bg-mint`, `bg-cobalt` and `tint-field` switch `ink`, `paper` and `line` back to their light values inside them, so text on a colour field never changes
+- `bg-paper`, `bg-mist`, chips and fields return to the values of the theme, also inside a colour field
+- `night` and `day` never change. Use `bg-night` for surfaces that are dark in both themes: the footer, the black ribbon, the admin sidebar
+- `text-danger` and `text-cobalt` use a lighter tone in the dark theme
+- Use the `dark:` variant only when the tokens cannot express the difference
+
 ## 3. Typography
 
 | Role | Family | Notes |
@@ -71,7 +90,7 @@ Dela Gothic One has no `Ə`. Never set Azerbaijani text in it.
 | Field | `field`, pill shaped |
 | Product card | Trading card: art on a tinted field with a shine sweep, name and price below. No quick add on the card |
 | Section head | Japanese word above, display title, optional chip link on the right |
-| Header | Logo, search, language, profile and cart. Navigation links only from 1024px |
+| Header | Logo, search, theme, language, profile and cart. Navigation links only from 1024px |
 | Bottom tabs | Home, Catalogue, Activity, Cart, Profile. Icon switches to `Bold` and lifts when active |
 | Empty and coming soon | Mascot, one sentence, one action |
 

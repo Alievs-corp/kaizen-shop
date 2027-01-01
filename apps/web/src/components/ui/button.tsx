@@ -13,7 +13,7 @@ const buttonVariants = cva(
           "border-cobalt-deep bg-primary text-primary-foreground shadow-[0_2px_0_0_var(--cobalt-deep)] hover:bg-cobalt-deep active:translate-y-0.5 active:shadow-none",
         outline: "border-input bg-card text-foreground hover:border-ink hover:bg-mist",
         ghost: "border-transparent text-foreground hover:bg-mist-deep",
-        destructive: "border-destructive bg-destructive text-paper hover:opacity-90",
+        destructive: "border-destructive bg-destructive text-day hover:opacity-90",
         link: "border-transparent text-cobalt underline-offset-4 hover:underline",
       },
       size: {

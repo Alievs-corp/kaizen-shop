@@ -9,8 +9,10 @@ import { BottomTabs } from "@/components/store/bottom-tabs";
 import { FavouritesSync } from "@/components/store/favourites-sync";
 import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
+import { ThemeSync } from "@/components/theme/theme-sync";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/env";
+import { themeScript } from "@/lib/theme";
 
 import "@/styles/store.css";
 
@@ -34,7 +36,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("nav");
 
   return (
-    <html lang={locale} className={fontVariables} data-scroll-behavior="smooth">
+    <html lang={locale} className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <NextIntlClientProvider>
           <EyecatchProvider>
@@ -51,6 +56,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <Footer />
             <BottomTabs />
             <FavouritesSync />
+            <ThemeSync />
           </EyecatchProvider>
         </NextIntlClientProvider>
       </body>
