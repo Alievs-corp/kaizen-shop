@@ -1,5 +1,6 @@
 package az.kaizenshop.user;
 
+import az.kaizenshop.auth.PhoneNumbers;
 import az.kaizenshop.common.ApiException;
 import az.kaizenshop.common.SearchText;
 import az.kaizenshop.security.AccountGrant;
@@ -9,6 +10,7 @@ import jakarta.persistence.criteria.Predicate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -34,12 +36,40 @@ public class UserService {
 
     @Transactional
     public User findOrCreateByPhone(String phone, String language) {
-        return users.findByPhone(phone).orElseGet(() -> {
+        return users.findByLoginPhone(phone).orElseGet(() -> {
             User user = new User();
-            user.setPhone(phone);
+            user.signInByPhone(phone);
             user.setLocale(language);
             return users.save(user);
         });
+    }
+
+    @Transactional
+    public User createWithEmail(String email, String passwordHash, String language) {
+        if (users.existsByEmail(email)) {
+            throw ApiException.conflict("This email is already registered");
+        }
+        User user = new User();
+        user.setEmail(email);
+        user.setPasswordHash(passwordHash);
+        user.setLocale(language);
+        return users.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> findByEmail(String email) {
+        return users.findByEmail(email);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void completeProfile(UUID id, String name, String phone) {
+        User user = get(id);
+        if (user.getName() == null) {
+            user.setName(name);
+        }
+        if (user.getPhone() == null) {
+            user.setPhone(phone);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -91,7 +121,8 @@ public class UserService {
     public Set<UUID> idsMatching(String query) {
         String digits = query.replaceAll("\\D", "");
         Specification<User> matching = (root, criteria, cb) -> {
-            Predicate name = SearchText.matches(cb, root.get("name"), query);
+            Predicate name = cb.or(
+                    SearchText.matches(cb, root.get("name"), query), UserSearch.email(root, cb, query));
             return digits.length() < MIN_PHONE_DIGITS
                     ? name
                     : cb.or(name, cb.like(root.get("phone"), "%" + digits + "%"));
@@ -105,7 +136,7 @@ public class UserService {
     public Set<UUID> idsWith(Role role, String query) {
         Specification<User> matching = (root, criteria, cb) -> cb.and(
                 cb.equal(root.get("role"), role),
-                UserSearch.nameOrPhone(root, cb, query).orElseGet(cb::conjunction));
+                UserSearch.matching(root, cb, query).orElseGet(cb::conjunction));
         return users.findAll(matching, PageRequest.of(0, MAX_MATCHES, Sort.by("id"))).stream()
                 .map(User::getId)
                 .collect(Collectors.toSet());
@@ -123,10 +154,24 @@ public class UserService {
             String name = request.name().trim();
             user.setName(name.isEmpty() ? null : name);
         }
+        if (request.phone() != null) {
+            changePhone(user, request.phone());
+        }
         if (request.locale() != null) {
             user.setLocale(request.locale());
         }
         return UserResponse.from(user);
+    }
+
+    private static void changePhone(User user, String raw) {
+        String phone = raw.isBlank() ? null : PhoneNumbers.normalize("phone", raw);
+        if (Objects.equals(phone, user.getPhone())) {
+            return;
+        }
+        if (user.getLoginPhone() != null) {
+            throw ApiException.invalid("phone", "This number is used to sign in");
+        }
+        user.setPhone(phone);
     }
 
     @Transactional(readOnly = true)

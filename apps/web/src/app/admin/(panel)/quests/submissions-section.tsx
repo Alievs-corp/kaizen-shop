@@ -18,7 +18,7 @@ import { describeError } from "@/lib/admin/api/errors";
 import { questsApi, useGetSubmissionsQuery } from "@/lib/admin/api/quests";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
-import { dateStamp, formatDateTime } from "@/lib/admin/format";
+import { contactOf, dateStamp, formatDateTime } from "@/lib/admin/format";
 import { collectPages } from "@/lib/admin/products";
 import { submissionCsv, submissionStatuses, submissionStatusLabels } from "@/lib/admin/quests";
 import { useAppDispatch } from "@/lib/admin/store";
@@ -42,9 +42,10 @@ const columns: DataTableColumn<AdminSubmission>[] = column.columns([
       </span>
     ),
   }),
-  column.accessor("phone", {
-    header: "Telefon",
-    meta: { label: "Telefon", className: "tabular-nums whitespace-nowrap max-lg:hidden" },
+  column.accessor(contactOf, {
+    id: "contact",
+    header: "Əlaqə",
+    meta: { label: "Əlaqə", className: "tabular-nums whitespace-nowrap max-lg:hidden" },
     enableSorting: false,
   }),
   column.accessor("reward", {
@@ -118,12 +119,12 @@ export function SubmissionsSection({ quest }: { quest: AdminQuest }) {
           list={list}
           loading={isLoading}
           fetching={isFetching}
-          searchPlaceholder="Ad, telefon və ya cavab üzrə axtar"
+          searchPlaceholder="Ad, e-poçt, telefon və ya cavab üzrə axtar"
           rowActions={(row) => (
             <Button
               variant="outline"
               size="sm"
-              aria-label={`Cavaba bax: ${row.name || row.phone || "Adsız müştəri"}`}
+              aria-label={`Cavaba bax: ${row.name || contactOf(row) || "Adsız müştəri"}`}
               onClick={() => setOpened(row)}
             >
               <Eye />

@@ -5,6 +5,7 @@ import az.kaizenshop.common.ApiException;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -39,6 +40,17 @@ public class AddressService {
             prefer(address, existing);
         }
         return AddressResponse.from(addresses.save(address));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void remember(UUID userId, AddressRequest request) {
+        List<Address> existing = own(userId);
+        boolean known = existing.stream()
+                .anyMatch(address -> address.getCity().equalsIgnoreCase(request.city().trim())
+                        && address.getLine().equalsIgnoreCase(request.line().trim()));
+        if (!known && existing.size() < MAX_ADDRESSES) {
+            create(userId, request);
+        }
     }
 
     @Transactional

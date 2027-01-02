@@ -1,11 +1,13 @@
 package az.kaizenshop.auth;
 
 import az.kaizenshop.auth.AuthDtos.AuthResponse;
+import az.kaizenshop.auth.AuthDtos.LoginRequest;
 import az.kaizenshop.auth.AuthDtos.LogoutRequest;
 import az.kaizenshop.auth.AuthDtos.OtpRequest;
 import az.kaizenshop.auth.AuthDtos.OtpSent;
 import az.kaizenshop.auth.AuthDtos.OtpVerifyRequest;
 import az.kaizenshop.auth.AuthDtos.RefreshRequest;
+import az.kaizenshop.auth.AuthDtos.RegisterRequest;
 import az.kaizenshop.common.ApiResponse;
 import az.kaizenshop.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,6 +42,18 @@ public class AuthController {
             @Valid @RequestBody OtpVerifyRequest request, Locale locale, HttpServletRequest http) {
         return ApiResponse.ok(
                 auth.verifyOtp(request.phone(), request.code(), locale.getLanguage(), ClientInfo.from(http)));
+    }
+
+    @PostMapping("/register")
+    public ApiResponse<AuthResponse> register(
+            @Valid @RequestBody RegisterRequest request, Locale locale, HttpServletRequest http) {
+        return ApiResponse.ok(
+                auth.register(request.email(), request.password(), locale.getLanguage(), ClientInfo.from(http)));
+    }
+
+    @PostMapping("/login")
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return ApiResponse.ok(auth.login(request.email(), request.password(), ClientInfo.from(http)));
     }
 
     @PostMapping("/refresh")

@@ -8,7 +8,7 @@ import { amountField } from "./amounts";
 import { fromBakuInput, isBakuInput, toBakuInput } from "./baku-time";
 import type { CsvValue } from "./csv";
 import { localizedField, localizedValues, textField } from "./fields";
-import { formatDateTime } from "./format";
+import { contactOf, formatDateTime } from "./format";
 import { pagedParams, type PagedQuery } from "./list";
 import { normalizePrice, toQepik } from "./product-form";
 import type { LocalizedInput, LocalizedText } from "./types";
@@ -173,7 +173,7 @@ export type AdminPromoCode = {
   code: string;
   note: string;
   userId: string | null;
-  customer: { id: string; name: string | null; phone: string } | null;
+  customer: { id: string; name: string | null; phone: string | null; email: string | null } | null;
   discountType: DiscountType;
   discountValue: string;
   maxDiscount: string | null;
@@ -214,8 +214,8 @@ export const promoCodeFormSchema = z
 
 export type PromoCodeFormValues = z.infer<typeof promoCodeFormSchema>;
 
-export function customerLabel(customer: { name: string | null; phone: string | null } | null): string {
-  return [customer?.name, customer?.phone].filter(Boolean).join(", ") || "Adsız müştəri";
+export function customerLabel(customer: { name: string | null; phone: string | null; email: string | null } | null): string {
+  return [customer?.name, contactOf(customer)].filter(Boolean).join(", ") || "Adsız müştəri";
 }
 
 export function promoCodeValues(code: AdminPromoCode | null, now: string): PromoCodeFormValues {

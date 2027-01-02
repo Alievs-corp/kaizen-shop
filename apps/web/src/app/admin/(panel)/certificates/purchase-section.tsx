@@ -75,8 +75,8 @@ function Details({ purchase, certificate }: { purchase: CertificateBuy; certific
       <dl className="grid gap-3 sm:grid-cols-2">
         <div>
           <dt className="text-muted-foreground text-xs">Alıcı</dt>
-          <dd className="font-bold break-words">{purchase.buyerName || purchase.buyerPhone}</dd>
-          {purchase.buyerName ? <dd>{purchase.buyerPhone}</dd> : null}
+          <dd className="font-bold break-words">{purchase.buyerName || purchase.buyerPhone || purchase.buyerEmail}</dd>
+          {purchase.buyerName ? <dd>{purchase.buyerPhone || purchase.buyerEmail}</dd> : null}
         </div>
         <div>
           <dt className="text-muted-foreground text-xs">Ödənilib</dt>

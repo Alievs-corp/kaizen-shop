@@ -10,12 +10,13 @@ public final class AdminCustomerDtos {
     }
 
     public record CustomerRow(
-            UUID id, String phone, String name, UserStatus status, String locale, Instant createdAt) {
+            UUID id, String phone, String email, String name, UserStatus status, String locale, Instant createdAt) {
 
         static CustomerRow from(User user) {
             return new CustomerRow(
                     user.getId(),
                     user.getPhone(),
+                    user.getEmail(),
                     user.getName(),
                     user.getStatus(),
                     user.getLocale(),
@@ -26,6 +27,7 @@ public final class AdminCustomerDtos {
     public record CustomerDetail(
             UUID id,
             String phone,
+            String email,
             String name,
             UserStatus status,
             String locale,
@@ -36,6 +38,7 @@ public final class AdminCustomerDtos {
             return new CustomerDetail(
                     user.getId(),
                     user.getPhone(),
+                    user.getEmail(),
                     user.getName(),
                     user.getStatus(),
                     user.getLocale(),

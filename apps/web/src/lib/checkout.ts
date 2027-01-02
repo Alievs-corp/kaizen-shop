@@ -36,7 +36,7 @@ export const checkoutLimits = {
 export function checkoutValues(user: Pick<User, "name" | "phone">): CheckoutValues {
   return {
     contactName: user.name ?? "",
-    contactPhone: user.phone,
+    contactPhone: user.phone ?? "",
     fulfilment: "PICKUP",
     branchId: "",
     zoneId: "",
@@ -48,6 +48,13 @@ export function checkoutValues(user: Pick<User, "name" | "phone">): CheckoutValu
 
 export function withAddress(values: CheckoutValues, address: Address): CheckoutValues {
   return { ...values, city: address.city, line: address.line, note: address.note ?? "" };
+}
+
+export function withFulfilment(values: CheckoutValues, fulfilment: Fulfilment, saved: readonly Address[]): CheckoutValues {
+  const next = { ...values, fulfilment };
+  const address = saved.find((item) => item.isDefault) ?? saved[0];
+  const untouched = !values.city.trim() && !values.line.trim() && !values.note.trim();
+  return fulfilment === "DELIVERY" && untouched && address ? withAddress(next, address) : next;
 }
 
 export function isAddressChosen(values: CheckoutValues, address: Address): boolean {

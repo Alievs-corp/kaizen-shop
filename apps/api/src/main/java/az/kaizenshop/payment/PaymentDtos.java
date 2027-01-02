@@ -36,6 +36,7 @@ public final class PaymentDtos {
             UUID buyerId,
             String buyerName,
             String buyerPhone,
+            String buyerEmail,
             Instant paidAt,
             Instant refundableUntil,
             boolean refundable,

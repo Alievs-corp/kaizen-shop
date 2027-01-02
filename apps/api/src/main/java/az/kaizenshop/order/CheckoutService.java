@@ -22,6 +22,8 @@ import az.kaizenshop.order.OrderDtos.OrderPreview;
 import az.kaizenshop.order.OrderDtos.PlaceOrder;
 import az.kaizenshop.order.OrderDtos.PreviewRequest;
 import az.kaizenshop.seller.CommissionService;
+import az.kaizenshop.user.AddressRequest;
+import az.kaizenshop.user.AddressService;
 import az.kaizenshop.user.UserService;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -47,6 +49,7 @@ public class CheckoutService {
     private final DeliveryService delivery;
     private final BranchService branches;
     private final UserService users;
+    private final AddressService addresses;
     private final CommissionService commission;
     private final AppProperties.Orders settings;
     private final Clock clock;
@@ -60,6 +63,7 @@ public class CheckoutService {
             DeliveryService delivery,
             BranchService branches,
             UserService users,
+            AddressService addresses,
             CommissionService commission,
             AppProperties properties,
             Clock clock) {
@@ -71,6 +75,7 @@ public class CheckoutService {
         this.delivery = delivery;
         this.branches = branches;
         this.users = users;
+        this.addresses = addresses;
         this.commission = commission;
         this.settings = properties.orders();
         this.clock = clock;
@@ -113,7 +118,7 @@ public class CheckoutService {
         order.setRequestId(request.requestId());
         order.setFulfilment(request.fulfilment());
         order.setContactName(required("contactName", request.contactName()));
-        order.setContactPhone(phone(request.contactPhone()));
+        order.setContactPhone(PhoneNumbers.normalize("contactPhone", request.contactPhone()));
         order.setReservedUntil(Instant.now(clock).plus(settings.reservation()));
         price(order, quote);
         address(order, request);
@@ -126,10 +131,27 @@ public class CheckoutService {
         stock.take(wanted);
         settlement.commit(userId, order.getId(), offers, quote);
         lifecycle.opened(order, userId);
+        rememberContact(userId, order);
         if (order.getTotal().signum() == 0) {
             lifecycle.change(order, OrderStatus.PAID, null, null);
         }
         return order.getId();
+    }
+
+    private void rememberContact(UUID userId, Order order) {
+        users.completeProfile(userId, order.getContactName(), order.getContactPhone());
+        if (order.getFulfilment() == Fulfilment.DELIVERY) {
+            addresses.remember(
+                    userId,
+                    new AddressRequest(
+                            null,
+                            order.getContactName(),
+                            order.getContactPhone(),
+                            order.getDeliveryCity(),
+                            order.getDeliveryLine(),
+                            order.getDeliveryNote(),
+                            false));
+        }
     }
 
     private static void requireEverything(
@@ -200,14 +222,6 @@ public class CheckoutService {
             throw ApiException.invalid(field, "must not be blank");
         }
         return text;
-    }
-
-    private static String phone(String raw) {
-        try {
-            return PhoneNumbers.normalize(raw);
-        } catch (ApiException e) {
-            throw ApiException.invalid("contactPhone", e.getMessage());
-        }
     }
 
     private void lines(Order order, Quote quote, Map<UUID, StockedVariant> locked) {

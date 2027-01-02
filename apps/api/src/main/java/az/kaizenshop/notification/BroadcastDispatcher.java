@@ -110,6 +110,9 @@ public class BroadcastDispatcher {
         if (user.getStatus() != UserStatus.ACTIVE) {
             return "Account blocked";
         }
+        if (broadcast.getChannel() == BroadcastChannel.SMS && user.getPhone() == null) {
+            return "No phone number";
+        }
         boolean agreed = preferences.lockByUserId(user.getId())
                 .filter(preference -> preference.allows(broadcast.topic()))
                 .isPresent();

@@ -4,17 +4,17 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { AccountGate } from "@/components/store/account-gate";
+import { AccountGate, useOwn } from "@/components/store/account-gate";
 import { clearCartOffers, keepOnly, useCart, useCartOffers } from "@/components/store/cart-store";
 import { ContactFields, DeliveryFields } from "@/components/store/checkout-fields";
 import { OrderTotals } from "@/components/store/order-totals";
-import { endSession } from "@/components/store/session-store";
+import { endSession, reloadUser } from "@/components/store/session-store";
 import { PanelAlert, PanelSkeleton } from "@/components/store/status-panel";
 import { TransitionLink } from "@/components/store/transition-link";
 import { useOrderPreview } from "@/components/store/use-order-preview";
 import { usePayment } from "@/components/store/use-payment";
 import { useRouter } from "@/i18n/navigation";
-import type { Order, OrderPreview, User } from "@/lib/api/types";
+import type { Address, Order, OrderPreview, User } from "@/lib/api/types";
 import { request, RequestError } from "@/lib/backend";
 import {
   checkoutSteps,
@@ -124,6 +124,7 @@ function Checkout({ user }: { user: User }) {
   const form = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const { data: addresses } = useOwn<Address[]>("/me/addresses");
   const { shown, current, failed, refresh } = useOrderPreview(items, offers, values);
 
   useEffect(() => {
@@ -172,6 +173,7 @@ function Checkout({ user }: { user: User }) {
     }
     keepOnly([]);
     clearCartOffers();
+    void reloadUser();
     if (order.status !== "PENDING_PAYMENT") return router.replace(`/checkout/result?order=${order.id}`);
     try {
       await pay(order.id);
@@ -212,7 +214,7 @@ function Checkout({ user }: { user: User }) {
             {t(`steps.${step}`)}
           </h2>
           {step === "contact" && <ContactFields {...fields} />}
-          {step === "delivery" && <DeliveryFields {...fields} />}
+          {step === "delivery" && <DeliveryFields {...fields} addresses={addresses ?? []} />}
           {step === "payment" && (
             <div className="space-y-3 font-medium">
               <dl className="space-y-3">

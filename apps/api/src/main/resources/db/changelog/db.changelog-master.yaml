@@ -39,3 +39,5 @@ databaseChangeLog:
       file: db/changelog/changes/019-seller-commission.yaml
   - include:
       file: db/changelog/changes/020-certificate-purchases.yaml
+  - include:
+      file: db/changelog/changes/022-email-accounts.yaml

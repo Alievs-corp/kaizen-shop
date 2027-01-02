@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import type { OrderPreview } from "@/lib/api/types";
-import { checkoutValues, checkStep, createRequestIds, orderBody, orderRefusal, previewBody } from "@/lib/checkout";
+import type { Address, OrderPreview } from "@/lib/api/types";
+import {
+  checkoutValues,
+  checkStep,
+  createRequestIds,
+  orderBody,
+  orderRefusal,
+  previewBody,
+  withFulfilment,
+} from "@/lib/checkout";
 
 const values = { ...checkoutValues({ name: "Aysel Nümunə", phone: "+994501112233" }) };
 const offers = { promoCode: "DEMO5", bonuses: "50", certificateCode: "OLD" };
@@ -18,6 +26,26 @@ const preview = {
   deliveryFee: "5.00",
   total: "42.00",
 } as unknown as OrderPreview;
+
+describe("withFulfilment", () => {
+  const home = { city: "Bakı", line: "Nizami 24", note: null, isDefault: false } as Address;
+  const work = { city: "Gəncə", line: "Atatürk 3", note: "2-ci mərtəbə", isDefault: true } as Address;
+
+  it("fills an empty delivery with the default address", () => {
+    expect(withFulfilment(values, "DELIVERY", [home, work])).toMatchObject({
+      fulfilment: "DELIVERY",
+      city: "Gəncə",
+      line: "Atatürk 3",
+      note: "2-ci mərtəbə",
+    });
+    expect(withFulfilment(values, "DELIVERY", []).line).toBe("");
+  });
+
+  it("keeps what was typed and leaves pickup alone", () => {
+    expect(withFulfilment({ ...values, line: "Nizami 1" }, "DELIVERY", [work]).line).toBe("Nizami 1");
+    expect(withFulfilment(values, "PICKUP", [work]).line).toBe("");
+  });
+});
 
 describe("checkStep", () => {
   it("asks for the contact first", () => {

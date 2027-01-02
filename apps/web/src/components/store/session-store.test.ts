@@ -5,7 +5,7 @@ import type { User } from "@/lib/api/types";
 import { completeSignIn, endSession, onPersonChange, updateUser } from "./session-store";
 
 function person(id: string, name = "Aysel"): User {
-  return { id, name, phone: "+994501112233", role: "CUSTOMER", locale: "az", permissions: [] };
+  return { id, name, phone: "+994501112233", email: null, role: "CUSTOMER", locale: "az", permissions: [] };
 }
 
 describe("onPersonChange", () => {

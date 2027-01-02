@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { AdminSubmission, SubmissionStatus } from "@/lib/admin/activity-types";
 import { isAdminApiError } from "@/lib/admin/api/errors";
 import { useDecideSubmissionMutation } from "@/lib/admin/api/quests";
-import { formatDateTime } from "@/lib/admin/format";
+import { contactOf, formatDateTime } from "@/lib/admin/format";
 import { maxReason } from "@/lib/admin/quests";
 import { describeRefusal } from "@/lib/admin/save-errors";
 
@@ -69,7 +69,7 @@ export function SubmissionSheet({
         <div className="flex flex-col gap-1 border-b border-border p-5 pr-14">
           <SheetTitle className="text-lg break-words">{submission.name || "Adsız müştəri"}</SheetTitle>
           <SheetDescription>
-            {submission.phone}, {formatDateTime(submission.submittedAt)}
+            {[contactOf(submission), formatDateTime(submission.submittedAt)].filter(Boolean).join(", ")}
           </SheetDescription>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">

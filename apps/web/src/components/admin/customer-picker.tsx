@@ -8,6 +8,7 @@ import { useDebounced } from "@/hooks/use-debounced";
 import type { CustomerRow } from "@/lib/admin/accounts";
 import { useGetCustomersQuery } from "@/lib/admin/api/customers";
 import { describeError } from "@/lib/admin/api/errors";
+import { contactOf } from "@/lib/admin/format";
 
 export function CustomerPicker({
   id,
@@ -37,7 +38,7 @@ export function CustomerPicker({
         onKeyDown={(event) => {
           if (event.key === "Enter") event.preventDefault();
         }}
-        placeholder="Ad və ya telefon üzrə axtar"
+        placeholder="Ad, e-poçt və ya telefon üzrə axtar"
         aria-label={id ? undefined : "Müştəri axtar"}
         aria-invalid={invalid}
         aria-describedby={describedBy}
@@ -48,12 +49,12 @@ export function CustomerPicker({
             <li key={customer.id} className="flex items-center justify-between gap-3 px-3 py-1.5">
               <span className="min-w-0 break-words">
                 {customer.name || "Ad yazılmayıb"}{" "}
-                <span className="text-muted-foreground whitespace-nowrap tabular-nums">{customer.phone}</span>
+                <span className="text-muted-foreground whitespace-nowrap tabular-nums">{contactOf(customer)}</span>
               </span>
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label={`Seç: ${customer.name || customer.phone}`}
+                aria-label={`Seç: ${customer.name || contactOf(customer)}`}
                 onClick={() => onPick(customer)}
               >
                 Seç

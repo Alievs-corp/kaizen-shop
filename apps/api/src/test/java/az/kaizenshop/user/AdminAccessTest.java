@@ -43,7 +43,7 @@ class AdminAccessTest extends ApiTest {
             users.findById(id).orElseThrow();
             separately.executeWithoutResult(inner -> jdbc.update(
                     "update users set role = 'CUSTOMER', status = 'BLOCKED' where id = ?", id));
-            profiles.updateProfile(id, new UpdateProfileRequest("Leyla", null));
+            profiles.updateProfile(id, new UpdateProfileRequest("Leyla", null, null));
         });
 
         assertThat(account(id))
@@ -76,7 +76,7 @@ class AdminAccessTest extends ApiTest {
     private UUID customer() {
         UUID id = UUID.randomUUID();
         accessToken(id, Role.CUSTOMER);
-        jdbc.update("update users set phone = ? where id = ?", PHONE, id);
+        jdbc.update("update users set phone = ?, login_phone = ? where id = ?", PHONE, PHONE, id);
         return id;
     }
 

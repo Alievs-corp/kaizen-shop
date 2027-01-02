@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-email-accounts
+      author: kaizenshop
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: login_phone
+                  type: varchar(20)
+              - column:
+                  name: email
+                  type: varchar(254)
+              - column:
+                  name: password_hash
+                  type: varchar(100)
+        - update:
+            tableName: users
+            columns:
+              - column:
+                  name: login_phone
+                  valueComputed: phone
+        - dropUniqueConstraint:
+            tableName: users
+            constraintName: uq_users_phone
+        - dropNotNullConstraint:
+            tableName: users
+            columnName: phone
+            columnDataType: varchar(20)
+        - addUniqueConstraint:
+            tableName: users
+            columnNames: login_phone
+            constraintName: uq_users_login_phone
+        - addUniqueConstraint:
+            tableName: users
+            columnNames: email
+            constraintName: uq_users_email
+      rollback:
+        - update:
+            tableName: users
+            columns:
+              - column:
+                  name: phone
+                  valueComputed: login_phone
+        - addNotNullConstraint:
+            tableName: users
+            columnName: phone
+            columnDataType: varchar(20)
+        - addUniqueConstraint:
+            tableName: users
+            columnNames: phone
+            constraintName: uq_users_phone
+        - dropUniqueConstraint:
+            tableName: users
+            constraintName: uq_users_email
+        - dropUniqueConstraint:
+            tableName: users
+            constraintName: uq_users_login_phone
+        - dropColumn:
+            tableName: users
+            columnName: password_hash
+        - dropColumn:
+            tableName: users
+            columnName: email
+        - dropColumn:
+            tableName: users
+            columnName: login_phone

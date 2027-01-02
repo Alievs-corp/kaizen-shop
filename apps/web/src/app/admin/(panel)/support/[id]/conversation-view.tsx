@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { describeError, isAdminApiError } from "@/lib/admin/api/errors";
+import { contactOf } from "@/lib/admin/format";
 import {
   useAssignConversationMutation,
   useChangeConversationStatusMutation,
@@ -109,7 +110,7 @@ export function ConversationView({ id }: { id: string }) {
         title={personName(data.customer)}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span className="tabular-nums">{data.customer.phone}</span>
+            <span className="tabular-nums">{contactOf(data.customer)}</span>
             <ConversationStatusBadge status={data.status} />
           </span>
         }

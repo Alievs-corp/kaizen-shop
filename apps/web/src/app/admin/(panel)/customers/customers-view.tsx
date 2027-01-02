@@ -25,7 +25,7 @@ import { customersApi, useGetCustomersQuery } from "@/lib/admin/api/customers";
 import { describeError } from "@/lib/admin/api/errors";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
-import { dateStamp, formatDateTime } from "@/lib/admin/format";
+import { contactOf, dateStamp, formatDateTime } from "@/lib/admin/format";
 import { collectPages } from "@/lib/admin/products";
 import { useAppDispatch } from "@/lib/admin/store";
 
@@ -47,9 +47,15 @@ const columns: DataTableColumn<CustomerRow>[] = column.columns([
       </Link>
     ),
   }),
+  column.accessor("email", {
+    header: "E-poçt",
+    meta: { label: "E-poçt", className: "max-md:hidden" },
+    cell: ({ row }) => <span className="break-all">{row.original.email ?? "—"}</span>,
+  }),
   column.accessor("phone", {
     header: "Telefon",
     meta: { label: "Telefon", className: "whitespace-nowrap tabular-nums" },
+    cell: ({ row }) => row.original.phone ?? "—",
   }),
   column.accessor("status", {
     header: "Status",
@@ -107,7 +113,7 @@ export function CustomersView() {
     <>
       <PageHeader
         title="Müştərilər"
-        description="Telefon nömrəsi ilə daxil olmuş müştərilərin hesabları."
+        description="Mağazada qeydiyyatdan keçmiş müştərilərin hesabları."
         actions={<ExportButton onClick={exportCsv} pending={exporting} disabled={!data?.totalElements} />}
       />
       {error ? (
@@ -121,13 +127,13 @@ export function CustomersView() {
           list={list}
           loading={isLoading}
           fetching={isFetching}
-          searchPlaceholder="Ad və ya telefon axtar"
+          searchPlaceholder="Ad, e-poçt və ya telefon axtar"
           rowActions={(row) => (
             <Button asChild variant="ghost" size="icon-sm">
               <Link
                 href={`/admin/customers/${row.id}`}
                 title="Profilə bax"
-                aria-label={`Profilə bax: ${row.name || row.phone}`}
+                aria-label={`Profilə bax: ${row.name || contactOf(row)}`}
               >
                 <Eye />
               </Link>

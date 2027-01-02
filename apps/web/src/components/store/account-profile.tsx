@@ -14,6 +14,8 @@ import { describeDevice, isMobileDevice } from "@/lib/account";
 import type { AccountSession, User } from "@/lib/api/types";
 import { request, statusOf } from "@/lib/backend";
 import { formatDateTime } from "@/lib/dates";
+import { normalizePhone } from "@/lib/phone";
+import { cn } from "@/lib/utils";
 
 const maxName = 120;
 
@@ -22,6 +24,9 @@ function ProfileForm({ user }: { user: User }) {
   const locale = useLocale();
   const id = useId();
   const [name, setName] = useState(user.name ?? "");
+  const [phone, setPhone] = useState(user.phone ?? "");
+  const [phoneWrong, setPhoneWrong] = useState(false);
+  const phoneLocked = user.email === null;
   const [language, setLanguage] = useState(user.locale);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<"saved" | "failed" | null>(null);
@@ -29,12 +34,19 @@ function ProfileForm({ user }: { user: User }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    setBusy(true);
     setOutcome(null);
+    const number = phone.trim() ? normalizePhone(phone) : "";
+    setPhoneWrong(number === null);
+    if (number === null) {
+      document.getElementById(`${id}-phone`)?.focus();
+      return;
+    }
+    setBusy(true);
     try {
-      const body = { name: name.trim(), locale: language };
+      const body = { name: name.trim(), locale: language, ...(phoneLocked ? {} : { phone: number }) };
       const saved = await request<User>("/api/backend/me", { method: "PATCH", body, locale });
       setName(saved.name ?? "");
+      setPhone(saved.phone ?? "");
       updateUser(saved);
       setOutcome("saved");
     } catch (error) {
@@ -67,15 +79,41 @@ function ProfileForm({ user }: { user: User }) {
           </label>
           <input
             id={`${id}-phone`}
-            className="field bg-mist"
-            value={user.phone}
-            readOnly
-            aria-describedby={`${id}-phone-hint`}
+            className={cn("field aria-invalid:border-danger", phoneLocked && "bg-mist")}
+            type="tel"
+            value={phone}
+            maxLength={30}
+            autoComplete="tel"
+            placeholder="+994 50 123 45 67"
+            readOnly={phoneLocked}
+            onChange={(event) => setPhone(event.target.value)}
+            aria-invalid={phoneWrong}
+            aria-describedby={`${id}-phone-hint ${id}-phone-error`}
           />
           <p id={`${id}-phone-hint`} className="text-sm font-medium text-ink-soft">
-            {t("phoneHint")}
+            {t(phoneLocked ? "loginPhoneHint" : "phoneHint")}
+          </p>
+          <p id={`${id}-phone-error`} aria-live="polite" className="text-sm font-bold text-danger">
+            {phoneWrong && t("phoneInvalid")}
           </p>
         </div>
+        {user.email && (
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-email`} className="block text-sm font-extrabold">
+              {t("email")}
+            </label>
+            <input
+              id={`${id}-email`}
+              className="field bg-mist"
+              value={user.email}
+              readOnly
+              aria-describedby={`${id}-email-hint`}
+            />
+            <p id={`${id}-email-hint`} className="text-sm font-medium text-ink-soft">
+              {t("emailHint")}
+            </p>
+          </div>
+        )}
         <fieldset className="space-y-2">
           <legend className="text-sm font-extrabold">{t("smsLanguage")}</legend>
           <div className="flex flex-wrap gap-x-6">

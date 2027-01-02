@@ -15,7 +15,7 @@ import { useCsvExport } from "@/hooks/use-csv-export";
 import { fieldOf } from "@/lib/admin/activity";
 import { describeError } from "@/lib/admin/api/errors";
 import { loyaltyApi, useAdjustBonusesMutation, useGetBonusEntriesQuery } from "@/lib/admin/api/loyalty";
-import { formatDateTime } from "@/lib/admin/format";
+import { contactOf, formatDateTime } from "@/lib/admin/format";
 import {
   adjustmentFormSchema,
   adjustmentPayload,
@@ -178,8 +178,8 @@ export function AccountSheet({
 
   return (
     <FormSheet
-      title={customer.name || customer.phone || "Adsız müştəri"}
-      description={[customer.phone, balance === null ? null : `balans: ${formatAmount(balance)} bonus`]
+      title={customer.name || contactOf(customer) || "Adsız müştəri"}
+      description={[contactOf(customer), balance === null ? null : `balans: ${formatAmount(balance)} bonus`]
         .filter(Boolean)
         .join(", ")}
       dirty={isDirty}

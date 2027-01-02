@@ -22,7 +22,7 @@ public class AdminCustomerService {
 
     private static final Sort NEWEST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"));
     private static final Map<String, String> COLUMNS =
-            Map.of("name", "name", "phone", "phone", "status", "status", "created", "createdAt");
+            Map.of("name", "name", "phone", "phone", "email", "email", "status", "status", "created", "createdAt");
 
     private final UserRepository users;
     private final AddressService addresses;
@@ -54,7 +54,7 @@ public class AdminCustomerService {
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
             }
-            UserSearch.nameOrPhone(root, cb, query).ifPresent(predicates::add);
+            UserSearch.matching(root, cb, query).ifPresent(predicates::add);
             return cb.and(predicates.toArray(Predicate[]::new));
         };
     }
