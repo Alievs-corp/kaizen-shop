@@ -38,14 +38,14 @@ public class AdminSeeder implements ApplicationRunner {
             return;
         }
         String phone = PhoneNumbers.normalize(configured);
-        User existing = users.findByPhone(phone).orElse(null);
+        User existing = users.findByLoginPhone(phone).orElse(null);
         if (existing != null && existing.getRole() == Role.ADMIN) {
             return;
         }
         UserResponse before = existing == null ? null : UserResponse.from(existing);
         User admin = existing == null ? new User() : existing;
         if (existing == null) {
-            admin.setPhone(phone);
+            admin.signInByPhone(phone);
             admin.setName(properties.admin().name());
         }
         admin.setRole(Role.ADMIN);

@@ -42,13 +42,21 @@ public final class AdminLoyaltyDtos {
     }
 
     public record AdminBonusAccount(
-            UUID userId, String name, String phone, BigDecimal balance, BigDecimal spentTotal, Rank rank, Instant updatedAt) {
+            UUID userId,
+            String name,
+            String phone,
+            String email,
+            BigDecimal balance,
+            BigDecimal spentTotal,
+            Rank rank,
+            Instant updatedAt) {
 
         static AdminBonusAccount from(BonusAccount account, UserContact contact, LoyaltyRules rules) {
             return new AdminBonusAccount(
                     account.getUserId(),
                     contact == null ? null : contact.name(),
                     contact == null ? null : contact.phone(),
+                    contact == null ? null : contact.email(),
                     Money.of(account.getBalance()),
                     Money.of(account.getSpentTotal()),
                     rules.rankFor(account.getSpentTotal()).rank(),

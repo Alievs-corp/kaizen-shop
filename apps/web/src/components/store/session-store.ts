@@ -82,6 +82,11 @@ export function updateUser(user: User) {
   change({ user });
 }
 
+export async function reloadUser() {
+  const user = await request<User | null>("/api/session").catch(() => null);
+  if (user && user.id === state.user?.id) change({ user });
+}
+
 export async function signOut() {
   await request<null>("/api/session", { method: "DELETE" });
   endSession();

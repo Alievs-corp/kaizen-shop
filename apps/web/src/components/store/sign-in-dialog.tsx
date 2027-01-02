@@ -1,23 +1,28 @@
 "use client";
 
-import { CloseCircle } from "iconsax-reactjs";
+import { CloseCircle, Eye, EyeSlash } from "iconsax-reactjs";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { syncFavourites } from "@/components/store/favourites-store";
 import { cancelSignIn, completeSignIn, useSignInRequest } from "@/components/store/session-store";
-import { useCountdown } from "@/hooks/use-countdown";
 import { useRouter } from "@/i18n/navigation";
-import type { CodeRequest, User } from "@/lib/api/types";
+import type { User } from "@/lib/api/types";
 import { request, statusOf } from "@/lib/backend";
-import { normalizePhone } from "@/lib/phone";
+import { checkCredentials, normalizeEmail, type CredentialProblem, type SignInMode } from "@/lib/credentials";
 
-type Problem = "phoneInvalid" | "codeInvalid" | "codeRejected" | "tooMany" | "failed";
+type Problem = CredentialProblem | "emailTaken" | "rejected" | "blocked" | "tooMany" | "failed";
 
-function problemOf(error: unknown, rejected: Problem): Problem {
+const emailProblems: readonly Problem[] = ["emailInvalid", "emailTaken", "rejected"];
+const passwordProblems: readonly Problem[] = ["passwordMissing", "passwordInvalid", "rejected"];
+
+function problemOf(error: unknown, mode: SignInMode): Problem {
   const status = statusOf(error);
   if (status === 429) return "tooMany";
-  return status === 400 || status === 401 ? rejected : "failed";
+  if (status === 403) return "blocked";
+  if (mode === "login") return status === 400 || status === 401 ? "rejected" : "failed";
+  if (status === 409) return "emailTaken";
+  return status === 400 ? "passwordInvalid" : "failed";
 }
 
 function SignIn() {
@@ -26,85 +31,58 @@ function SignIn() {
   const router = useRouter();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [phone, setPhone] = useState("");
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const [lastSentTo, setLastSentTo] = useState<string | null>(null);
-  const { left: resendIn, start: startCountdown } = useCountdown();
-  const [code, setCode] = useState("");
+  const emailField = useRef<HTMLInputElement>(null);
+  const passwordField = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<SignInMode>("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [resent, setResent] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const registering = mode === "register";
 
   useEffect(() => {
     const node = dialog.current;
     if (!node || node.open) return;
     node.showModal();
-    node.querySelector("input")?.focus();
+    emailField.current?.focus();
   }, []);
 
-  async function run(rejected: Problem, task: () => Promise<void>) {
-    setBusy(true);
-    setProblem(null);
-    setResent(false);
-    try {
-      await task();
-    } catch (error) {
-      setProblem(problemOf(error, rejected));
-    } finally {
-      setBusy(false);
-    }
+  function refuse(next: Problem) {
+    setProblem(next);
+    if (emailProblems.includes(next)) emailField.current?.focus();
+    else if (passwordProblems.includes(next)) passwordField.current?.focus();
   }
 
-  async function sendCode(to: string) {
-    const { resendAfterSeconds } = await request<CodeRequest>("/api/session/otp", {
-      method: "POST",
-      body: { phone: to },
-      locale,
-    });
-    startCountdown(resendAfterSeconds);
-    setLastSentTo(to);
-    setSentTo(to);
-  }
-
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    if (sentTo === null) {
-      const to = normalizePhone(phone);
-      if (!to) return setProblem("phoneInvalid");
-      if (to === lastSentTo && resendIn > 0) {
-        setProblem(null);
-        return setSentTo(to);
-      }
-      return void run("phoneInvalid", () => sendCode(to));
-    }
-    if (!/^\d{4,8}$/.test(code.trim())) return setProblem("codeInvalid");
-    void run("codeRejected", async () => {
-      const user = await request<User>("/api/session/verify", {
+    const found = checkCredentials(mode, email, password);
+    if (found) return refuse(found);
+    setBusy(true);
+    setProblem(null);
+    try {
+      const user = await request<User>(`/api/session/${mode}`, {
         method: "POST",
-        body: { phone: sentTo, code: code.trim() },
+        body: { email: normalizeEmail(email), password },
         locale,
       });
       dialog.current?.close();
       completeSignIn(user);
       void syncFavourites();
       router.refresh();
-    });
+    } catch (error) {
+      refuse(problemOf(error, mode));
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function changePhone() {
-    setSentTo(null);
-    setCode("");
+  function changeMode() {
+    setMode(registering ? "login" : "register");
     setProblem(null);
-    setResent(false);
+    emailField.current?.focus();
   }
-
-  const field = {
-    id: `${id}-field`,
-    className: "field aria-invalid:border-danger",
-    "aria-invalid": problem !== null,
-    "aria-describedby": `${id}-text ${id}-problem`,
-  };
 
   return (
     <dialog
@@ -116,7 +94,7 @@ function SignIn() {
       <form onSubmit={submit} noValidate className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <h2 id={`${id}-title`} className="display text-4xl">
-            {t("title")}
+            {t(registering ? "registerTitle" : "title")}
           </h2>
           <button
             type="button"
@@ -127,64 +105,81 @@ function SignIn() {
             <CloseCircle size={26} />
           </button>
         </div>
-        <p id={`${id}-text`} className="font-medium text-ink-soft">
-          {sentTo === null ? t("text") : t("sent", { phone: sentTo })}
-        </p>
+        <p className="font-medium text-ink-soft">{t(registering ? "registerText" : "text")}</p>
         <div className="space-y-1.5">
-          <label htmlFor={`${id}-field`} className="block text-sm font-extrabold">
-            {sentTo === null ? t("phone") : t("code")}
+          <label htmlFor={`${id}-email`} className="block text-sm font-extrabold">
+            {t("email")}
           </label>
-          {sentTo === null ? (
+          <input
+            ref={emailField}
+            id={`${id}-email`}
+            className="field aria-invalid:border-danger"
+            type="email"
+            name="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={254}
+            placeholder="ad@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={problem !== null && emailProblems.includes(problem)}
+            aria-describedby={`${id}-problem`}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor={`${id}-password`} className="block text-sm font-extrabold">
+            {t("password")}
+          </label>
+          <div className="relative">
             <input
-              key="phone"
-              {...field}
-              type="tel"
-              autoComplete="tel"
-              placeholder="+994 50 123 45 67"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              autoFocus
+              ref={passwordField}
+              id={`${id}-password`}
+              className="field pr-14 aria-invalid:border-danger"
+              type={visible ? "text" : "password"}
+              name="password"
+              autoComplete={registering ? "new-password" : "current-password"}
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={200}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={problem !== null && passwordProblems.includes(problem)}
+              aria-describedby={`${registering ? `${id}-hint ` : ""}${id}-problem`}
             />
-          ) : (
-            <input
-              key="code"
-              {...field}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={8}
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              autoFocus
-            />
+            <button
+              type="button"
+              onClick={() => setVisible(!visible)}
+              aria-label={t("showPassword")}
+              aria-pressed={visible}
+              className="absolute inset-y-0 right-1 my-auto grid size-11 cursor-pointer place-items-center rounded-full"
+            >
+              {visible ? <EyeSlash size={22} /> : <Eye size={22} />}
+            </button>
+          </div>
+          {registering && (
+            <p id={`${id}-hint`} className="text-sm font-medium text-ink-soft">
+              {t("passwordHint")}
+            </p>
           )}
           <p id={`${id}-problem`} aria-live="polite" className="text-sm font-bold text-danger">
             {problem && t(problem)}
           </p>
         </div>
         <button type="submit" disabled={busy} className="btn btn-sun w-full">
-          {busy ? t("wait") : sentTo === null ? t("send") : t("enter")}
+          {t(busy ? "wait" : registering ? "register" : "enter")}
         </button>
-        {sentTo !== null && (
-          <div className="flex flex-wrap justify-between gap-2 text-sm font-extrabold">
-            <button type="button" onClick={changePhone} disabled={busy} className="min-h-11 cursor-pointer underline">
-              {t("changePhone")}
-            </button>
-            <button
-              type="button"
-              onClick={() => run("phoneInvalid", async () => {
-                await sendCode(sentTo);
-                setResent(true);
-              })}
-              disabled={busy || resendIn > 0}
-              className="min-h-11 cursor-pointer underline disabled:cursor-not-allowed disabled:text-ink-soft disabled:no-underline"
-            >
-              {resendIn > 0 ? t("resendIn", { seconds: resendIn }) : t("resend")}
-            </button>
-            <p role="status" className="w-full text-ink-soft">
-              {resent && t("resent")}
-            </p>
-          </div>
-        )}
+        <p className="flex flex-wrap items-center justify-center gap-x-2 text-sm font-medium">
+          {t(registering ? "haveAccount" : "noAccount")}
+          <button
+            type="button"
+            onClick={changeMode}
+            disabled={busy}
+            className="min-h-11 cursor-pointer font-extrabold underline"
+          >
+            {t(registering ? "enter" : "register")}
+          </button>
+        </p>
       </form>
     </dialog>
   );

@@ -126,7 +126,7 @@ class AdminStaffApiTest extends ApiTest {
     void anExistingCustomerIsPromotedOnce() throws Exception {
         UUID customer = UUID.randomUUID();
         accessToken(customer, Role.CUSTOMER);
-        jdbc.update("update users set phone = ? where id = ?", PHONE, customer);
+        jdbc.update("update users set phone = ?, login_phone = ? where id = ?", PHONE, PHONE, customer);
 
         assertThat(staff("+994 50 111 22 33", List.of("SUPPORT"))).isEqualTo(customer);
         create(PHONE, "STAFF", List.of("SUPPORT")).andExpect(status().isConflict());

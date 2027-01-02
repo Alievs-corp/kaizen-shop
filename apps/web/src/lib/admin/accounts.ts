@@ -27,7 +27,8 @@ export type StaffMember = {
 
 export type CustomerRow = {
   id: string;
-  phone: string;
+  phone: string | null;
+  email: string | null;
   name: string | null;
   status: AccountStatus;
   locale: string;
@@ -61,6 +62,7 @@ export const languageLabels: Record<string, string> = { az: "Azərbaycanca", ru:
 const sortKeys: Record<string, string> = {
   name: "name",
   phone: "phone",
+  email: "email",
   role: "role",
   status: "status",
   createdAt: "created",
@@ -100,9 +102,10 @@ export function staffCsv(rows: readonly StaffMember[]): CsvValue[][] {
 
 export function customerCsv(rows: readonly CustomerRow[]): CsvValue[][] {
   return [
-    ["Ad", "Telefon", "Status", "Dil", "Qeydiyyat"],
+    ["Ad", "E-poçt", "Telefon", "Status", "Dil", "Qeydiyyat"],
     ...rows.map((row) => [
       row.name,
+      row.email,
       row.phone,
       accountStatusLabels[row.status],
       languageLabels[row.locale] ?? row.locale,

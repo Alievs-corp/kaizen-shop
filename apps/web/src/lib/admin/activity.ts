@@ -310,18 +310,19 @@ export function newsCsv(rows: readonly AdminNews[], now: number): CsvValue[][] {
 
 export function registrationCsv(rows: readonly AdminParticipant[]): CsvValue[][] {
   return [
-    ["Ad", "Telefon", "Qeydiyyat vaxtı"],
-    ...rows.map((row) => [row.name, row.phone, formatDateTime(row.createdAt)]),
+    ["Ad", "Telefon", "E-poçt", "Qeydiyyat vaxtı"],
+    ...rows.map((row) => [row.name, row.phone, row.email, formatDateTime(row.createdAt)]),
   ];
 }
 
 export function entryCsv(rows: readonly AdminParticipant[]): CsvValue[][] {
   return [
-    ["İştirak nömrəsi", "Ad", "Telefon", "Cavab", "Vaxt", "Qalib"],
+    ["İştirak nömrəsi", "Ad", "Telefon", "E-poçt", "Cavab", "Vaxt", "Qalib"],
     ...rows.map((row) => [
       row.id,
       row.name,
       row.phone,
+      row.email,
       row.answer,
       formatDateTime(row.createdAt),
       row.won ? "Bəli" : "Xeyr",

@@ -15,7 +15,7 @@ import { useGetEventRegistrationsQuery } from "@/lib/admin/api/activity";
 import { describeError } from "@/lib/admin/api/errors";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
-import { dateStamp, formatDateTime } from "@/lib/admin/format";
+import { contactOf, dateStamp, formatDateTime } from "@/lib/admin/format";
 import { queryRows } from "@/lib/admin/list";
 
 const column = createColumnHelper<DataTableFeatures, AdminParticipant>();
@@ -27,9 +27,10 @@ const columns: DataTableColumn<AdminParticipant>[] = column.columns([
     meta: { label: "Ad" },
     cell: ({ row }) => row.original.name ?? <span className="text-muted-foreground">Yazılmayıb</span>,
   }),
-  column.accessor("phone", {
-    header: "Telefon",
-    meta: { label: "Telefon", className: "tabular-nums whitespace-nowrap" },
+  column.accessor(contactOf, {
+    id: "contact",
+    header: "Əlaqə",
+    meta: { label: "Əlaqə", className: "tabular-nums whitespace-nowrap" },
   }),
   column.accessor("createdAt", {
     header: "Vaxt",
@@ -56,8 +57,8 @@ export function RegistrationsSection({ event }: { event: AdminEvent }) {
         data,
         { search: query, sort: sorting[0] ?? null, page: pagination.pageIndex, size: pagination.pageSize },
         {
-          search: (row) => [row.name ?? "", row.phone],
-          sort: { name: (row) => row.name ?? "", phone: (row) => row.phone, createdAt: (row) => row.createdAt },
+          search: (row) => [row.name ?? "", row.phone ?? "", row.email ?? ""],
+          sort: { name: (row) => row.name ?? "", contact: contactOf, createdAt: (row) => row.createdAt },
         },
       ),
     [data, query, sorting, pagination.pageIndex, pagination.pageSize],
@@ -76,7 +77,7 @@ export function RegistrationsSection({ event }: { event: AdminEvent }) {
           list={{ ...list, pagination: { ...pagination, pageIndex: view.page } }}
           loading={isLoading}
           fetching={isFetching}
-          searchPlaceholder="Ad və ya telefon üzrə axtar"
+          searchPlaceholder="Ad, e-poçt və ya telefon üzrə axtar"
           toolbar={
             <ExportButton
               onClick={() => downloadCsv(`${event.slug}-${dateStamp()}.csv`, toCsv(registrationCsv(view.matched)))}

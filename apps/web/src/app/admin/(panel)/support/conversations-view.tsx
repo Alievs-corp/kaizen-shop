@@ -18,7 +18,7 @@ import { describeError } from "@/lib/admin/api/errors";
 import { supportApi, useGetConversationsQuery } from "@/lib/admin/api/support";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
-import { dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
+import { contactOf, dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
 import { collectPages } from "@/lib/admin/products";
 import { useAppDispatch } from "@/lib/admin/store";
 import {
@@ -52,7 +52,7 @@ const columns: DataTableColumn<AdminConversation>[] = column.columns([
           {personName(row.original.customer)}
         </Link>
         {row.original.customer.name ? (
-          <span className="text-xs text-muted-foreground tabular-nums">{row.original.customer.phone}</span>
+          <span className="text-xs text-muted-foreground tabular-nums">{contactOf(row.original.customer)}</span>
         ) : null}
       </span>
     ),
@@ -149,7 +149,7 @@ export function ConversationsView() {
           list={list}
           loading={isLoading}
           fetching={isFetching && !currentData}
-          searchPlaceholder="Ad, telefon və ya mesaj üzrə axtar"
+          searchPlaceholder="Ad, e-poçt, telefon və ya mesaj üzrə axtar"
           toolbar={
             <>
               <FilterSelect

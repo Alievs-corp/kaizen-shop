@@ -230,7 +230,8 @@ export type ReferralStatus = {
 
 export type User = {
   id: string;
-  phone: string;
+  phone: string | null;
+  email: string | null;
   name: string | null;
   role: Role;
   locale: string;

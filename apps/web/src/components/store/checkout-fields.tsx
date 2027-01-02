@@ -10,6 +10,7 @@ import {
   checkoutLimits,
   isAddressChosen,
   withAddress,
+  withFulfilment,
   type CheckoutErrors,
   type CheckoutField,
   type CheckoutValues,
@@ -184,15 +185,16 @@ function BranchChoice({ values, errors, onChange }: FieldsProps) {
   );
 }
 
-function SavedAddresses({ values, onChange }: Pick<FieldsProps, "values" | "onChange">) {
+type AddressesProps = { addresses: readonly Address[] };
+
+function SavedAddresses({ values, onChange, addresses }: Pick<FieldsProps, "values" | "onChange"> & AddressesProps) {
   const t = useTranslations("checkout");
-  const { data } = useOwn<Address[]>("/me/addresses");
-  if (!data || data.length === 0) return null;
+  if (addresses.length === 0) return null;
   return (
     <div role="group" aria-label={t("savedAddress")} className="space-y-2">
       <p className="text-sm font-extrabold">{t("savedAddress")}</p>
       <div className="flex flex-wrap gap-2">
-        {data.map((address) => (
+        {addresses.map((address) => (
           <button
             key={address.id}
             type="button"
@@ -221,7 +223,7 @@ function ZoneFee({ zone }: { zone: DeliveryZone }) {
   );
 }
 
-function AddressFields({ zones, ...props }: FieldsProps & { zones: DeliveryZone[] }) {
+function AddressFields({ zones, addresses, ...props }: FieldsProps & AddressesProps & { zones: DeliveryZone[] }) {
   const t = useTranslations("checkout");
   const name = useId();
   const { values, errors, onChange } = props;
@@ -241,7 +243,7 @@ function AddressFields({ zones, ...props }: FieldsProps & { zones: DeliveryZone[
           </Choice>
         ))}
       </Choices>
-      <SavedAddresses values={values} onChange={onChange} />
+      <SavedAddresses values={values} onChange={onChange} addresses={addresses} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput {...props} name="city" autoComplete="address-level2" />
         <TextInput {...props} name="line" autoComplete="street-address" />
@@ -255,7 +257,7 @@ function AddressFields({ zones, ...props }: FieldsProps & { zones: DeliveryZone[
 
 const methods: Fulfilment[] = ["PICKUP", "DELIVERY"];
 
-export function DeliveryFields(props: FieldsProps) {
+export function DeliveryFields({ addresses, ...props }: FieldsProps & AddressesProps) {
   const t = useTranslations("checkout");
   const name = useId();
   const { data: zones, loading, reload } = useOwn<DeliveryZone[]>("/delivery/zones");
@@ -272,7 +274,7 @@ export function DeliveryFields(props: FieldsProps) {
               name={name}
               field="fulfilment"
               checked={values.fulfilment === method}
-              onChoose={() => onChange({ ...values, fulfilment: method })}
+              onChoose={() => onChange(withFulfilment(values, method, addresses))}
               title={t(method)}
             />
           ))}
@@ -281,7 +283,7 @@ export function DeliveryFields(props: FieldsProps) {
       {zones?.length === 0 && <p className="font-bold">{t("pickupOnly")}</p>}
       {!zones && !loading && <LoadFailure text={t("zonesFailed")} onRetry={reload} />}
       {values.fulfilment === "DELIVERY" && delivers ? (
-        <AddressFields {...props} zones={zones} />
+        <AddressFields {...props} zones={zones} addresses={addresses} />
       ) : (
         <BranchChoice {...props} />
       )}

@@ -66,9 +66,9 @@ function Greeting({ user }: { user: User }) {
   return (
     <section className="cel flex flex-wrap items-center justify-between gap-4 bg-paper p-5 sm:p-6">
       <div className="min-w-0">
-        <h2 className="text-2xl font-extrabold break-words">{user.name || user.phone}</h2>
+        <h2 className="text-2xl font-extrabold break-words">{user.name || user.email || user.phone}</h2>
         {user.name ? (
-          <p className="font-medium text-ink-soft">{user.phone}</p>
+          <p className="font-medium text-ink-soft">{user.email ?? user.phone}</p>
         ) : (
           <TransitionLink
             href="/account/profile"

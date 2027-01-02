@@ -26,7 +26,7 @@ Each module is a package in the API and, when it has UI, a folder in the web app
 
 | Module | Owns |
 |---|---|
-| `auth`, `user` | Phone OTP, sessions, roles, profile, addresses |
+| `auth`, `user` | Email and password sign-in, phone OTP for staff, sessions, roles, profile, addresses |
 | `catalog` | Categories, anime universes, products, images, search, filters |
 | `cart` | Server-side pricing of a cart, promo and bonus application |
 | `order`, `payment`, `delivery` | Checkout, order lifecycle, Payriff, delivery and branch pickup |
@@ -170,15 +170,24 @@ Auth:
 
 | Method and path | Body | Data |
 |---|---|---|
+| `POST /auth/register` | `{ email, password }` | `AuthResponse` of a new customer. `409` when the email is registered, `400` unless the password has 8 characters and at most 72 bytes, `429` after 20 tries an hour for an address |
+| `POST /auth/login` | `{ email, password }` | `AuthResponse`. One `401` for an unknown email and a wrong password, `403` for a blocked account, `429` after 10 tries in 15 minutes for an email from one address |
 | `POST /auth/otp/request` | `{ phone }` | `{ resendAfterSeconds }`. `429` during that wait, after 3 codes in 10 minutes for a phone or 20 an hour for an address. `503` when the message could not be sent |
 | `POST /auth/otp/verify` | `{ phone, code }` | `AuthResponse` |
 | `POST /auth/refresh` | `{ refreshToken }` | `AuthResponse`, refresh token rotates, see Sessions |
 | `POST /auth/logout` | `{ refreshToken }` | none. Closes the session |
-| `GET /me`, `PATCH /me` | `{ name, locale }` | `User` |
+| `GET /me`, `PATCH /me` | `{ name, phone, locale }` | `User`. An empty `phone` clears it. A phone used to sign in cannot be changed |
 | `GET /me/sessions` | | `[{ id, userAgent, ip, current, createdAt, lastUsedAt }]`, last used first |
 | `DELETE /me/sessions/{id}` | | none. Signs one device out |
 | `DELETE /me/sessions` | | none. Signs out everywhere, this device included |
 | `GET`, `POST /me/addresses`, `PUT`, `DELETE /me/addresses/{id}` | `{ label, recipientName, phone, city, line, note, isDefault }` | `Address`, the body with an `id`. At most 10, `409` beyond. The first one is the default, and one always stays the default |
+
+Accounts:
+
+- The storefront signs in by email and password without a code. The email is not verified, and a forgotten password cannot be recovered yet. Staff and sellers sign in to the panel by phone and code
+- `login_phone` is the number proven by a code and the only one that opens an account or can be made staff or a seller. `phone` is the contact number and is not unique, so typing somebody's number into a profile gives nothing
+- Passwords are stored as BCrypt hashes and never logged or returned
+- Placing an order fills an empty name and phone in the profile and keeps a new delivery address while there is room. Details already in the profile are not replaced
 
 Sessions:
 
@@ -257,7 +266,7 @@ Support (signed in unless marked public):
 
 A conversation is `OPEN` while the customer waits, `WAITING` after a staff reply and `CLOSED` when staff close it. A new customer message opens it again. Clients poll for new messages.
 
-`AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, name, role, locale, permissions }`. `permissions` is everything for `ADMIN` and empty for customers and sellers.
+`AuthResponse`: `{ accessToken, refreshToken, tokenType, expiresIn, user }`. `User`: `{ id, phone, email, name, role, locale, permissions }`. `permissions` is everything for `ADMIN` and empty for customers and sellers.
 
 Admin (`ADMIN`, or `STAFF` with the permission):
 
@@ -288,13 +297,13 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 | `GET /admin/analytics/campaigns` | `[{ campaignId, name, orders, quantity, discount, sales }]`, only the lines sold with the campaign. `name` is null once it is deleted |
 | `GET /admin/analytics/promo-codes` | `[{ code, orders, customers, discount, sales }]` |
 | `GET /admin/analytics/wishlist` | `[{ productId, name, categoryName, favourites, stockAlerts }]`, as of now |
-| `GET /admin/customers` | page of `{ id, phone, name, status, locale, createdAt }`, customers only, newest first. Query: `q`, `status`, `sort` (`name`, `phone`, `status`, `created`), `page`, `size` |
-| `GET /admin/customers/{id}` | `{ id, phone, name, status, locale, createdAt, addresses: [Address] }` |
+| `GET /admin/customers` | page of `{ id, phone, email, name, status, locale, createdAt }`, customers only, newest first. Query: `q`, `status`, `sort` (`name`, `phone`, `email`, `status`, `created`), `page`, `size` |
+| `GET /admin/customers/{id}` | `{ id, phone, email, name, status, locale, createdAt, addresses: [Address] }` |
 | `GET /admin/staff` | page of `StaffMember`. Query: `q`, `role`, `status`, `sort` (`name`, `phone`, `role`, `status`, `created`), `page`, `size` |
-| `POST /admin/staff` | body `{ phone, name, role, permissions }`, `role` is `STAFF` or `ADMIN`. Promotes the customer with that phone or creates an account. `409` for a staff, seller or blocked account |
+| `POST /admin/staff` | body `{ phone, name, role, permissions }`, `role` is `STAFF` or `ADMIN`. Promotes the account that signs in with that phone or creates an account. `409` for a staff, seller or blocked account |
 | `GET`, `PUT`, `DELETE /admin/staff/{id}` | body `{ name, role, status, permissions }`. `BLOCKED` also closes every session. `DELETE` turns the account into a customer. `409` for your own account |
 | `GET /admin/sellers` | page of `AdminSeller`. Query: `q` (store name, owner's name and phone), `active`, `sort` (`name`, `created`, `products`), `page`, `size` |
-| `POST /admin/sellers` | body `{ phone, name, commissionPercent }`. Turns the customer with that phone into a seller or creates an account. `409` for a staff, seller or blocked account |
+| `POST /admin/sellers` | body `{ phone, name, commissionPercent }`. Turns the account that signs in with that phone into a seller or creates an account. `409` for a staff, seller or blocked account |
 | `GET`, `PUT /admin/sellers/{id}` | body `{ name, active, commissionPercent }`. An inactive seller gets `403` on every seller endpoint, the products stay on sale. Without `commissionPercent` the rate of the category or the default applies |
 | `GET`, `PUT /admin/commission` | `{ defaultPercent, categories: [{ categoryId, percent }] }`. `PUT` replaces all rates, `0.00` until an administrator sets one |
 | `GET /admin/sellers/{id}/account` | `SellerAccount` |
@@ -326,7 +335,7 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 | `GET /admin/activity/giveaways/{id}/entries` | `{ entries: [Participant], draw: { seed, entryCount, entriesDigest, actorId, createdAt, winners: [entryId] } \| null }` |
 | `POST /admin/activity/giveaways/{id}/draw` | body `{ entryIds }`, used for a contest only. Data as above. `409` before entries close, without entries or after an earlier draw |
 | `GET`, `POST /admin/activity/quests`, `PUT`, `DELETE /admin/activity/quests/{id}` | `{ id, slug, title, description, accent, imageUrl, reward, opensAt, closesAt, maxWinners, approvedCount, pendingCount, active, revision, updatedAt }`. Changes are for `ADMIN` only. `PUT` needs the `revision` that was read and answers `409` when somebody has saved the quest since. Deleting answers `409` once there are answers |
-| `GET /admin/activity/quests/{id}/submissions` | page of `{ id, name, phone, answer, reward, status, revision, reason, reviewerName, reviewedAt, submittedAt }`, oldest first. Query: `q`, `status`, `sort` (`submitted`, `status`, `reward`), `page`, `size` |
+| `GET /admin/activity/quests/{id}/submissions` | page of `{ id, name, phone, email, answer, reward, status, revision, reason, reviewerName, reviewedAt, submittedAt }`, oldest first. Query: `q`, `status`, `sort` (`submitted`, `status`, `reward`), `page`, `size` |
 | `PATCH /admin/activity/quests/{id}/submissions/{submissionId}/status` | body `{ status, revision, reason }`, a reason is required for `REJECTED`. `409` when the answer has changed since it was read, the rewards are taken, the programme is off or the answer is the reviewer's own |
 | `GET`, `POST /admin/activity/news`, `PUT`, `DELETE /admin/activity/news/{id}` | `{ id, slug, title, summary, body, accent, imageUrl, publishedAt, active, updatedAt }`. A post with a future `publishedAt` appears at that time |
 
@@ -334,7 +343,7 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 | `GET /admin/support/conversations` | page of `{ id, status, customer, assignee, lastMessage, lastMessageAuthor, lastMessageAt, unreadCount, createdAt }`. Query: `q`, `status`, `assignee` (`me`, `none`), `unread`, `sort` (`updated`, `created`, `status`), `page`, `size` |
 | `GET /admin/support/conversations/{id}`, `GET`, `POST .../messages`, `POST .../read` | as for the customer, with the sender. The first reply assigns an unassigned conversation to its author |
 | `PATCH /admin/support/conversations/{id}/status`, `PUT .../assignee` | body `{ status }` or `{ assigneeId }`, null to clear |
-| `GET /admin/support/staff` | `[{ id, phone, name }]` who can be assigned |
+| `GET /admin/support/staff` | `[{ id, phone, email, name }]` who can be assigned |
 | `GET /admin/broadcasts` | page of `AdminBroadcast`. Query: `q`, `status`, `channel`, `sort` (`created`, `started`, `status`, `channel`, `title`), `page`, `size` |
 | `GET /admin/broadcasts/audience` | `{ sms, inApp, newProducts, smsAvailable }`, how many customers agreed to each |
 | `POST /admin/broadcasts`, `GET`, `PUT`, `DELETE /admin/broadcasts/{id}` | body `{ channel, title, text }`, `channel` is `SMS` or `IN_APP`. Only a draft can be changed or deleted. An SMS has no title and 300 characters at most |
@@ -349,7 +358,7 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 
 `StaffMember`: `{ id, phone, name, role, status, permissions, createdAt }`, `status` is `ACTIVE` or `BLOCKED`.
 
-`AdminSeller`: `{ id, name, slug, active, owner: { id, phone, name }, productCount, commissionPercent, available, createdAt, updatedAt }`. The `seller` of a product is `{ id, name }`, or null for Kaizen's own products.
+`AdminSeller`: `{ id, name, slug, active, owner: { id, phone, email, name }, productCount, commissionPercent, available, createdAt, updatedAt }`. The `seller` of a product is `{ id, name }`, or null for Kaizen's own products.
 
 `AdminReview`: `{ id, target, product, authorName, rating, text, photos: [url], verifiedPurchase, status, revision, reply, createdAt, updatedAt }`.
 
@@ -362,14 +371,14 @@ The dashboard and reading the settings are open to all staff. Managing sellers, 
 | `POST /admin/orders/{id}/refunds` | body `{ requestId, goods, delivery, items: [{ lineId, amount }], reason }`, data `OrderPayments`. `goods` is the value of goods after discounts, `delivery` a part of the fee; one of them is above zero. `items` splits `goods` over the returned lines and is required when an order with a seller's goods has more than one line left and not all of it is refunded. The same `requestId` refunds once. Read the `status` of the refund: `201` also answers a refund that Payriff refused. `409` for an unpaid order, an unfinished refund or a payment older than 30 days |
 | `GET`, `POST /admin/delivery-zones`, `PUT`, `DELETE /admin/delivery-zones/{id}` | `{ id, name, fee, freeFrom, sortOrder, active, updatedAt }`. Delivery is free from a goods total of `freeFrom`. Writing is for `ADMIN` only |
 | `GET`, `PUT /admin/loyalty/rules` | same shape as `GET /loyalty`. `PUT` is for `ADMIN` only |
-| `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
+| `GET /admin/loyalty/accounts` | page of `{ userId, name, phone, email, balance, spentTotal, rank, updatedAt }`. Query: `q`, `sort` (`balance`, `spent`, `updated`), `page`, `size` |
 | `GET /admin/loyalty/accounts/{userId}/entries` | page of ledger entries with `purchaseAmount`, `note` and `actorName` |
 | `POST /admin/loyalty/accounts/{userId}/adjustments` | `ADMIN` only. Body `{ requestId, amount, note }`, a negative amount takes bonuses away. The same `requestId` counts once |
 | `GET`, `POST /admin/campaigns`, `PUT`, `DELETE /admin/campaigns/{id}` | `{ id, name, discountType, discountValue, scope, targetIds, startsAt, endsAt, active }`. `discountType` is `PERCENT` or `AMOUNT` for each item, `scope` is `ALL`, `CATEGORY` with its subcategories, `FRANCHISE` or `PRODUCT`. Changes are for `ADMIN` only |
 | `GET`, `POST /admin/promo-codes`, `PUT`, `DELETE /admin/promo-codes/{id}` | page of `{ id, code, note, userId, customer, discountType, discountValue, maxDiscount, minTotal, withCampaigns, startsAt, endsAt, maxUses, maxUsesPerUser, usedCount, active, createdAt }`. `userId` makes it a personal discount. Query: `q`, `active`, `personal`, `sort` (`created`, `code`, `used`, `ends`), `page`, `size`. Changes are for `ADMIN` only. Deleting a used code answers `409` |
 | `GET`, `POST /admin/certificates` | page of `{ id, ending, amount, balance, expiresAt, active, note, purchased, createdAt }`. Query: `q`, `active`, `purchased`, `sort` (`created`, `amount`, `balance`, `expires`), `page`, `size`. `POST` is for `ADMIN` only, takes `{ requestId, amount, expiresAt, note }` and answers `{ code, certificate }`. The code is shown this once; only its hash is stored |
 | `GET`, `PUT /admin/certificate-sales` | `{ amounts, validMonths }`, at most 12 amounts from 1 AZN and 1 to 60 months. No amounts means the sale is closed. The answer also has `ready`, false while `CERTIFICATE_SECRET` is not set. `PUT` is for `ADMIN` only |
-| `GET /admin/certificates/{id}/purchase` | null for a certificate issued by staff, else `{ status, buyerId, buyerName, buyerPhone, paidAt, refundableUntil, refundable, refunds }` |
+| `GET /admin/certificates/{id}/purchase` | null for a certificate issued by staff, else `{ status, buyerId, buyerName, buyerPhone, buyerEmail, paidAt, refundableUntil, refundable, refunds }` |
 | `POST /admin/certificates/{id}/refund` | body `{ requestId, reason }`, data as above. Needs both `LOYALTY` and `ORDERS`. The same `requestId` refunds once. `409` for a certificate that was used, is switched off or was paid for more than 30 days ago |
 | `GET /admin/certificates/{id}/entries`, `PATCH .../status` | what was paid with it and returned; body `{ active }`, `ADMIN` only, `409` once its money goes back to the card |
 
@@ -390,7 +399,7 @@ Broadcast rules:
 
 `AdminProduct`: `{ id, slug, name, description, categoryId, franchiseId, status, isNew, images: [url], attributes: [{ name, value }], variants: [{ id, sku, name, price, compareAtPrice, stock, active }], updatedAt }`, every text in three languages.
 
-`Participant`: `{ id, name, phone, answer, won, createdAt }`.
+`Participant`: `{ id, name, phone, email, answer, won, createdAt }`.
 
 Quest rules: staff decide whether an answer completes the quest. Approving writes one `QUEST` entry to the bonus ledger, with the reward the quest had when the answer was sent. Rejecting an approved answer takes the bonus back with a `QUEST_RETURN` entry, even when it is spent already, and frees its place in the limit. Every decision and every new answer raises `revision`, so two reviewers cannot act on the same version. All decisions go to the audit log.
 
@@ -436,7 +445,7 @@ Commission and payouts:
 
 The browser never holds a token. Next.js route handlers under `/api/session` call the API and keep the access and refresh tokens in httpOnly, `SameSite=Lax` cookies. `/api/backend/*` forwards authenticated requests to the API, refreshing once on `401`. Server components call the API directly through `API_URL`. `GET /api/session` refreshes the session when only the refresh cookie is left.
 
-A storefront action that needs an account calls `askToSignIn(action)` from `components/store/session-store.ts`. `SignInDialog` asks for the phone and the code, and the action runs once the shopper is signed in. A page that uses it renders the dialog.
+A storefront action that needs an account calls `askToSignIn(action)` from `components/store/session-store.ts`. `SignInDialog` asks for an email and a password, to sign in or to register, and the action runs once the shopper is signed in. A page that uses it renders the dialog.
 
 What the signed-in shopper has done on a page, such as a registration or an entry, is read with `useOwnStatus`. A `401` there or in `usePages` ends the session in the store, so the page asks to sign in instead of showing an error.
 

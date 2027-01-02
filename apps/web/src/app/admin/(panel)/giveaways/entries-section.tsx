@@ -21,7 +21,7 @@ import { useDrawGiveawayMutation, useGetGiveawayEntriesQuery } from "@/lib/admin
 import { describeError } from "@/lib/admin/api/errors";
 import { toCsv } from "@/lib/admin/csv";
 import { downloadCsv } from "@/lib/admin/download";
-import { dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
+import { contactOf, dateStamp, formatCount, formatDateTime } from "@/lib/admin/format";
 import { queryRows } from "@/lib/admin/list";
 import { describeRefusal } from "@/lib/admin/save-errors";
 
@@ -36,9 +36,10 @@ const personColumns: DataTableColumn<AdminParticipant>[] = column.columns([
     meta: { label: "Ad" },
     cell: ({ row }) => row.original.name ?? <span className="text-muted-foreground">Yazılmayıb</span>,
   }),
-  column.accessor("phone", {
-    header: "Telefon",
-    meta: { label: "Telefon", className: "tabular-nums whitespace-nowrap" },
+  column.accessor(contactOf, {
+    id: "contact",
+    header: "Əlaqə",
+    meta: { label: "Əlaqə", className: "tabular-nums whitespace-nowrap" },
   }),
 ]);
 
@@ -98,10 +99,10 @@ export function EntriesSection({ giveaway }: { giveaway: AdminGiveaway }) {
         result ? entries.filter((row) => row.won === (result === "won")) : entries,
         { search: query, sort: sorting[0] ?? null, page: pagination.pageIndex, size: pagination.pageSize },
         {
-          search: (row) => [row.name ?? "", row.phone, row.answer],
+          search: (row) => [row.name ?? "", row.phone ?? "", row.email ?? "", row.answer],
           sort: {
             name: (row) => row.name ?? "",
-            phone: (row) => row.phone,
+            contact: contactOf,
             answer: (row) => row.answer,
             createdAt: (row) => row.createdAt,
             won: (row) => (row.won ? 0 : 1),
@@ -149,10 +150,10 @@ export function EntriesSection({ giveaway }: { giveaway: AdminGiveaway }) {
           list={{ ...list, pagination: { ...pagination, pageIndex: view.page } }}
           loading={isLoading}
           fetching={isFetching}
-          searchPlaceholder={contest ? "Ad, telefon və ya cavab üzrə axtar" : "Ad və ya telefon üzrə axtar"}
+          searchPlaceholder={contest ? "Ad, e-poçt, telefon və ya cavab üzrə axtar" : "Ad, e-poçt və ya telefon üzrə axtar"}
           selection={
             contest && ready
-              ? { selected: chosen, onChange: setChosen, labelOf: (row) => row.name ?? row.phone }
+              ? { selected: chosen, onChange: setChosen, labelOf: (row) => row.name || contactOf(row) }
               : undefined
           }
           toolbar={

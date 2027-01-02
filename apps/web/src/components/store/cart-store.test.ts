@@ -4,7 +4,7 @@ import type { User } from "@/lib/api/types";
 import { noOffers, type CartOffers } from "@/lib/cart-offers";
 
 function person(id: string): User {
-  return { id, name: null, phone: "+994501112233", role: "CUSTOMER", locale: "az", permissions: [] };
+  return { id, name: null, phone: "+994501112233", email: null, role: "CUSTOMER", locale: "az", permissions: [] };
 }
 
 const kaizen: CartOffers = { promoCode: "KAIZEN", bonuses: "5", certificateCode: "" };

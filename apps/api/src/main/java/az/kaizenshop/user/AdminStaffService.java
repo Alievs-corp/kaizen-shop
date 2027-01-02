@@ -61,11 +61,11 @@ public class AdminStaffService {
         requireActiveAdmin(actorId);
         requireStaffRole(request.role());
         String phone = PhoneNumbers.normalize(request.phone());
-        User user = users.findByPhone(phone).orElse(null);
+        User user = users.findByLoginPhone(phone).orElse(null);
         StaffMember before = null;
         if (user == null) {
             user = new User();
-            user.setPhone(phone);
+            user.signInByPhone(phone);
         } else {
             requirePromotable(user);
             before = StaffMember.from(user);
@@ -80,10 +80,10 @@ public class AdminStaffService {
     @Transactional
     public UserContact promoteToSeller(UUID actorId, String phone) {
         requireActiveAdmin(actorId);
-        User user = users.findByPhone(phone).orElse(null);
+        User user = users.findByLoginPhone(phone).orElse(null);
         if (user == null) {
             user = new User();
-            user.setPhone(phone);
+            user.signInByPhone(phone);
         } else {
             requirePromotable(user);
         }
@@ -171,7 +171,7 @@ public class AdminStaffService {
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
             }
-            UserSearch.nameOrPhone(root, cb, query).ifPresent(predicates::add);
+            UserSearch.matching(root, cb, query).ifPresent(predicates::add);
             return cb.and(predicates.toArray(Predicate[]::new));
         };
     }

@@ -72,6 +72,49 @@ class CheckoutTest extends OrderTest {
     }
 
     @Test
+    void theFirstOrderFillsTheProfileAndLaterOnesKeepIt() throws Exception {
+        UUID figure = item("figure", "40.00", 9);
+        UUID zone = zone("0.00", null);
+        User murad = users.createWithEmail("murad@example.com", "hash", "az");
+
+        place(murad, delivery(zone, "40.00", Map.of(figure, 1)));
+        assertThat(profile(murad).get("name").asString()).isEqualTo("Aysel");
+        assertThat(profile(murad).get("phone").asString()).isEqualTo("+994501112233");
+        JsonNode saved = addresses(murad);
+        assertThat(saved.size()).isEqualTo(1);
+        assertThat(saved.at("/0/line").asString()).isEqualTo("Nizami 24");
+        assertThat(saved.at("/0/isDefault").asBoolean()).isTrue();
+
+        Map<String, Object> gift = delivery(zone, "40.00", Map.of(figure, 1));
+        gift.put("contactName", "Leyla");
+        gift.put("contactPhone", "+994552223344");
+        gift.put("delivery", Map.of("zoneId", zone, "city", "BAKI", "line", "nizami 24"));
+        place(murad, gift);
+        assertThat(profile(murad).get("name").asString()).isEqualTo("Aysel");
+        assertThat(profile(murad).get("phone").asString()).isEqualTo("+994501112233");
+        assertThat(addresses(murad).size()).isEqualTo(1);
+    }
+
+    @Test
+    void aRefusedOrderLeavesTheProfileAlone() throws Exception {
+        UUID figure = item("figure", "40.00", 9);
+        User murad = users.createWithEmail("murad@example.com", "hash", "az");
+
+        data(by(murad, body(post(ORDERS), pickup(branch, "39.00", Map.of(figure, 1)))), 409);
+
+        assertThat(profile(murad).get("name").isNull()).isTrue();
+        assertThat(profile(murad).get("phone").isNull()).isTrue();
+    }
+
+    private JsonNode profile(User user) throws Exception {
+        return data(by(user, get("/me")), 200);
+    }
+
+    private JsonNode addresses(User user) throws Exception {
+        return data(by(user, get("/me/addresses")), 200);
+    }
+
+    @Test
     void thePreviewShowsTheTotalThatTheOrderExpects() throws Exception {
         UUID figure = item("figure", "40.00", 9);
         UUID zone = zone("5.00", "100.00");

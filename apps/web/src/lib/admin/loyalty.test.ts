@@ -101,12 +101,13 @@ describe("bonus accounts", () => {
         userId: "1",
         name: null,
         phone: "+994500000000",
+        email: null,
         balance: "-3.10",
         spentTotal: "120.00",
         rank: "KOHAI",
         updatedAt: "2026-12-01T10:00:00Z",
       },
     ]);
-    expect(row?.slice(0, 4)).toEqual([null, "+994500000000", "-3.10", "120.00"]);
+    expect(row?.slice(0, 5)).toEqual([null, "+994500000000", null, "-3.10", "120.00"]);
   });
 });

@@ -6,7 +6,7 @@ import { conversationCsv, conversationParams, type AdminConversation } from "./s
 const conversation: AdminConversation = {
   id: "c1",
   status: "OPEN",
-  customer: { id: "u1", phone: "+994501112233", name: '=HYPERLINK("http://evil.test";"x")' },
+  customer: { id: "u1", phone: "+994501112233", email: null, name: '=HYPERLINK("http://evil.test";"x")' },
   assignee: null,
   lastMessage: "@SUM(A1);\"x\"",
   lastMessageAuthor: "CUSTOMER",

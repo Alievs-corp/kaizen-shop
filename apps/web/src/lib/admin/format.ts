@@ -20,3 +20,7 @@ export function initials(name: string | null, fallback: string): string {
     .join("");
   return (letters || fallback.slice(-2)).toLocaleUpperCase("az");
 }
+
+export function contactOf(person: { phone: string | null; email: string | null } | null): string {
+  return person?.phone || person?.email || "";
+}

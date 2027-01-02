@@ -2,14 +2,14 @@ import { z } from "zod";
 
 import type { CsvValue } from "./csv";
 import { requiredText } from "./fields";
-import { formatDateTime } from "./format";
+import { contactOf, formatDateTime } from "./format";
 import type { ProductSorting } from "./types";
 
 export type ConversationStatus = "OPEN" | "WAITING" | "CLOSED";
 
 export type MessageAuthor = "CUSTOMER" | "STAFF";
 
-export type Person = { id: string; phone: string; name: string | null };
+export type Person = { id: string; phone: string | null; email: string | null; name: string | null };
 
 export type AdminConversation = {
   id: string;
@@ -78,15 +78,16 @@ export function conversationParams({ q, status, assignee, unread, sort, page, si
 
 export function personName(person: Person | null): string {
   if (!person) return "";
-  return person.name || person.phone;
+  return person.name || contactOf(person);
 }
 
 export function conversationCsv(rows: readonly AdminConversation[]): CsvValue[][] {
   return [
-    ["Müştəri", "Telefon", "Status", "Məsul", "Oxunmamış", "Son mesaj", "Son mesajın vaxtı", "Yaradılıb"],
+    ["Müştəri", "Telefon", "E-poçt", "Status", "Məsul", "Oxunmamış", "Son mesaj", "Son mesajın vaxtı", "Yaradılıb"],
     ...rows.map((row) => [
       row.customer.name,
       row.customer.phone,
+      row.customer.email,
       conversationStatusLabels[row.status],
       personName(row.assignee),
       row.unreadCount,

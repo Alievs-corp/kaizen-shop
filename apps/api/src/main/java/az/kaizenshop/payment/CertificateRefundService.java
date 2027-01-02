@@ -78,6 +78,7 @@ public class CertificateRefundService {
                 purchase.userId(),
                 buyer == null ? null : buyer.name(),
                 buyer == null ? null : buyer.phone(),
+                buyer == null ? null : buyer.email(),
                 payment.getPaidAt(),
                 until(payment),
                 purchase.status() == PurchaseStatus.PAID && purchase.untouched() && inTime(payment),

@@ -115,10 +115,11 @@ export function questCsv(rows: readonly AdminQuest[], now: number): CsvValue[][]
 
 export function submissionCsv(rows: readonly AdminSubmission[]): CsvValue[][] {
   return [
-    ["Ad", "Telefon", "Cavab", "Bonus", "Status", "Səbəb", "Göndərilib", "Yoxlayan", "Yoxlanılıb"],
+    ["Ad", "Telefon", "E-poçt", "Cavab", "Bonus", "Status", "Səbəb", "Göndərilib", "Yoxlayan", "Yoxlanılıb"],
     ...rows.map((row) => [
       row.name,
       row.phone,
+      row.email,
       row.answer,
       row.reward,
       submissionStatusLabels[row.status],

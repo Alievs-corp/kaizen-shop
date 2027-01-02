@@ -14,13 +14,14 @@ export type BonusAccount = {
   userId: string;
   name: string | null;
   phone: string | null;
+  email: string | null;
   balance: string;
   spentTotal: string;
   rank: Rank;
   updatedAt: string;
 };
 
-export type BonusCustomer = Pick<BonusAccount, "userId" | "name" | "phone">;
+export type BonusCustomer = Pick<BonusAccount, "userId" | "name" | "phone" | "email">;
 
 export type AdminBonusEntry = BonusEntry & {
   purchaseAmount: string;
@@ -137,10 +138,11 @@ export function bonusAccountParams(args: PagedQuery) {
 
 export function bonusAccountCsv(rows: readonly BonusAccount[]): CsvValue[][] {
   return [
-    ["Ad", "Telefon", "Bonus balansı", "Alışların cəmi (AZN)", "Rütbə", "Son hərəkət"],
+    ["Ad", "Telefon", "E-poçt", "Bonus balansı", "Alışların cəmi (AZN)", "Rütbə", "Son hərəkət"],
     ...rows.map((row) => [
       row.name,
       row.phone,
+      row.email,
       row.balance,
       row.spentTotal,
       rankNames[row.rank],

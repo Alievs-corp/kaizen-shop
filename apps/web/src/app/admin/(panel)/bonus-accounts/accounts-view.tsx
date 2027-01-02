@@ -17,7 +17,7 @@ import { useCsvExport } from "@/hooks/use-csv-export";
 import { useListState } from "@/hooks/use-list-state";
 import { describeError } from "@/lib/admin/api/errors";
 import { loyaltyApi, useGetBonusAccountsQuery } from "@/lib/admin/api/loyalty";
-import { formatDateTime } from "@/lib/admin/format";
+import { contactOf, formatDateTime } from "@/lib/admin/format";
 import { bonusAccountCsv, type BonusAccount, type BonusCustomer } from "@/lib/admin/loyalty";
 import { customerLabel } from "@/lib/admin/promotions";
 import { useAppDispatch } from "@/lib/admin/store";
@@ -36,9 +36,10 @@ const columns: DataTableColumn<BonusAccount>[] = column.columns([
     enableSorting: false,
     cell: ({ row }) => <span className="font-bold break-words">{row.original.name || "Ad yazılmayıb"}</span>,
   }),
-  column.accessor("phone", {
-    header: "Telefon",
-    meta: { label: "Telefon", className: "whitespace-nowrap tabular-nums" },
+  column.accessor(contactOf, {
+    id: "contact",
+    header: "Əlaqə",
+    meta: { label: "Əlaqə", className: "whitespace-nowrap tabular-nums" },
     enableSorting: false,
   }),
   column.accessor("balance", {
@@ -122,7 +123,7 @@ export function AccountsView() {
           list={list}
           loading={isLoading}
           fetching={isFetching}
-          searchPlaceholder="Ad və ya telefon üzrə axtar"
+          searchPlaceholder="Ad, e-poçt və ya telefon üzrə axtar"
           rowActions={(row) => (
             <Button
               variant="outline"
@@ -151,9 +152,9 @@ export function AccountsView() {
           onClose={() => setPicking(false)}
         >
           <CustomerPicker
-            onPick={({ id, name, phone }) => {
+            onPick={({ id, name, phone, email }) => {
               setPicking(false);
-              setOpened({ userId: id, name, phone });
+              setOpened({ userId: id, name, phone, email });
             }}
           />
         </FormSheet>

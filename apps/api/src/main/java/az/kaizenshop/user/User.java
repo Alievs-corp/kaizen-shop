@@ -26,8 +26,17 @@ import org.hibernate.annotations.DynamicUpdate;
 @Table(name = "users")
 public class User extends BaseEntity {
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(length = 20)
     private String phone;
+
+    @Column(name = "login_phone", unique = true, length = 20)
+    private String loginPhone;
+
+    @Column(unique = true, length = 254)
+    private String email;
+
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
 
     @Column(length = 120)
     private String name;
@@ -48,6 +57,11 @@ public class User extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "permission", nullable = false, length = 40)
     private Set<Permission> permissions = new HashSet<>();
+
+    public void signInByPhone(String verified) {
+        loginPhone = verified;
+        phone = verified;
+    }
 
     public Set<Permission> effectivePermissions() {
         return switch (role) {

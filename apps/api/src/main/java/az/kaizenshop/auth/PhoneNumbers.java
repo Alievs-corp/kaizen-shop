@@ -11,6 +11,14 @@ public final class PhoneNumbers {
     private PhoneNumbers() {
     }
 
+    public static String normalize(String field, String raw) {
+        try {
+            return normalize(raw);
+        } catch (ApiException e) {
+            throw ApiException.invalid(field, e.getMessage());
+        }
+    }
+
     public static String normalize(String raw) {
         if (raw == null) {
             throw ApiException.badRequest("Phone number is required");

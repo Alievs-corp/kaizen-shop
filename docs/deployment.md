@@ -24,7 +24,7 @@ Coolify builds both images on the server, so give it at least 4 GB of RAM with 4
 | `S3_ENDPOINT`, `S3_REGION` | you | Address and region of the S3-compatible bucket. Leave the endpoint empty for AWS |
 | `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | you | The key needs only `PutObject` on this bucket |
 | `MEDIA_PUBLIC_URL` | you | Public address of the bucket or its CDN, no trailing slash. Objects under `images/` must be publicly readable |
-| `BREVO_API_KEY`, `BREVO_SMS_SENDER` | you, optional | Key and sender name for sign-in codes and SMS broadcasts. Without both nobody can sign in and SMS broadcasts cannot be sent; in-app ones still work |
+| `BREVO_API_KEY`, `BREVO_SMS_SENDER` | you, optional | Key and sender name for sign-in codes and SMS broadcasts. Without both staff cannot sign in to the panel and SMS broadcasts cannot be sent; in-app ones still work |
 | `PAYRIFF_SECRET_KEY` | you, optional | Without it orders can be placed but not paid |
 | `SERVICE_PASSWORD_POSTGRES` | Coolify | Do not change it after the first start: the database keeps the password it was created with |
 | `SERVICE_PASSWORD_REDIS` | Coolify | |
@@ -92,7 +92,7 @@ In this order. The names in brackets propose who supplies the value: the lead co
 5. **Payriff** (client: the live merchant secret key). *Check:* it is the live key, not the emulator's
 6. **First administrator** (client: phone and name)
 7. **Deploy** (lead): follow "Set up in Coolify" with all the values. *Check:* every service is healthy, `https://<domain>` opens with a valid certificate, and `https://<domain>/api/backend/actuator/health` answers `{"status":"UP"}`
-8. **Sign-in SMS**: request a code at `https://<domain>/admin/login` with the administrator's phone. *Check:* the SMS arrives and the code opens the panel. Repeat on the storefront with a number from each Azerbaijani operator. If nothing arrives, look for `Brevo answered` in the API log. One number can ask for three codes in ten minutes
+8. **Sign-in SMS**: request a code at `https://<domain>/admin/login` with the administrator's phone. *Check:* the SMS arrives and the code opens the panel. Repeat with a number from each Azerbaijani operator. Then register on the storefront with an email and a password. If nothing arrives, look for `Brevo answered` in the API log. One number can ask for three codes in ten minutes
 9. **Image upload**: create a category and a product with an image in the admin panel. *Check:* it is shown after saving, and its address starts with `MEDIA_PUBLIC_URL`
 10. **Content** (client): store contacts, branches, delivery zones, categories and products with stock. A fresh database has none of them. *Check:* a published product is on the storefront and checkout offers a branch or a delivery zone
 11. **Real payment**: order a cheap product with your own card and pay. *Check:* the browser returns to the result page, the order is paid in the admin panel, and the amount matches the Payriff cabinet

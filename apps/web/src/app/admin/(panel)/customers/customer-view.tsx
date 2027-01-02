@@ -15,7 +15,7 @@ import { canOpen } from "@/lib/admin/access";
 import { languageLabels } from "@/lib/admin/accounts";
 import { useGetCustomerQuery } from "@/lib/admin/api/customers";
 import { describeError, isAdminApiError } from "@/lib/admin/api/errors";
-import { formatDateTime } from "@/lib/admin/format";
+import { contactOf, formatDateTime } from "@/lib/admin/format";
 
 import { CustomerOrders } from "./customer-orders";
 
@@ -40,7 +40,8 @@ export function CustomerView({ id }: { id: string }) {
   if (!data) return <FormSkeleton />;
 
   const facts = [
-    ["Telefon", data.phone],
+    ["E-poçt", data.email ?? "—"],
+    ["Telefon", data.phone ?? "—"],
     ["Ad", data.name || "Yazılmayıb"],
     ["Dil", languageLabels[data.locale] ?? data.locale],
     ["Qeydiyyat", formatDateTime(data.createdAt)],
@@ -48,7 +49,7 @@ export function CustomerView({ id }: { id: string }) {
 
   return (
     <>
-      <PageHeader title={data.name || data.phone} description="Müştərinin profili və ünvanları." actions={back} />
+      <PageHeader title={data.name || contactOf(data)} description="Müştərinin profili və ünvanları." actions={back} />
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <FormSection title={`Ünvanlar (${data.addresses.length})`}>

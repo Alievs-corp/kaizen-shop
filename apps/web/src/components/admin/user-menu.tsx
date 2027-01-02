@@ -14,13 +14,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { adminLogin, roleLabels } from "@/lib/admin/auth";
-import { initials } from "@/lib/admin/format";
+import { contactOf, initials } from "@/lib/admin/format";
 import { callSession } from "@/lib/admin/session-client";
 import type { User } from "@/lib/api/types";
 
 export function UserMenu({ user }: { user: User }) {
   const [pending, setPending] = useState(false);
-  const name = user.name || user.phone;
+  const name = user.name || contactOf(user);
 
   async function signOut() {
     setPending(true);
@@ -41,7 +41,7 @@ export function UserMenu({ user }: { user: User }) {
             aria-hidden="true"
             className="flex size-8 items-center justify-center rounded-md border-2 border-ink bg-sun text-xs font-bold"
           >
-            {initials(user.name, user.phone)}
+            {initials(user.name, contactOf(user))}
           </span>
           <span className="max-w-40 truncate max-sm:hidden">{name}</span>
           <ArrowDown2 className="text-muted-foreground max-sm:hidden" />
@@ -50,7 +50,7 @@ export function UserMenu({ user }: { user: User }) {
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel>
           <span className="block truncate">{name}</span>
-          <span className="block truncate text-xs font-medium text-muted-foreground">{user.phone}</span>
+          <span className="block truncate text-xs font-medium text-muted-foreground">{contactOf(user)}</span>
           <span className="block text-xs font-medium text-muted-foreground">{roleLabels[user.role]}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

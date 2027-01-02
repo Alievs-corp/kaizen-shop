@@ -40,6 +40,8 @@ public class SecurityConfig {
     private static final String[] PUBLIC_ANY = {
         "/auth/otp/request",
         "/auth/otp/verify",
+        "/auth/register",
+        "/auth/login",
         "/auth/refresh",
         "/auth/logout",
         "/actuator/health",

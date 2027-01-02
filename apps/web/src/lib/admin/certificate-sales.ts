@@ -17,6 +17,7 @@ export type CertificateBuy = {
   buyerId: string;
   buyerName: string | null;
   buyerPhone: string | null;
+  buyerEmail: string | null;
   paidAt: string;
   refundableUntil: string;
   refundable: boolean;

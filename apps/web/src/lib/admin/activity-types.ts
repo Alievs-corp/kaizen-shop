@@ -72,6 +72,7 @@ export type AdminSubmission = {
   id: string;
   name: string | null;
   phone: string | null;
+  email: string | null;
   answer: string;
   reward: string;
   status: SubmissionStatus;
@@ -110,7 +111,8 @@ export type NewsPayload = Look & {
 export type AdminParticipant = {
   id: string;
   name: string | null;
-  phone: string;
+  phone: string | null;
+  email: string | null;
   answer: string;
   won: boolean;
   createdAt: string;
